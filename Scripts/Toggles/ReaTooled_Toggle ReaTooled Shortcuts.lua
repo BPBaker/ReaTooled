@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Toggle ReaTooled Shortcuts
--- @version 1.2
+-- @version 1.2.1
 -- @date 2026.11.15
 -- @author Brendan Baker
 -- @link http://brendanpatrickbaker.com/reatooled/
@@ -14,6 +14,8 @@
     Cmd+click or Option+click (Ctrl/Alt+click on Windows) the toolbar button for the
     option to switch only the shortcuts, and keep ReaTooled's mouse modifiers.
 -- @changelog
+    v1.2.1 The note shown the first time shortcuts go off says they switch in REAPER's main
+           window, and that the MIDI editor keeps ReaTooled's keys either way
     v1.2 Cmd/Option+click on the button: "Switch mouse modifiers too" (on by default).
          The first time shortcuts go off, a short note says what changed.
     v1.1 Mouse modifiers switch with the shortcuts (two setups side by side)
@@ -73,8 +75,9 @@ else
   reaper.SetExtState(NS, "ReaTooledKeymapOn", tonumber(0), true)
   if reaper.GetExtState(NS, NOTICE_KEY) ~= "1" then
     reaper.SetExtState(NS, NOTICE_KEY, "1", true)
-    reaper.ShowMessageBox("ReaTooled Shortcuts are off: REAPER's own keyboard shortcuts" ..
+    reaper.ShowMessageBox("ReaTooled Shortcuts are off: in REAPER's main window, your own keyboard shortcuts" ..
       (mouse and " and your own mouse modifiers (as you had them before ReaTooled), with no tool chosen." or ".") ..
+      "\n\nThe MIDI editor keeps ReaTooled's keys either way." ..
       "\n\nTurn them back on and ReaTooled is exactly as you left it" ..
       (mouse and ", with the same tool." or ".") ..
       "\n\nTo choose whether the mouse modifiers switch too, Cmd+click or Option+click the button" ..

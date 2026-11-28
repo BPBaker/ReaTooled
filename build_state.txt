@@ -70,7 +70,7 @@ Helpers/ReaTooled_Show Spectrogram on Selected Track(s).lua	1.4	d02c6905
 Mouse Actions/ReaTooled_Mousewheel adjust pitch of item under cursor.lua	1.1	7c4881e5
 Mouse Actions/ReaTooled_Mousewheel to change take volume for selected items.lua	1.1	b7729828
 Mouse Actions/ReaTooled_Mousewheel to zoom items peaks view gain.lua	1.1	e6939720
-Startup/ReaTooled Startup	2.4.44	56c8428a
+Startup/ReaTooled Startup	2.4.45	cfdf26f5
 Toggles/ReaTooled - Ripple Off (Slip).lua	1.2	55e703da
 Toggles/ReaTooled MULTI Icon toggle.lua	1.0	e80a68cc
 Toggles/ReaTooled_At loop end, move cursor to loop end and clear selection (only when loop button is off).lua	2.8	ab09eee2
@@ -88,7 +88,7 @@ Toggles/ReaTooled_Toggle Layered Editing.lua	1.2	5c806fe8
 Toggles/ReaTooled_Toggle Link Play Cursor to Edit Cursor.lua	1.5	a8a7ee82
 Toggles/ReaTooled_Toggle Link Track and Item and Razor Selection.lua	1.0	014536c9
 Toggles/ReaTooled_Toggle Markers Follow Ripple All vs Locked.lua	1.2	8742a405
-Toggles/ReaTooled_Toggle ReaTooled Shortcuts.lua	1.2	8854f397
+Toggles/ReaTooled_Toggle ReaTooled Shortcuts.lua	1.2.1	a45a3335
 Toggles/ReaTooled_Toggle Ripple edit when editing media item left edges.lua	1.49	34fd12a6
 Toggles/ReaTooled_Toggle Tab to Transient.lua	1.1	7ce36103
 Toggles/ReaTooled_Toggle envelope lanes visible or in lane.lua	1.0	8075ba1e

@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.12
+-- @version 2.4.13
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,13 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.13 A first setup also lists your own main-window shortcuts on keys ReaTooled uses.
+--         They start on ReaTooled's (yours still work with the ReaTooled Shortcuts button
+--         OFF); "Keep yours" makes your command work with the button ON too. Updates don't
+--         ask about these; Shortcut choices lists them. The window groups the keys into
+--         Main window and MIDI editor and says what the button changes ("Use ReaTooled's"
+--         instead of "Update to ReaTooled's"). The first "Set up ReaTooled now?" and the
+--         last message say the MIDI editor keeps ReaTooled's keys with the button ON or OFF
 -- v2.4.12 ReaTooled scripts in the Actions list whose file no longer exists are taken out of
 --         the list (earlier releases listed some that were never installed). Reports show
 --         the right Set up version (it had said 2.3.10)
@@ -1044,7 +1051,8 @@ local intro = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) o
   "menus, theme, layout and some preferences.\n\n" ..
   "Your current settings are backed up first, and \"Restore settings from a backup\" puts them " ..
   "back at any time. If a ReaTooled shortcut clashes with one of yours, you choose which to keep. " ..
-  "The ReaTooled Shortcuts button turns its shortcuts and mouse behaviour off and on."
+  "The ReaTooled Shortcuts button turns its shortcuts and mouse behaviour off and on in REAPER's " ..
+  "main window (the MIDI editor keeps ReaTooled's)."
 
 if #missing > 0 then
   intro = #missing .. " tool(s) by other developers that ReaTooled uses aren't installed, so the " ..
@@ -1479,6 +1487,35 @@ do
   end
 end
 
+-- 3a++. Your main-window shortcuts on keys ReaTooled uses. ReaTooled's shortcuts live in
+-- their own keymap (alt-16), which the ReaTooled Shortcuts button turns on and off, so these
+-- aren't lost: yours still work with the button OFF. Listed (starting on ReaTooled's) so you
+-- can choose to have yours with the button ON too. Only at a first setup and in Shortcut
+-- choices: updates don't ask about them. Keeping yours puts your command on that key in
+-- ReaTooled's keymap; after that it's an ordinary choice (remembered as "kept"). Giving it to
+-- ReaTooled is remembered as "ours", so Shortcut choices can give it back.
+local main_clashes = 0
+if not UPDATE or CHOICES_MODE then
+  local listed = {}
+  for _, c in ipairs(conflicts) do listed[c.k.k] = true end
+  for _, k in ipairs(our_key) do
+    local mods, key, section = k.k:match("^([^|]+)|([^|]+)|([^|]+)$")
+    if tonumber(section) == KEY_SECTION and not listed[k.k] then
+      local mk = mods .. "|" .. key .. "|0"
+      local u = user_key[mk]
+      local here = user_key[k.k]   -- (ReaTooled's line already in your keymap: Shortcut choices)
+      if u and norm_id(u.cmd) ~= "0" and norm_id(u.cmd) ~= norm_id(k.cmd)
+         and not from_earlier_release(mk, u.cmd)
+         and (not here or norm_id(here.cmd) == norm_id(k.cmd)) then
+        conflicts[#conflicts + 1] = { k = k, main = true, ours_i = here and here.i,
+          u = { cmd = u.cmd, line = user_lines[u.i] } }
+        listed[k.k] = true
+        main_clashes = main_clashes + 1
+      end
+    end
+  end
+end
+
 -- Saved once the setup goes ahead (not without ReaImGui, where nothing was asked)
 local function save_choices()
   local out = { "# ReaTooled shortcut choices (written by Set up ReaTooled; change them with",
@@ -1508,7 +1545,10 @@ for _, c in ipairs(conflicts) do
   -- (a key given to ReaTooled earlier: its line names ReaTooled's action, not the user's)
   c.yours_name = short_name(command_name(c.u.cmd, c.u.line or user_lines[c.u.i]))
   c.ours_name  = short_name(command_name(c.k.cmd, c.k.line))
-  c.update     = (c.remembered == "ours")   -- default: keep yours (or what was chosen before)
+  if norm_id(c.k.cmd) == "0" then c.ours_name = "Nothing (ReaTooled turns this key off)" end
+  -- default: keep yours (or what was chosen before). Your main-window shortcuts start on
+  -- ReaTooled's: yours still work with the ReaTooled Shortcuts button OFF
+  c.update     = (c.remembered == "ours") or (c.main == true)
   c.was_update = c.update
   -- An update doesn't ask again about a choice already made; Shortcut choices and a
   -- setup from scratch show them all
@@ -1545,7 +1585,31 @@ local given_back = 0   -- keys given back to the user's own action (Shortcut cho
 local function apply_choices()
   for _, c in ipairs(conflicts) do
     local alt
-    if c.remembered == "ours" then
+    if c.main then
+      -- (your main-window shortcut stays as it is either way)
+      if c.update then
+        use_ours = use_ours + 1
+        alt = c.alt_yours
+        if alt then
+          add_key[#add_key + 1] = string.format("KEY %d %d %s %s", alt.flags, alt.key, c.u.cmd, c.section)
+        end
+      else
+        kept = kept + 1
+        local mods, key = c.k.k:match("^([^|]+)|([^|]+)|")
+        local mine = string.format("KEY %s %s %s %s", mods, key, c.u.cmd, c.section)
+        if c.ours_i then
+          replace_line[c.ours_i] = mine
+        else
+          for i, l in ipairs(add_key) do if l == c.k.line then add_key[i] = mine; break end end
+        end
+        alt = c.alt_ours
+        if alt then
+          add_key[#add_key + 1] = string.format("KEY %d %d %s %s", alt.flags, alt.key, c.k.cmd, c.section)
+        else
+          left_without[#left_without + 1] = c.ours_name
+        end
+      end
+    elseif c.remembered == "ours" then
       -- the key is ReaTooled's already
       if c.update then
         alt = c.alt_yours
@@ -2047,12 +2111,13 @@ local function clash_window()
 
   local function row(n, c)
     ImGui.PushID(ctx, n)
-    ImGui.PushFont(ctx, font_b); ImGui.Text(ctx, c.key_text); ImGui.PopFont(ctx)
-    labeled("Yours now", c.yours_name)
+    -- (the group heading already says MIDI editor)
+    ImGui.PushFont(ctx, font_b); ImGui.Text(ctx, (c.key_text:gsub("^MIDI editor: ", ""))); ImGui.PopFont(ctx)
+    labeled("Yours", c.yours_name)
     labeled("ReaTooled's", c.ours_name)
     if ImGui.RadioButton(ctx, "Keep yours", not c.update) then c.update = false end
     ImGui.SameLine(ctx, 0, 18)
-    if ImGui.RadioButton(ctx, "Update to ReaTooled's", c.update) then c.update = true end
+    if ImGui.RadioButton(ctx, "Use ReaTooled's", c.update) then c.update = true end
 
     if c.keyboard then
       local side = c.update and "alt_yours" or "alt_ours"
@@ -2107,20 +2172,35 @@ local function clash_window()
     local visible, open = ImGui.Begin(ctx, CHOICES_MODE and T_CHOICES or (UPDATE and "ReaTooled Update: Choose Your Shortcuts" or "ReaTooled Installation: Choose Your Shortcuts"), true, flags)
     if visible then
       if capture then record() end
-      ImGui.PushFont(ctx, font_b); ImGui.Text(ctx, CHOICES_MODE and "Shortcut choices" or "Shortcut clashes"); ImGui.PopFont(ctx)
+      ImGui.PushFont(ctx, font_b); ImGui.Text(ctx, CHOICES_MODE and "Shortcut choices" or "Your key commands"); ImGui.PopFont(ctx)
       ImGui.SameLine(ctx)
       ImGui.SetCursorPosX(ctx, W + 16 - ImGui.CalcTextSize(ctx, "ReaTooled"))
       ImGui.TextDisabled(ctx, "ReaTooled")
       ImGui.Separator(ctx)
       local shown, new_rows = 0, 0
+      local groups = { main = { n = 0, new = 0 }, midi = { n = 0, new = 0 } }
       for _, c in ipairs(conflicts) do
-        if not c.hidden then shown = shown + 1; if not c.remembered then new_rows = new_rows + 1 end end
+        if not c.hidden then
+          shown = shown + 1
+          if not c.remembered then new_rows = new_rows + 1 end
+          local g = groups[tonumber(c.section) == KEY_SECTION and "main" or "midi"]
+          g.n = g.n + 1
+          if not c.remembered then g.new = g.new + 1 end
+        end
       end
+      local BUTTON_TEXT = "ReaTooled gives you Pro Tools-style key commands when the ReaTooled Shortcuts " ..
+        "button is ON, and it's ON by default. When the button is OFF, the keys in REAPER's main window " ..
+        "work just as they did before you installed ReaTooled. The MIDI editor keeps ReaTooled's keys either way."
       if CHOICES_MODE then
-        note("The keys where ReaTooled's shortcuts and yours meet, and what you chose for each. " ..
+        note(BUTTON_TEXT, 0xD0D0D0FF)
+        note("These are the keys where ReaTooled's key commands and yours meet, and what you chose for each. " ..
           "Change any of them: nothing changes until you press Continue (then REAPER restarts).", 0xD0D0D0FF)
+      elseif not UPDATE then
+        note(BUTTON_TEXT, 0xD0D0D0FF)
+        note("To use any of your own key commands while the button is ON, choose Keep yours below. That key " ..
+          "will then do yours instead of ReaTooled's. Nothing changes until you press Continue.", 0xD0D0D0FF)
       else
-        note((shown == 1 and "1 ReaTooled shortcut uses a key" or (shown .. " ReaTooled shortcuts use keys")) ..
+        note((shown == 1 and "1 ReaTooled key command uses a key" or (shown .. " ReaTooled key commands use keys")) ..
           " you already use for something else. Choose what each key should do. Nothing changes until you press Continue.", 0xD0D0D0FF)
       end
       if remembered_kept > 0 and not CHOICES_MODE and UPDATE then
@@ -2131,39 +2211,62 @@ local function clash_window()
       end
       ImGui.Dummy(ctx, 0, 2)
 
-      local h = math.min(shown * 118 + ((new_rows > 0 and new_rows < shown) and 30 or 0), 420)
+      local extra = 0
+      for _, g in pairs(groups) do
+        if g.n > 0 then extra = extra + 34 end
+        if g.new > 0 and g.new < g.n then extra = extra + 30 end
+      end
+      if groups.midi.n > 0 then extra = extra + 40 end
+      local h = math.min(shown * 118 + extra, 460)
       if ImGui.BeginChild(ctx, "rows", W, h, CHILD_BORDER) then
-        local first, heading = true, false
-        -- new clashes first, then the choices made before
-        for pass = 1, 2 do
-          for n, c in ipairs(conflicts) do
-            if not c.hidden and ((pass == 1) == (c.remembered == nil)) then
-              if pass == 2 and not heading and new_rows > 0 then
-                heading = true
-                ImGui.Separator(ctx)
-                ImGui.TextDisabled(ctx, "Your earlier choices")
+        -- Main window first, then the MIDI editor; in each, new clashes first, then the
+        -- choices made before
+        local first_group = true
+        for _, gname in ipairs({ "main", "midi" }) do
+          local g = groups[gname]
+          if g.n > 0 then
+            if not first_group then ImGui.Separator(ctx) end
+            first_group = false
+            ImGui.PushFont(ctx, font_b)
+            ImGui.Text(ctx, gname == "main" and "Main window" or "MIDI editor")
+            ImGui.PopFont(ctx)
+            if gname == "midi" then
+              note("The ReaTooled Shortcuts button doesn't change these keys. Choose which command each one does.")
+            end
+            local first, heading = true, false
+            for pass = 1, 2 do
+              for n, c in ipairs(conflicts) do
+                local in_group = (tonumber(c.section) == KEY_SECTION) == (gname == "main")
+                if in_group and not c.hidden and ((pass == 1) == (c.remembered == nil)) then
+                  if pass == 2 and not heading and g.new > 0 then
+                    heading = true
+                    ImGui.Separator(ctx)
+                    ImGui.TextDisabled(ctx, "Your earlier choices")
+                  end
+                  if not first then ImGui.Separator(ctx) end
+                  first = false
+                  row(n, c)
+                end
               end
-              if not first then ImGui.Separator(ctx) end
-              first = false
-              row(n, c)
             end
           end
         end
         ImGui.EndChild(ctx)
       end
 
-      if ImGui.Button(ctx, "Keep all of mine") then
+      if ImGui.Button(ctx, "Keep all of yours") then
         for _, c in ipairs(conflicts) do if not c.hidden then c.update = false end end
       end
       ImGui.SameLine(ctx)
-      if ImGui.Button(ctx, "Update all to ReaTooled's") then
+      if ImGui.Button(ctx, "Use all of ReaTooled's") then
         for _, c in ipairs(conflicts) do if not c.hidden then c.update = true end end
       end
       local keep, upd, moved = counts()
       ImGui.SameLine(ctx)
-      ImGui.SetCursorPosX(ctx, W + 16 - ImGui.CalcTextSize(ctx, "Keeping 00, updating 00, another key 00"))
-      ImGui.TextDisabled(ctx, string.format("Keeping %d, updating %d%s", keep, upd,
-        moved > 0 and (", another key " .. moved) or ""))
+      local count_text = string.format("Keeping %d of yours, using %d of ReaTooled's%s", keep, upd,
+        moved > 0 and (", another key " .. moved) or "")
+      ImGui.SetCursorPosX(ctx, math.max(ImGui.GetCursorPosX(ctx), W + 16 - ImGui.CalcTextSize(ctx, count_text)))
+      ImGui.TextDisabled(ctx, count_text)
       ImGui.Dummy(ctx, 0, 2)
       note("Changed your mind later? Run \"ReaTooled_Shortcut choices\" (Actions list) to change any of " ..
         "these, either way. \"Restore settings from a backup\" brings back a whole earlier setup, and you " ..
@@ -2716,6 +2819,7 @@ finish_setup_body = function()
       (legacy_updated > 0 and (", " .. legacy_updated .. " from an earlier ReaTooled updated") or "") ..
       (legacy_removed > 0 and (", " .. legacy_removed .. " old ReaTooled shortcut(s) removed") or "") ..
       (#conflicts > 0 and (", " .. use_ours .. " clash(es) set to ReaTooled's, " .. kept .. " kept as yours") or "") ..
+      (main_clashes > 0 and (" (" .. main_clashes .. " of them your main-window shortcuts, which work with the button OFF either way)") or "") ..
       (remembered_kept > 0 and (" (" .. remembered_kept .. " of them as you chose before)") or "") ..
       (given_back > 0 and (", " .. given_back .. " given back to your own action") or "") ..
       (rekeyed > 0 and (", " .. rekeyed .. " given another key") or "") ..
@@ -2771,7 +2875,8 @@ finish_setup_body = function()
     details[#details + 1] = "Your actions now without a shortcut (their key went to ReaTooled): " .. table.concat(gave_away, "; ")
   end
   if clash_fallback then
-    details[#details + 1] = "ReaImGui isn't installed, so the shortcut clashes weren't shown: every clashing key was kept as yours."
+    details[#details + 1] = "ReaImGui isn't installed, so the shortcut clashes weren't shown: every clashing key was kept as yours" ..
+      (main_clashes > 0 and " (your main-window shortcuts on ReaTooled's keys work with the ReaTooled Shortcuts button OFF)." or ".")
   end
   if #missing > 0 then
     local names = {}
@@ -2785,8 +2890,8 @@ finish_setup_body = function()
   local problems = {}
   if theme_note:find("NOT", 1, true) then problems[#problems + 1] = theme_note end
   if hook_note:find("NOT", 1, true) then problems[#problems + 1] = hook_note end
-  if clash_fallback then
-    problems[#problems + 1] = #conflicts .. " ReaTooled shortcut(s) clash with yours. ReaImGui isn't installed, so " ..
+  if clash_fallback and #conflicts - main_clashes > 0 then
+    problems[#problems + 1] = (#conflicts - main_clashes) .. " ReaTooled shortcut(s) clash with yours. ReaImGui isn't installed, so " ..
       "yours were kept. Install ReaImGui and run \"Set up ReaTooled\" again to choose."
   end
   local problem_text = #problems > 0 and ("\n\nPlease note:\n" .. table.concat(problems, "\n")) or ""
@@ -2803,7 +2908,10 @@ finish_setup_body = function()
     or (UPDATE and ("ReaTooled has been updated to v" .. CONFIG_VER .. "."))
     or "ReaTooled has been set up successfully."
   local scroll_text = (UPDATE or CHOICES_MODE) and "" or
-    "\n\nWhen REAPER reopens, a small window lets you try scrolling and zooming, and adjust them if you like."
+    ("\n\nWhen REAPER reopens, a small window lets you try scrolling and zooming, and adjust them if you like." ..
+     "\n\nIn the MIDI editor, ReaTooled's keys and mouse behaviour stay on with the ReaTooled Shortcuts " ..
+     "button ON or OFF, including some of REAPER's standard zoom, scroll and mute keys. \"Restore " ..
+     "settings from a backup\" puts all of REAPER's back.")
   if quit_cmd then
     local kept_text = ""
     if UPDATE and #upd.menus_merged > 0 then
