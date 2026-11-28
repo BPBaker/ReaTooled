@@ -26,7 +26,9 @@
 --         ask about these; Shortcut choices lists them. The window groups the keys into
 --         Main window and MIDI editor and says what the button changes ("Use ReaTooled's"
 --         instead of "Update to ReaTooled's"). The first "Set up ReaTooled now?" and the
---         last message say the MIDI editor keeps ReaTooled's keys with the button ON or OFF
+--         last message say the MIDI editor keeps ReaTooled's keys with the button ON or OFF.
+--         If the window can't be shown (ReaImGui not running yet), the last message points to
+--         Shortcut choices. The window stays in front of ReaPack's windows
 -- v2.4.12 ReaTooled scripts in the Actions list whose file no longer exists are taken out of
 --         the list (earlier releases listed some that were never installed). Reports show
 --         the right Set up version (it had said 2.3.10)
@@ -2168,7 +2170,9 @@ local function clash_window()
       ImGui.SetNextWindowFocus(ctx)
     end
 
-    local flags = ImGui.WindowFlags_NoCollapse | ImGui.WindowFlags_AlwaysAutoResize | ImGui.WindowFlags_NoDocking
+    -- (TopMost: in front of ReaPack's windows, which a first install from the package leaves open)
+    local flags = ImGui.WindowFlags_NoCollapse | ImGui.WindowFlags_AlwaysAutoResize | ImGui.WindowFlags_NoDocking |
+      (const("WindowFlags_TopMost") or 0)
     local visible, open = ImGui.Begin(ctx, CHOICES_MODE and T_CHOICES or (UPDATE and "ReaTooled Update: Choose Your Shortcuts" or "ReaTooled Installation: Choose Your Shortcuts"), true, flags)
     if visible then
       if capture then record() end
@@ -2190,15 +2194,15 @@ local function clash_window()
       end
       local BUTTON_TEXT = "ReaTooled gives you Pro Tools-style key commands when the ReaTooled Shortcuts " ..
         "button is ON, and it's ON by default. When the button is OFF, the keys in REAPER's main window " ..
-        "work just as they did before you installed ReaTooled. The MIDI editor keeps ReaTooled's keys either way."
+        "work just as they did before you installed ReaTooled. (The MIDI editor keeps ReaTooled's keys either way.)"
       if CHOICES_MODE then
         note(BUTTON_TEXT, 0xD0D0D0FF)
-        note("These are the keys where ReaTooled's key commands and yours meet, and what you chose for each. " ..
-          "Change any of them: nothing changes until you press Continue (then REAPER restarts).", 0xD0D0D0FF)
+        note("If you want to use any of your own key commands while the button is ON, choose \"Keep yours\" " ..
+          "below. Note: Your choices won't take effect until you press \"Continue\" and restart REAPER.", 0xD0D0D0FF)
       elseif not UPDATE then
         note(BUTTON_TEXT, 0xD0D0D0FF)
-        note("To use any of your own key commands while the button is ON, choose Keep yours below. That key " ..
-          "will then do yours instead of ReaTooled's. Nothing changes until you press Continue.", 0xD0D0D0FF)
+        note("If you want to use any of your own key commands while the button is ON, choose \"Keep yours\" " ..
+          "below. Note: Your choices won't take effect until you press \"Continue\" and restart REAPER.", 0xD0D0D0FF)
       else
         note((shown == 1 and "1 ReaTooled key command uses a key" or (shown .. " ReaTooled key commands use keys")) ..
           " you already use for something else. Choose what each key should do. Nothing changes until you press Continue.", 0xD0D0D0FF)
@@ -2875,7 +2879,7 @@ finish_setup_body = function()
     details[#details + 1] = "Your actions now without a shortcut (their key went to ReaTooled): " .. table.concat(gave_away, "; ")
   end
   if clash_fallback then
-    details[#details + 1] = "ReaImGui isn't installed, so the shortcut clashes weren't shown: every clashing key was kept as yours" ..
+    details[#details + 1] = "ReaImGui isn't running yet (an extension loads when REAPER starts), so the shortcut clashes weren't shown: every clashing key was kept as yours" ..
       (main_clashes > 0 and " (your main-window shortcuts on ReaTooled's keys work with the ReaTooled Shortcuts button OFF)." or ".")
   end
   if #missing > 0 then
@@ -2890,9 +2894,10 @@ finish_setup_body = function()
   local problems = {}
   if theme_note:find("NOT", 1, true) then problems[#problems + 1] = theme_note end
   if hook_note:find("NOT", 1, true) then problems[#problems + 1] = hook_note end
-  if clash_fallback and #conflicts - main_clashes > 0 then
-    problems[#problems + 1] = (#conflicts - main_clashes) .. " ReaTooled shortcut(s) clash with yours. ReaImGui isn't installed, so " ..
-      "yours were kept. Install ReaImGui and run \"Set up ReaTooled\" again to choose."
+  if clash_fallback and #conflicts > 0 then
+    problems[#problems + 1] = "Some of your own key commands use the same keys as ReaTooled's. To choose which " ..
+      "to keep while the ReaTooled Shortcuts button is ON, run \"Shortcut choices\" from the Actions list " ..
+      "after REAPER restarts."
   end
   local problem_text = #problems > 0 and ("\n\nPlease note:\n" .. table.concat(problems, "\n")) or ""
 
