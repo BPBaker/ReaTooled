@@ -1,9 +1,13 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.7
+-- @version 1.7.2
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.7.2 reAAF isn't installed by default any more ("Open AAF session" offers it). Anyone who has
+--          it keeps it, and ReaPack keeps it up to date
+--   v1.7.1 Daniel Kharrat's extension isn't installed by default any more ("Open Pro Tools session"
+--          offers it instead). An entry can still be found by quick_path
 --   v1.7 (dev, 3.06 trial) Daniel Kharrat's "Open Pro Tools session" extension and its plug-in
 --        placeholder JSFX, marked provisional. An entry can be found by quick_path (any file)
 --   v1.6.1 Back to 1.5: ReaPack's transaction report isn't hidden any more (1.6, a test build, hid
@@ -12,7 +16,7 @@
 --   v1.4 Installs fewer scripts by other developers: ReaTooled has its own scripts for these now
 -- @about
 --   Installs the other developers' extensions and scripts ReaTooled uses (SWS, js_ReaScriptAPI,
---   ReaImGui, reAAF and a few scripts), through ReaPack, so ReaPack records them and keeps them
+--   ReaImGui and a few scripts), through ReaPack, so ReaPack records them and keeps them
 --   up to date like anything else installed with it. Used by "ReaTooled_Install.lua" (the
 --   ReaTooled package) and "Set up ReaTooled" (a ReaPack install).
 --
@@ -53,7 +57,6 @@ M.LIST = {
   { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=Extensions/reaper-oss_SWS.ext", quick = "CF_GetSWSVersion", quick_file = "reaper_sws" },
   { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=API/js_ReaScriptAPI.ext", quick = "JS_ReaScriptAPI_Version", quick_file = "reaper_js_ReaScriptAPI" },
   { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=API/reaper_imgui.ext", quick = "ImGui_GetBuiltinPath", quick_file = "reaper_imgui" },
-  { url = "https://raw.githubusercontent.com/smandrap/reAAF/refs/heads/main/index.xml#p=Extensions/reAAF.ext", quick_file = "reaper_reAAF" },
   { url = "https://github.com/ReaTeam/ReaScripts/raw/master/index.xml#p=Cursor/Place%20play%20cursor%20into%20view%20(when%20playing)%20or%20Center%20edit%20cursor%20(when%20stopped).eel" },
   { url = "https://github.com/ReaTeam/ReaScripts/raw/master/index.xml#p=Items%20Editing/az_Fade%20tool%20(work%20on%20context%20of%20mouse,%20razor%20or%20time%20selection).lua" },
   { url = "https://github.com/ReaTeam/ReaScripts/raw/master/index.xml#p=Items%20Editing/az_Open%20item%20copy%20in%20primary%20external%20editor%20with%20handles.lua" },
@@ -68,12 +71,6 @@ M.LIST = {
   { url = "https://github.com/MichaelPilyavskiy/ReaScripts/raw/master/index.xml#p=Various/mpl_ImportSessionData.lua" },
   { url = "https://github.com/Odedd/ReaScripts/raw/main/index.xml#p=Various/Project%20Archiver/Odedd_Project%20Archiver.lua" },
   { url = "https://github.com/smandrap/ReaScripts/raw/master/index.xml#p=Tracks/smandrap_Duplicate%20Tracks.lua" },
-  -- (3.06 trial: open Pro Tools sessions with File > Open project; its placeholder JSFX keeps
-  -- plug-in slots that have no REAPER version)
-  { url = "https://github.com/Daniel-Kharrat/Protools-Reaper/raw/master/index.xml#p=Extensions/Daniel_Open%20Pro%20Tools%20session",
-    quick_file = "reaper_daniel_open_protools_session", provisional = true },
-  { url = "https://github.com/Daniel-Kharrat/Protools-Reaper/raw/master/index.xml#p=utility/Daniel_Pro%20Tools%20plug-in%20placeholder",
-    quick_path = "Effects/Daniel Kharrat/utility/Daniel_Pro Tools plug-in placeholder", provisional = true },
 }
 
 local SEC = "ReaTooled"

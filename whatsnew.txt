@@ -1,5 +1,6 @@
 v3.06 - in development
- + (Trial, dev builds only) Installs Daniel Kharrat's free "Open Pro Tools session" extension: File > Open project opens Pro Tools sessions (.ptx) as REAPER projects, with its plug-in placeholder for plug-ins that have no REAPER version
+ + New action "Open Pro Tools session" (File menu and Actions list): opens a Pro Tools session (.ptx) as a REAPER project, using Daniel Kharrat's free "Open Pro Tools session" extension. The first time, it offers to install the extension from Daniel's ReaPack repository (just the extension and its plug-in placeholder) and opens Daniel's support page
+ + New action "Open AAF file" (File menu and Actions list): opens an AAF file (.aaf) as a REAPER project, using smandrap's free reAAF extension. The first time, it offers to install reAAF from smandrap's ReaPack repository and opens smandrap's donation page. New installations no longer install reAAF automatically; if you already have it, you keep it
 
 v3.05 - November 28, 2026
  + Scrub tool: new option "Scrub selected tracks only" (Cmd+click or Option+click on the Scrub button), on by default. While the Scrub tool is chosen, only the selected tracks play when you scrub: press on a selected track to scrub all the selected tracks, or on another track to scrub just that one. Choosing another tool puts REAPER's scrub setting back as it was

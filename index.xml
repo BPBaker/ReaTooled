@@ -32,9 +32,9 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1128.2240" author="Brendan Baker" time="2026-11-29T03:40:16Z">
-        <changelog><![CDATA[v3.06 - in development
-+ (Trial, dev builds only) Installs Daniel Kharrat's free "Open Pro Tools session" extension: File > Open project opens Pro Tools sessions (.ptx) as REAPER projects, with its plug-in placeholder for plug-ins that have no REAPER version
+      <version name="3.2026.1129.1258" author="Brendan Baker" time="2026-11-29T17:59:15Z">
+        <changelog><![CDATA[+ New action "Open Pro Tools session" (File menu and Actions list): opens a Pro Tools session (.ptx) as a REAPER project, using Daniel Kharrat's free "Open Pro Tools session" extension. The first time, it offers to install the extension from Daniel's ReaPack repository (just the extension and its plug-in placeholder) and opens Daniel's support page
++ New action "Open AAF file" (File menu and Actions list): opens an AAF file (.aaf) as a REAPER project, using smandrap's free reAAF extension. The first time, it offers to install reAAF from smandrap's ReaPack repository and opens smandrap's donation page. New installations no longer install reAAF automatically; if you already have it, you keep it
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -166,7 +166,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1128.2240" author="Brendan Baker" time="2026-11-29T03:40:16Z">
+      <version name="3.2026.1129.1258" author="Brendan Baker" time="2026-11-29T17:59:15Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1321,8 +1321,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.52" author="Brendan Baker" time="2026-11-29T03:40:16Z">
-        <changelog><![CDATA[ReaTooled_Dependencies lib: (dev, 3.06 trial) Daniel Kharrat's "Open Pro Tools session" extension and its plug-in placeholder JSFX, marked provisional. An entry can be found by quick_path (any file)]]></changelog>
+      <version name="2.4.53" author="Brendan Baker" time="2026-11-29T17:59:15Z">
+        <changelog><![CDATA[ReaTooled_Dependencies lib: reAAF isn't installed by default any more ("Open AAF session" offers it). Anyone who has it keeps it, and ReaPack keeps it up to date]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>
@@ -1775,6 +1775,36 @@ Scrub Tool_ReaTooled: Cmd+click (or Option+click) on its button: "Scrub selected
     </reapack>
   </category>
   <category name="Utilities">
+    <reapack name="ReaTooled_Open AAF file.lua" type="script" desc="ReaTooled - Open AAF file">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Open an AAF file (.aaf) in REAPER\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Uses reAAF, a free extension by smandrap ({\field{\*\fldinst{HYPERLINK "https://github.com/smandrap/reAAF"}}{\fldrslt{\ul https://github.com/smandrap/reAAF}}}). ReaTooled doesn't include it: the first time, this offers to install it from smandrap's own ReaPack repository, so ReaPack keeps it up to date. Once it's installed, this opens REAPER's "Open project" window, where AAF files can be chosen (dragging an .aaf onto REAPER works too).\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.0" author="Brendan Baker" time="2026-11-29T17:59:15Z">
+        <changelog><![CDATA[First version: Yes installs it, then smandrap's donation page opens]]></changelog>
+        <source file="ReaTooled_Open AAF file.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Utilities/ReaTooled_Open%20AAF%20file.lua</source>
+      </version>
+    </reapack>
+    <reapack name="ReaTooled_Open Pro Tools session.lua" type="script" desc="ReaTooled - Open Pro Tools session">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Open a Pro Tools session (.ptx) in REAPER\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Uses "Open Pro Tools session", a free extension by Daniel Kharrat ({\field{\*\fldinst{HYPERLINK "https://github.com/Daniel-Kharrat/Protools-Reaper"}}{\fldrslt{\ul https://github.com/Daniel-Kharrat/Protools-Reaper}}}). ReaTooled doesn't include it: the first time, this offers to install it (with its plug-in placeholder JSFX) from Daniel's own ReaPack repository, so ReaPack keeps it up to date. Nothing else of his is installed. Once it's installed, this opens REAPER's "Open project" window, where Pro Tools sessions can be chosen.\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.0" author="Brendan Baker" time="2026-11-29T17:59:15Z">
+        <changelog><![CDATA[First version: Yes installs it, then Daniel's donation page opens]]></changelog>
+        <source file="ReaTooled_Open Pro Tools session.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Utilities/ReaTooled_Open%20Pro%20Tools%20session.lua</source>
+      </version>
+    </reapack>
     <reapack name="ReaTooled_Scrolling settings.lua" type="script" desc="ReaTooled - Scrolling settings">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}

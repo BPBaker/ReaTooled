@@ -17,7 +17,7 @@ return {
   ["Floating toolbar 32"] = { "bdfe62e5" },
   ["Floating toolbar 4"] = { "c5c13a54", "e73bc536" },
   ["Main edit"] = { "2e7180a5", "cdd00a1a" },
-  ["Main file"] = { "00e8cb22" },
+  ["Main file"] = { "00e8cb22", "1ba672d7" },
   ["Main insert"] = { "04e71541" },
   ["Main options"] = { "070c1aa5", "b41b4b09", "c9a5025b" },
   ["Main toolbar"] = { "dc4dd508" },
