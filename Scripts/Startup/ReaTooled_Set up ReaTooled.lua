@@ -25,8 +25,9 @@
 --         OFF); "Keep yours" makes your command work with the button ON too. Updates don't
 --         ask about these; Shortcut choices lists them. The window groups the keys into
 --         Main window and MIDI editor and says what the button changes ("Use ReaTooled's"
---         instead of "Update to ReaTooled's"). The first "Set up ReaTooled now?" and the
---         last message say the MIDI editor keeps ReaTooled's keys with the button ON or OFF.
+--         instead of "Update to ReaTooled's"). The first "Set up ReaTooled now?" is shorter and
+--         plainer, the same as the package's Welcome window. The last message is shorter:
+--         what's done, the restart, where the backup is and how to undo.
 --         If the window can't be shown (ReaImGui not running yet), the last message points to
 --         Shortcut choices. The window stays in front of ReaPack's windows
 -- v2.4.12 ReaTooled scripts in the Actions list whose file no longer exists are taken out of
@@ -1049,12 +1050,11 @@ end
 _G.REATOOLED_UPDATE = nil
 
 local intro = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " now?\n\n" ..
-  "ReaTooled changes how REAPER works: it adds its own shortcuts, mouse behaviour, toolbars, " ..
-  "menus, theme, layout and some preferences.\n\n" ..
+  "Note: ReaTooled changes how REAPER works. It adds Pro Tools-style key commands, mouse " ..
+  "behavior, toolbars, menus, a theme, a layout and some preferences.\n\n" ..
   "Your current settings are backed up first, and \"Restore settings from a backup\" puts them " ..
-  "back at any time. If a ReaTooled shortcut clashes with one of yours, you choose which to keep. " ..
-  "The ReaTooled Shortcuts button turns its shortcuts and mouse behaviour off and on in REAPER's " ..
-  "main window (the MIDI editor keeps ReaTooled's)."
+  "back at any time. If any of your own key commands use the same keys, you choose which to keep. " ..
+  "The ReaTooled Shortcuts button turns ReaTooled's key commands and mouse behavior on and off."
 
 if #missing > 0 then
   intro = #missing .. " tool(s) by other developers that ReaTooled uses aren't installed, so the " ..
@@ -1086,8 +1086,7 @@ if not ((UPDATE and CONFIRMED) or FROM_PACKAGE or SETUP_CONFIRMED) then
     -- Yes / No / Cancel (closing the window = Cancel, so it's the harmless "not now")
     local a = msg(intro .. "\n\n" ..
       "YES: Set up ReaTooled now. REAPER restarts at the end.\n\n" ..
-      "NO: Don't set up ReaTooled, and don't ask again. Nothing is changed. You can set it up " ..
-      "later with \"Set up ReaTooled\" in the Actions list.\n\n" ..
+      "NO: Don't set up ReaTooled, and don't ask again. Nothing is changed.\n\n" ..
       "CANCEL: Not now. You'll be asked again the next time REAPER opens.", 3, TITLE)
     if a == 7 then
       reaper.RecursiveCreateDirectory(RES .. "/Data/ReaTooled", 0)
@@ -2272,9 +2271,7 @@ local function clash_window()
       ImGui.SetCursorPosX(ctx, math.max(ImGui.GetCursorPosX(ctx), W + 16 - ImGui.CalcTextSize(ctx, count_text)))
       ImGui.TextDisabled(ctx, count_text)
       ImGui.Dummy(ctx, 0, 2)
-      note("Changed your mind later? Run \"ReaTooled_Shortcut choices\" (Actions list) to change any of " ..
-        "these, either way. \"Restore settings from a backup\" brings back a whole earlier setup, and you " ..
-        "can change any shortcut in the Actions list.")
+      note("To change these later, run \"Shortcut choices\" from the Actions list.")
       ImGui.Separator(ctx)
 
       local w1, w2 = 110, 110
@@ -2309,7 +2306,7 @@ local function clash_window()
       return
     elseif outcome == "cancel" then
       reaper.defer(function()
-        msg(CHOICES_MODE and "Nothing was changed." or ("Setup cancelled. Nothing was changed.\n\n" ..
+        msg(CHOICES_MODE and "Nothing was changed." or ("Setup canceled. Nothing was changed.\n\n" ..
             "Run \"Set up ReaTooled\" again whenever you're ready."), 0, CHOICES_MODE and T_CHOICES or (UPDATE and T_UPDATE or nil))
       end)
       return
@@ -2910,13 +2907,11 @@ finish_setup_body = function()
   -- The last message: its title says what's done, and that REAPER restarts to finish
   local done_title = CHOICES_MODE and T_CHOICES or (UPDATE and "ReaTooled is updated" or "ReaTooled is installed")
   local done_text = (CHOICES_MODE and "Your shortcut choices are saved.")
-    or (UPDATE and ("ReaTooled has been updated to v" .. CONFIG_VER .. "."))
-    or "ReaTooled has been set up successfully."
-  local scroll_text = (UPDATE or CHOICES_MODE) and "" or
-    ("\n\nWhen REAPER reopens, a small window lets you try scrolling and zooming, and adjust them if you like." ..
-     "\n\nIn the MIDI editor, ReaTooled's keys and mouse behaviour stay on with the ReaTooled Shortcuts " ..
-     "button ON or OFF, including some of REAPER's standard zoom, scroll and mute keys. \"Restore " ..
-     "settings from a backup\" puts all of REAPER's back.")
+    or (UPDATE and ("ReaTooled is updated to v" .. CONFIG_VER .. "."))
+    or "ReaTooled is set up."
+  -- (kept short: what's done, the restart, where the backup is and how to undo)
+  local backup_text = "\n\nYour previous settings are backed up to:\n" .. backup_dir ..
+    "\n\nTo undo, run \"Restore settings from a backup\"."
   if quit_cmd then
     local kept_text = ""
     if UPDATE and #upd.menus_merged > 0 then
@@ -2927,14 +2922,11 @@ finish_setup_body = function()
         "): ReaTooled's new versions of them weren't applied."
     end
     if kept_text ~= "" then kept_text = kept_text .. " Details in Data/ReaTooled/setup_report.txt." end
-    restart_now = (msg(done_text .. " Click OK and REAPER will restart to finish. Save anything you're " ..
-      "working on first: REAPER will ask about unsaved projects." .. kept_text .. scroll_text ..
-      problem_text .. skipped_text ..
-      "\n\nYour old settings were backed up to:\n" .. backup_dir ..
-      "\n\nTo undo, run \"Restore settings from a backup\".", 1, done_title) == 1)
+    restart_now = (msg(done_text .. "\n\nClick OK to restart REAPER and finish. REAPER asks first if you " ..
+      "have unsaved work." .. kept_text .. problem_text .. skipped_text .. backup_text, 1, done_title) == 1)
   else
-    msg(done_text .. " Quit REAPER and open it again to finish." .. scroll_text .. problem_text .. skipped_text ..
-      "\n\nYour old settings were backed up to:\n" .. backup_dir, 0, done_title)
+    msg(done_text .. "\n\nQuit REAPER and open it again to finish." .. problem_text .. skipped_text ..
+      backup_text, 0, done_title)
   end
 
   if not clash_fallback then save_choices() end
