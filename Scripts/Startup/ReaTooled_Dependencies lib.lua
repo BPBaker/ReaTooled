@@ -1,9 +1,11 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.5
+-- @version 1.6.1
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.6.1 Back to 1.5: ReaPack's transaction report isn't hidden any more (1.6, a test build, hid
+--          it, which on macOS left REAPER stuck behind the invisible window)
 --   v1.5 Installs fewer scripts by other developers: ReaTooled has its own scripts for these now
 --   v1.4 Installs fewer scripts by other developers: ReaTooled has its own scripts for these now
 -- @about
@@ -390,6 +392,7 @@ function M.close_report(now)
       if not e then e = { t = now }; report_seen[addr] = e end
       if not e.ok and now - e.t >= 0.5 then
         reaper.JS_WindowMessage_Post(h, "WM_COMMAND", 1, 0, 0, 0)   -- (its OK)
+        -- (never hide it: on macOS it's a blocking window, and REAPER stays stuck behind it hidden)
         e.ok = now; closed = true
         M.log("closed ReaPack's transaction report")
       elseif e.ok and now - e.ok >= 1 then

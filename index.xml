@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1128.1837" author="Brendan Baker" time="2026-11-28T23:37:17Z">
+      <version name="3.2026.1128.1921" author="Brendan Baker" time="2026-11-29T00:22:31Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1128.1837" author="Brendan Baker" time="2026-11-28T23:37:17Z">
+      <version name="3.2026.1128.1921" author="Brendan Baker" time="2026-11-29T00:22:31Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1320,8 +1320,9 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.47" author="Brendan Baker" time="2026-11-28T23:37:17Z">
-        <changelog><![CDATA[ReaTooled_Set up ReaTooled: A first setup also lists your own main-window shortcuts on keys ReaTooled uses. They start on ReaTooled's (yours still work with the ReaTooled Shortcuts button OFF); "Keep yours" makes your command work with the button ON too. Updates don't ask about these; Shortcut choices lists them. The window groups the keys into Main window and MIDI editor and says what the button changes ("Use ReaTooled's" instead of "Update to ReaTooled's"). The first "Set up ReaTooled now?" and the last message say the MIDI editor keeps ReaTooled's keys with the button ON or OFF. If the window can't be shown (ReaImGui not running yet), the last message points to Shortcut choices. The window stays in front of ReaPack's windows]]></changelog>
+      <version name="2.4.49" author="Brendan Baker" time="2026-11-29T00:22:31Z">
+        <changelog><![CDATA[ReaTooled_Dependencies lib: Back to 1.5: ReaPack's transaction report isn't hidden any more (1.6, a test build, hid it, which on macOS left REAPER stuck behind the invisible window)
+ReaTooled_Set up ReaTooled: A first setup also lists your own main-window shortcuts on keys ReaTooled uses. They start on ReaTooled's (yours still work with the ReaTooled Shortcuts button OFF); "Keep yours" makes your command work with the button ON too. Updates don't ask about these; Shortcut choices lists them. The window groups the keys into Main window and MIDI editor and says what the button changes ("Use ReaTooled's" instead of "Update to ReaTooled's"). The first "Set up ReaTooled now?" and the last message say the MIDI editor keeps ReaTooled's keys with the button ON or OFF. If the window can't be shown (ReaImGui not running yet), the last message points to Shortcut choices. The window stays in front of ReaPack's windows]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>
