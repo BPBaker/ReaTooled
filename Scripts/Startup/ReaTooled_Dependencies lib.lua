@@ -1,9 +1,11 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.6.1
+-- @version 1.7
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.7 (dev, 3.06 trial) Daniel Kharrat's "Open Pro Tools session" extension and its plug-in
+--        placeholder JSFX, marked provisional. An entry can be found by quick_path (any file)
 --   v1.6.1 Back to 1.5: ReaPack's transaction report isn't hidden any more (1.6, a test build, hid
 --          it, which on macOS left REAPER stuck behind the invisible window)
 --   v1.5 Installs fewer scripts by other developers: ReaTooled has its own scripts for these now
@@ -44,6 +46,9 @@ local M = {}
 -- stops if the two differ). quick: an API function the extension adds, to see it's loaded;
 -- quick_file: the start of its file name in UserPlugins (an extension without an API);
 -- quick_script: one of its script files, when none is named like the package.
+-- quick_path: a file it installs (relative to the resource folder), e.g. for a JSFX.
+-- provisional = true: being tried on dev only. A release build (main) won't run while any
+-- entry is provisional: decide, then remove the mark or the entry.
 M.LIST = {
   { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=Extensions/reaper-oss_SWS.ext", quick = "CF_GetSWSVersion", quick_file = "reaper_sws" },
   { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=API/js_ReaScriptAPI.ext", quick = "JS_ReaScriptAPI_Version", quick_file = "reaper_js_ReaScriptAPI" },
@@ -63,6 +68,12 @@ M.LIST = {
   { url = "https://github.com/MichaelPilyavskiy/ReaScripts/raw/master/index.xml#p=Various/mpl_ImportSessionData.lua" },
   { url = "https://github.com/Odedd/ReaScripts/raw/main/index.xml#p=Various/Project%20Archiver/Odedd_Project%20Archiver.lua" },
   { url = "https://github.com/smandrap/ReaScripts/raw/master/index.xml#p=Tracks/smandrap_Duplicate%20Tracks.lua" },
+  -- (3.06 trial: open Pro Tools sessions with File > Open project; its placeholder JSFX keeps
+  -- plug-in slots that have no REAPER version)
+  { url = "https://github.com/Daniel-Kharrat/Protools-Reaper/raw/master/index.xml#p=Extensions/Daniel_Open%20Pro%20Tools%20session",
+    quick_file = "reaper_daniel_open_protools_session", provisional = true },
+  { url = "https://github.com/Daniel-Kharrat/Protools-Reaper/raw/master/index.xml#p=utility/Daniel_Pro%20Tools%20plug-in%20placeholder",
+    quick_path = "Effects/Daniel Kharrat/utility/Daniel_Pro Tools plug-in placeholder", provisional = true },
 }
 
 local SEC = "ReaTooled"
@@ -360,6 +371,7 @@ function M.quick_missing(list)
     -- (an extension: loaded, or its file is there and loads at the next start)
     if d.quick and reaper.APIExists(d.quick) then present = true
     elseif d.quick_file then present = M.quick_has_file(d.quick_file)
+    elseif d.quick_path then present = exists(d.quick_path)
     else
       local remote = remote_named_for(index_url)
       present = remote and exists("Scripts/" .. remote .. "/" .. category .. "/" .. (d.quick_script or package)) or false

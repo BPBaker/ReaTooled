@@ -1,3 +1,6 @@
+v3.06 - in development
+ + (Trial, dev builds only) Installs Daniel Kharrat's free "Open Pro Tools session" extension: File > Open project opens Pro Tools sessions (.ptx) as REAPER projects, with its plug-in placeholder for plug-ins that have no REAPER version
+
 v3.05 - November 28, 2026
  + Scrub tool: new option "Scrub selected tracks only" (Cmd+click or Option+click on the Scrub button), on by default. While the Scrub tool is chosen, only the selected tracks play when you scrub: press on a selected track to scrub all the selected tracks, or on another track to scrub just that one. Choosing another tool puts REAPER's scrub setting back as it was
  + Left-edge ripple works on its own, without the rest of ReaTooled (for example installed by itself from ReaPack). It only changes your mouse settings for the length of a drag
