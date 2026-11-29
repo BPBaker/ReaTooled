@@ -32,8 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1128.2014" author="Brendan Baker" time="2026-11-29T01:14:52Z">
-        <changelog><![CDATA[# Installation: shorter, clearer windows: the Welcome window, the text REAPER shows when installing the package, and the last "ReaTooled is set up" message. Scrolling and zooming's button that undoes your changes there says "Undo changes"
+      <version name="3.2026.1128.2050" author="Brendan Baker" time="2026-11-29T01:50:57Z">
+        <changelog><![CDATA[# Themes: the transport's timecode and play-state box has rounded corners, like the Selection, BPM and time signature boxes (v3 Dark and v3 Light)
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1128.2014" author="Brendan Baker" time="2026-11-29T01:14:52Z">
+      <version name="3.2026.1128.2050" author="Brendan Baker" time="2026-11-29T01:50:57Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
