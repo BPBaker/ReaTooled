@@ -1052,9 +1052,8 @@ _G.REATOOLED_UPDATE = nil
 local intro = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " now?\n\n" ..
   "Note: ReaTooled changes how REAPER works. It adds Pro Tools-style key commands, mouse " ..
   "behavior, toolbars, menus, a theme, a layout and some preferences.\n\n" ..
-  "Your current settings are backed up first, and \"Restore settings from a backup\" puts them " ..
-  "back at any time. If any of your own key commands use the same keys, you choose which to keep. " ..
-  "The ReaTooled Shortcuts button turns ReaTooled's key commands and mouse behavior on and off."
+  "Your current settings are backed up first and can be restored at any time. If any of your " ..
+  "own key commands use the same keys, you choose which to keep."
 
 if #missing > 0 then
   intro = #missing .. " tool(s) by other developers that ReaTooled uses aren't installed, so the " ..
@@ -2910,8 +2909,8 @@ finish_setup_body = function()
     or (UPDATE and ("ReaTooled is updated to v" .. CONFIG_VER .. "."))
     or "ReaTooled is set up."
   -- (kept short: what's done, the restart, where the backup is and how to undo)
-  local backup_text = "\n\nYour previous settings are backed up to:\n" .. backup_dir ..
-    "\n\nTo undo, run \"Restore settings from a backup\"."
+  local backup_text = "\n\nYour previous settings are backed up to: " .. backup_dir ..
+    "\n\nYou can run \"Restore settings from a backup\" from the Actions list to recover them at any time."
   if quit_cmd then
     local kept_text = ""
     if UPDATE and #upd.menus_merged > 0 then

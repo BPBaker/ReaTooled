@@ -1,5 +1,5 @@
 -- @description ReaTooled - Scrolling settings
--- @version 1.3
+-- @version 1.3.1
 -- @date 2026.10.26
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -14,6 +14,7 @@
 --   never changed. Opens once after "Set up ReaTooled"; run it any time from
 --   the Actions list. Needs ReaImGui and SWS (both installed with ReaTooled).
 -- @changelog
+--   v1.3.1 The button that undoes your changes in this window says "Undo changes"
 --   v1.3 The window's title is "ReaTooled: Scrolling and Zooming"
 --   v1.2 Pro Tools note reworded
 --   v1.1 Wording works on every system ("like your other apps", Alt instead of Option
@@ -220,7 +221,7 @@ local function frame()
     local w1, w2 = 150, 86
     ImGui.SetCursorPosX(ctx, ImGui.GetCursorPosX(ctx) + math.max(0, WRAP - w1 - w2 - 8))
     ImGui.BeginDisabled(ctx, not changed())
-    if ImGui.Button(ctx, "Put back how it was", w1, 0) then
+    if ImGui.Button(ctx, "Undo changes", w1, 0) then
       cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv }
       apply(cur)
     end

@@ -32,8 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1128.1952" author="Brendan Baker" time="2026-11-29T00:52:17Z">
-        <changelog><![CDATA[Configuration updated (no new entries in the release notes).
+      <version name="3.2026.1128.2014" author="Brendan Baker" time="2026-11-29T01:14:52Z">
+        <changelog><![CDATA[# Installation: shorter, clearer windows: the Welcome window, the text REAPER shows when installing the package, and the last "ReaTooled is set up" message. Scrolling and zooming's button that undoes your changes there says "Undo changes"
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1128.1952" author="Brendan Baker" time="2026-11-29T00:52:17Z">
+      <version name="3.2026.1128.2014" author="Brendan Baker" time="2026-11-29T01:14:52Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1320,7 +1320,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.50" author="Brendan Baker" time="2026-11-29T00:52:17Z">
+      <version name="2.4.51" author="Brendan Baker" time="2026-11-29T01:14:52Z">
         <changelog><![CDATA[ReaTooled_Set up ReaTooled: A first setup also lists your own main-window shortcuts on keys ReaTooled uses. They start on ReaTooled's (yours still work with the ReaTooled Shortcuts button OFF); "Keep yours" makes your command work with the button ON too. Updates don't ask about these; Shortcut choices lists them. The window groups the keys into Main window and MIDI editor and says what the button changes ("Use ReaTooled's" instead of "Update to ReaTooled's"). The first "Set up ReaTooled now?" is shorter and plainer, the same as the package's Welcome window. The last message is shorter: what's done, the restart, where the backup is and how to undo. If the window can't be shown (ReaImGui not running yet), the last message points to Shortcut choices. The window stays in front of ReaPack's windows]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
@@ -1784,8 +1784,8 @@ Scrub Tool_ReaTooled: Cmd+click (or Option+click) on its button: "Scrub selected
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.3" author="Brendan Baker" time="2026-11-16T02:33:30Z">
-        <changelog><![CDATA[The window's title is "ReaTooled: Scrolling and Zooming"]]></changelog>
+      <version name="1.3.1" author="Brendan Baker" time="2026-11-29T01:14:52Z">
+        <changelog><![CDATA[The button that undoes your changes in this window says "Undo changes"]]></changelog>
         <source file="ReaTooled_Scrolling settings.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Utilities/ReaTooled_Scrolling%20settings.lua</source>
       </version>
     </reapack>
