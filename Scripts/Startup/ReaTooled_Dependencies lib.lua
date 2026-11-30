@@ -1,9 +1,16 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.7.2
+-- @version 1.8
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8 Extensions already installed are left alone: SWS, js_ReaScriptAPI and ReaImGui that are
+--        running and new enough (see min in LIST) aren't downloaded again. ReaPack only takes
+--        over the exact copies the ReaTooled package brought (Data/ReaTooled/bundled_extensions.txt),
+--        so it keeps them updated; a copy someone had already is theirs. One that's too old is
+--        updated. If taking over a bundled copy fails (no connection), that's not a failure: the
+--        copy keeps working (it's in the log only). M.unreachable(): which of GitHub and Codeberg
+--        this computer can't reach, for a plain message when downloads fail
 --   v1.7.2 reAAF isn't installed by default any more ("Open AAF session" offers it). Anyone who has
 --          it keeps it, and ReaPack keeps it up to date
 --   v1.7.1 Daniel Kharrat's extension isn't installed by default any more ("Open Pro Tools session"
@@ -33,9 +40,11 @@
 --        settings (a repository it added: installs nothing new by itself), and puts the real
 --        index in ReaPack's cache in place of the trimmed one (never deleted: ReaPack crashes
 --        REAPER if its package browser refreshes from a cached index that isn't there)
---   Files already on disk that ReaPack doesn't record (the js_ReaScriptAPI the ReaTooled package
---   brings, or SWS from its own installer) are installed over by ReaPack, so it records and
---   updates them too; a file another ReaPack package owns is left alone.
+--   Extensions already on disk that ReaPack doesn't record: the copies the ReaTooled package
+--   brought are installed over by ReaPack, so it records and updates them (if that download
+--   fails, the bundled copy keeps working). Anyone else's copy (SWS from its own installer, say)
+--   is left alone when it's running and at least the version in LIST's min; an older one is
+--   updated. A file another ReaPack package owns is left alone.
 --   Its working files (the downloaded indexes, the trimmed copies) are deleted when it's done;
 --   only Data/ReaTooled/Install/install_log.txt (the package installer's log) stays.
 --   If REAPER quits or crashes in between, step 4 is done the next time this library runs.
@@ -51,12 +60,14 @@ local M = {}
 -- quick_file: the start of its file name in UserPlugins (an extension without an API);
 -- quick_script: one of its script files, when none is named like the package.
 -- quick_path: a file it installs (relative to the resource folder), e.g. for a JSFX.
+-- min: the oldest version ReaTooled's scripts work with (an extension that's running and at
+-- least this is left alone; see VERSION_OF for how each one's version is read).
 -- provisional = true: being tried on dev only. A release build (main) won't run while any
 -- entry is provisional: decide, then remove the mark or the entry.
 M.LIST = {
-  { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=Extensions/reaper-oss_SWS.ext", quick = "CF_GetSWSVersion", quick_file = "reaper_sws" },
-  { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=API/js_ReaScriptAPI.ext", quick = "JS_ReaScriptAPI_Version", quick_file = "reaper_js_ReaScriptAPI" },
-  { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=API/reaper_imgui.ext", quick = "ImGui_GetBuiltinPath", quick_file = "reaper_imgui" },
+  { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=Extensions/reaper-oss_SWS.ext", quick = "CF_GetSWSVersion", quick_file = "reaper_sws", min = "2.13.0" },
+  { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=API/js_ReaScriptAPI.ext", quick = "JS_ReaScriptAPI_Version", quick_file = "reaper_js_ReaScriptAPI", min = "1.310" },
+  { url = "https://github.com/ReaTeam/Extensions/raw/master/index.xml#p=API/reaper_imgui.ext", quick = "ImGui_GetBuiltinPath", quick_file = "reaper_imgui", min = "0.9" },
   { url = "https://github.com/ReaTeam/ReaScripts/raw/master/index.xml#p=Cursor/Place%20play%20cursor%20into%20view%20(when%20playing)%20or%20Center%20edit%20cursor%20(when%20stopped).eel" },
   { url = "https://github.com/ReaTeam/ReaScripts/raw/master/index.xml#p=Items%20Editing/az_Fade%20tool%20(work%20on%20context%20of%20mouse,%20razor%20or%20time%20selection).lua" },
   { url = "https://github.com/ReaTeam/ReaScripts/raw/master/index.xml#p=Items%20Editing/az_Open%20item%20copy%20in%20primary%20external%20editor%20with%20handles.lua" },
@@ -172,6 +183,37 @@ local function vcmp(a, b)
     if x ~= y then return (x < y) and -1 or 1 end
   end
   return 0
+end
+
+------------------------------------------------------------
+-- Extensions already running: their version, and the copies the ReaTooled package brought
+------------------------------------------------------------
+-- The running version of an extension (by its package name), or nil if it isn't running
+local VERSION_OF = {
+  ["reaper-oss_SWS.ext"] = function()
+    if not reaper.CF_GetSWSVersion then return nil end
+    local ok, v = pcall(reaper.CF_GetSWSVersion, "")
+    return ok and type(v) == "string" and v:match("[%d%.]+") or nil
+  end,
+  ["js_ReaScriptAPI.ext"] = function()
+    if not reaper.JS_ReaScriptAPI_Version then return nil end
+    local ok, v = pcall(reaper.JS_ReaScriptAPI_Version)
+    return ok and type(v) == "number" and string.format("%.3f", v) or nil
+  end,
+  ["reaper_imgui.ext"] = function()
+    if not reaper.ImGui_GetVersion then return nil end
+    local ok, _, _, v = pcall(reaper.ImGui_GetVersion)
+    return ok and type(v) == "string" and v:match("[%d%.]+") or nil
+  end,
+}
+M.VERSION_OF = VERSION_OF
+
+-- { ["js_ReaScriptAPI.ext"] = "1.310", ... }: the versions the ReaTooled package brought
+local function bundled()
+  local t = {}
+  local text = read(RES .. "/Data/ReaTooled/bundled_extensions.txt") or ""
+  for name, v in text:gmatch("([^\r\n=#]+)=([^\r\n]+)") do t[name] = v end
+  return t
 end
 
 ------------------------------------------------------------
@@ -330,6 +372,32 @@ function download(url, path)
   return d and d:find("<index", 1, true) and d or nil
 end
 
+-- Which of the sites the tools come from this computer can't reach right now: a list of names
+-- ("GitHub", "Codeberg"), empty if both answer (or if curl itself can't run). Takes up to
+-- about 10 seconds a site when one doesn't answer.
+local OFFLINE_CODES = { [5] = true, [6] = true, [7] = true, [28] = true, [35] = true, [52] = true,
+                        [55] = true, [56] = true, [60] = true }   -- (proxy, host, connect, timeout, SSL, no reply, send/receive)
+function M.unreachable()
+  local out = {}
+  for _, s in ipairs({ { "GitHub", "https://github.com" }, { "Codeberg", "https://codeberg.org" } }) do
+    local r = reaper.ExecProcess(CURL .. " -s -L --connect-timeout 5 -m 8 -r 0-0 -o " ..
+      (IS_WIN and "NUL" or "/dev/null") .. " " .. s[2], 12000) or ""
+    local code = tonumber(r:match("^(%-?%d+)"))
+    M.log("can reach " .. s[1] .. "? curl exit " .. tostring(code))
+    if code and OFFLINE_CODES[code] then out[#out + 1] = s[1] end
+  end
+  return out
+end
+
+-- The plain message for downloads that failed because a site couldn't be reached (nil if
+-- GitHub and Codeberg both answer)
+function M.unreachable_text()
+  local u = M.unreachable()
+  if #u == 0 then return nil end
+  return "Your computer couldn't reach " .. table.concat(u, " or ") .. ", where these tools are hosted. " ..
+    "Check your connection, proxy or VPN, then run \"Set up ReaTooled\" again from the Actions list."
+end
+
 ------------------------------------------------------------
 -- What's missing
 ------------------------------------------------------------
@@ -351,7 +419,7 @@ local function groups(list)
     local index_url, path = d.url:match("^(.-)#p=(.+)$")
     local category, package = unurl(path):match("^(.*)/([^/]+)$")
     if not by[index_url] then by[index_url] = { url = index_url, deps = {} }; order[#order + 1] = by[index_url] end
-    table.insert(by[index_url].deps, { category = category, package = package, quick = d.quick, quick_file = d.quick_file })
+    table.insert(by[index_url].deps, { category = category, package = package, quick = d.quick, quick_file = d.quick_file, min = d.min })
   end
   return order
 end
@@ -460,6 +528,7 @@ function M.install(opts)
   reaper.RecursiveCreateDirectory(WORK, 0)
 
   local plan, pending = {}, {}
+  local bundle = bundled()
   for gi, g in ipairs(groups(opts.list or M.LIST)) do
     local text = download(g.url, WORK .. "/real " .. gi .. ".xml")
     made[#made + 1] = WORK .. "/real " .. gi .. ".xml"
@@ -488,7 +557,23 @@ function M.install(opts)
               M.log(pkg.name .. ": installed from another repository (" .. owned_elsewhere(remote, cat.name, pkg) .. "), left as it is")
               report.already[#report.already + 1] = pkg.name
             else
-              missing[#missing + 1] = { package = pkg.name, file = files[1] }
+              -- (an extension that's already running, not through ReaPack)
+              local running = VERSION_OF[pkg.name] and VERSION_OF[pkg.name]()
+              local present = running or (d.quick_file and M.quick_has_file(d.quick_file))
+              if running and bundle[pkg.name] and vcmp(running, bundle[pkg.name]) == 0 then
+                -- the ReaTooled package's copy: ReaPack takes it over (so it's updated); if
+                -- that download fails, the copy keeps working
+                M.log(pkg.name .. " " .. running .. ": the package's copy, ReaPack takes it over")
+                missing[#missing + 1] = { package = pkg.name, file = files[1], soft = true }
+              elseif running and d.min and vcmp(running, d.min) < 0 then
+                M.log(pkg.name .. " " .. running .. ": older than " .. d.min .. ", updated")
+                missing[#missing + 1] = { package = pkg.name, file = files[1] }
+              elseif present then
+                M.log(pkg.name .. " " .. (running or "(not running yet)") .. ": already installed, left as it is")
+                report.already[#report.already + 1] = pkg.name
+              else
+                missing[#missing + 1] = { package = pkg.name, file = files[1] }
+              end
             end
           end
           -- (wanted, or installed already: in the trimmed copy, so nothing installed looks obsolete)
@@ -568,7 +653,11 @@ function M.install(opts)
     if reaper.time_precise() - settled < SETTLE then reaper.defer(wait); return end
     for _, p in ipairs(plan) do
       for _, m in ipairs(p.missing) do
-        if m.done then report.installed[#report.installed + 1] = m.package else report.failed[#report.failed + 1] = m.package end
+        if m.done then report.installed[#report.installed + 1] = m.package
+        elseif m.soft then   -- (the package's copy is still there and working)
+          M.log(m.package .. ": ReaPack couldn't take it over, the package's copy stays")
+          report.already[#report.already + 1] = m.package
+        else report.failed[#report.failed + 1] = m.package end
       end
     end
     for _, w in ipairs(waits) do

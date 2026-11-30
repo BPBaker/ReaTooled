@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.13
+-- @version 2.4.14
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,8 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.14 Tools that couldn't be installed: if GitHub or Codeberg can't be reached, says so
+--         plainly (check your connection, proxy or VPN)
 -- v2.4.13 A first setup also lists your own main-window shortcuts on keys ReaTooled uses.
 --         They start on ReaTooled's (yours still work with the ReaTooled Shortcuts button
 --         OFF); "Keep yours" makes your command work with the button ON too. Updates don't
@@ -925,9 +927,10 @@ local function install_deps_then_again(update)
       elseif not quiet then quiet = reaper.time_precise()
       elseif reaper.time_precise() - quiet >= 1 then
         if #failed > 0 then
-          msg(#failed .. " tool(s) by other developers couldn't be installed (no internet, or a site that " ..
-            "didn't answer), so the shortcuts that use them won't work yet. Setup carries on; to try again " ..
-            "later, restart REAPER and run \"Set up ReaTooled\" again.", 0, T_PROBLEM)
+          local reach = DEPS.unreachable_text and DEPS.unreachable_text()
+          msg(#failed .. " tool(s) by other developers couldn't be installed, so the shortcuts that use " ..
+            "them won't work yet. Setup carries on.\n\n" .. (reach or ("A site didn't answer. To try " ..
+            "again later, restart REAPER and run \"Set up ReaTooled\" again.")), 0, T_PROBLEM)
         end
         return again()
       end

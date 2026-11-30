@@ -58,12 +58,12 @@ if installed and just_installed then
 end
 
 -- (Yes installs, then smandrap's donation page opens. No, or closing the window: nothing)
-local a = reaper.ShowMessageBox("reAAF is a free REAPER extension by smandrap. It opens AAF files (.aaf) " ..
+local a = reaper.ShowMessageBox("reAAF is a REAPER extension by smandrap. It opens AAF files (.aaf) " ..
   "from editors like Premiere, Media Composer and Pro Tools and converts them into REAPER (.rpp) " ..
   "projects. The AAF file is never changed.\n\n" ..
-  "You can install this automatically, below. If you do, please consider supporting smandrap with a " ..
+  "You can install this automatically, below. smandrap's donation page will open in your browser once it's installed. Please consider supporting smandrap with a " ..
   "donation for their work!\n\n" ..
-  "YES: Install it now. smandrap's donation page opens when it's done.\n\n" ..
+  "YES: Install it now.\n\n" ..
   "NO: Don't install it now.", "Install the AAF Import feature?", 4)
 if a ~= 6 then return end
 

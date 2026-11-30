@@ -5,7 +5,7 @@
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
 --   # Open a Pro Tools session (.ptx) in REAPER
---   Uses "Open Pro Tools session", a free extension by Daniel Kharrat
+--   Uses "Open Pro Tools session", an extension by Daniel Kharrat
 --   (https://github.com/Daniel-Kharrat/Protools-Reaper). ReaTooled doesn't include it:
 --   the first time, this offers to install it (with its plug-in placeholder JSFX) from
 --   Daniel's own ReaPack repository, so ReaPack keeps it up to date. Nothing else of his
@@ -64,13 +64,13 @@ if installed and just_installed then
 end
 
 -- (Yes installs, then Daniel's donation page opens. No, or closing the window: nothing)
-local a = reaper.ShowMessageBox("Open Pro Tools Session is a free REAPER extension by Daniel Kharrat. It " ..
+local a = reaper.ShowMessageBox("Open Pro Tools Session is a REAPER extension by Daniel Kharrat. It " ..
   "opens Pro Tools sessions (.ptx) and converts them into REAPER (.rpp) projects. The Pro Tools " ..
   "session file is never changed.\n\n" ..
-  "You can install this automatically, below. If you do, please consider supporting Daniel with a " ..
-  "donation for his work!\n\n" ..
-  "YES: Install it now. Daniel's donation page opens when it's done.\n\n" ..
-  "NO: Don't install it now.", "Install the Open Pro Tools Session feature?", 4)
+  "You can install this automatically, below. Daniel's donation page will open in your browser once it's installed. " ..
+  "Please consider supporting Daniel with a donation for his work!\n\n" ..
+  "YES: Install it now.\n\n" ..
+  "NO: Don't install it yet.", "Install the Open Pro Tools Session feature?", 4)
 if a ~= 6 then return end
 
 if not reaper.file_exists(LIB) then
