@@ -32,10 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1130.1829" author="Brendan Baker" time="2026-11-30T23:29:46Z">
-        <changelog><![CDATA[# Installation: the ReaTooled package now includes SWS, so it's there even if its download fails. If you already have SWS, yours is kept
-# Installation: extensions you already have (SWS, js_ReaScriptAPI, ReaImGui) are no longer downloaded again during setup when they're new enough. ReaPack only takes over the copies the ReaTooled package brought, so it keeps them up to date; if it can't download them, they keep working and nothing is reported as failed
-# Installation: if tools can't be downloaded because GitHub or Codeberg can't be reached, setup says so plainly (check your connection, proxy or VPN) instead of leaving you with ReaPack's error list
+      <version name="3.2026.1130.1850" author="Brendan Baker" time="2026-11-30T23:50:11Z">
+        <changelog><![CDATA[# Installation: fixed: if REAPER was restarted (or the connection dropped) while ReaPack was installing the tools ReaTooled uses, some repositories could be left set to install new packages, and ReaPack could then install every package in them. Setup now always puts them back as they were, and fixes any left that way
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -167,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1130.1829" author="Brendan Baker" time="2026-11-30T23:29:46Z">
+      <version name="3.2026.1130.1850" author="Brendan Baker" time="2026-11-30T23:50:11Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1322,9 +1320,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.54" author="Brendan Baker" time="2026-11-30T23:29:46Z">
-        <changelog><![CDATA[ReaTooled_Dependencies lib: Extensions already installed are left alone: SWS, js_ReaScriptAPI and ReaImGui that are running and new enough (see min in LIST) aren't downloaded again. ReaPack only takes over the exact copies the ReaTooled package brought (Data/ReaTooled/bundled_extensions.txt), so it keeps them updated; a copy someone had already is theirs. One that's too old is updated. If taking over a bundled copy fails (no connection), that's not a failure: the copy keeps working (it's in the log only). M.unreachable(): which of GitHub and Codeberg this computer can't reach, for a plain message when downloads fail
-ReaTooled_Set up ReaTooled: Tools that couldn't be installed: if GitHub or Codeberg can't be reached, says so plainly (check your connection, proxy or VPN)]]></changelog>
+      <version name="2.4.55" author="Brendan Baker" time="2026-11-30T23:50:11Z">
+        <changelog><![CDATA[ReaTooled_Dependencies lib: Fixed: an install interrupted by a restart (or a lost connection) could leave repositories pointing at ReaTooled's trimmed copies with "install new packages" on, and a later run then took that copy for the repository's own address. ReaPack could then install every package in those repositories. The list of repositories to put back is now kept in a file (Data/ReaTooled/Install/pending.txt; REAPER kept only its first line), a trimmed copy is never recorded as a repository's address (its real address is used, with "install new packages" off), and anything left pointing at a trimmed copy is put back the next time this runs]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>

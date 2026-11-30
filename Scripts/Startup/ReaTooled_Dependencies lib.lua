@@ -1,9 +1,17 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.8
+-- @version 1.8.1
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8.1 Fixed: an install interrupted by a restart (or a lost connection) could leave
+--          repositories pointing at ReaTooled's trimmed copies with "install new packages" on,
+--          and a later run then took that copy for the repository's own address. ReaPack could
+--          then install every package in those repositories. The list of repositories to put
+--          back is now kept in a file (Data/ReaTooled/Install/pending.txt; REAPER kept only its
+--          first line), a trimmed copy is never recorded as a repository's address (its real
+--          address is used, with "install new packages" off), and anything left pointing at a
+--          trimmed copy is put back the next time this runs
 --   v1.8 Extensions already installed are left alone: SWS, js_ReaScriptAPI and ReaImGui that are
 --        running and new enough (see min in LIST) aren't downloaded again. ReaPack only takes
 --        over the exact copies the ReaTooled package brought (Data/ReaTooled/bundled_extensions.txt),
@@ -85,11 +93,12 @@ M.LIST = {
 }
 
 local SEC = "ReaTooled"
-local PENDING = "DepsPending"         -- ExtState (kept on disk): repositories still pointing at a trimmed copy
+local PENDING = "DepsPending"         -- ExtState (1.8 and earlier; only its first line survived a restart)
 local WAIT = 240                      -- seconds to wait for ReaPack to install (opts.timeout)
 local SETTLE = 2                      -- then seconds for ReaPack to finish (its windows, its cache)
 local RES = reaper.GetResourcePath():gsub("\\", "/")
 local WORK = RES .. "/Data/ReaTooled/Install"
+local PENDING_FILE = WORK .. "/pending.txt"   -- repositories still pointing at a trimmed copy
 local IS_WIN = reaper.GetOS():match("Win") ~= nil
 
 M.log = function() end   -- (set by the caller: M.log = function(s) ... end)
@@ -340,21 +349,65 @@ local download   -- (below)
 -- text } when it's at hand (otherwise it's downloaded; if that fails, ReaPack's cache keeps the
 -- trimmed copy until ReaPack next downloads the index: it still works, the browser just shows
 -- fewer of that repository's packages until then)
-function M.repair(real)
-  local rec = reaper.GetExtState(SEC, PENDING)
-  if rec == "" or not reaper.ReaPack_AddSetRepository then return end
-  for line in rec:gmatch("[^\n]+") do
-    local name, url, enabled, auto = line:match("^(.-)\t(.-)\t(%d)\t(%d)$")
-    if name then
-      local text = real and real[name] or download(url, WORK .. "/real (repair).xml")
-      if text then write(RES .. "/ReaPack/Cache/" .. name .. ".xml", text) end
-      -- (two steps, so ReaPack never starts synchronizing here, even with "install new
-      -- packages" on everywhere: the address with install-new off, then its own setting)
-      reaper.ReaPack_AddSetRepository(name, url, enabled == "1", 0, "")
-      reaper.ReaPack_AddSetRepository(name, url, enabled == "1", tonumber(auto), "")
-      M.log("put back " .. name .. " (" .. url .. ")")
-    end
+-- A repository address that is one of this library's trimmed copies (not a real address)
+local function is_trimmed(url)
+  return url and url:match("^file:") and url:find("Data/ReaTooled/Install/", 1, true) ~= nil
+end
+-- Real addresses for the repositories in LIST, by the names ReaPack gives them (for a
+-- repository found pointing at a trimmed copy with no record of where it belongs)
+local function known_remotes()
+  local t = {}
+  for _, d in ipairs(M.LIST) do
+    local u = d.url:match("^(.-)#p=")
+    local owner, repo
+    if u then owner, repo = u:match("github%.com/([^/]+)/([^/]+)/") end
+    if owner then t[#t + 1] = { owner = owner:lower(), repo = repo:lower(), url = u } end
   end
+  return t
+end
+local REMOTE_NAMES = {   -- (the names the repositories' indexes give themselves)
+  ["ReaTeam Scripts"] = "reateam/reascripts", ["ReaTeam Extensions"] = "reateam/extensions",
+  ["X-Raym Scripts"] = "x-raym/reaper-reascripts", ["MPL Scripts"] = "michaelpilyavskiy/reascripts",
+  ["Odedd ReaScripts"] = "odedd/reascripts", ["smandrap ReaScripts"] = "smandrap/reascripts",
+}
+
+function M.repair(real)
+  if not reaper.ReaPack_AddSetRepository then return end
+  local lines = {}
+  for line in (read(PENDING_FILE) or ""):gmatch("[^\r\n]+") do lines[#lines + 1] = line end
+  for line in reaper.GetExtState(SEC, PENDING):gmatch("[^\n]+") do lines[#lines + 1] = line end   -- (1.8 and earlier)
+  local done = {}
+  local function put_back(name, url, enabled, auto)
+    if done[name] then return end
+    done[name] = true
+    if is_trimmed(url) then   -- (an earlier run recorded a trimmed copy as the address)
+      url, auto = nil, "0"
+      local key = REMOTE_NAMES[name]
+      for _, k in ipairs(known_remotes()) do
+        if key == k.owner .. "/" .. k.repo then url = k.url end
+      end
+      if not url then M.log("couldn't put back " .. name .. ": its real address isn't known"); return end
+    end
+    local text = real and real[name] or download(url, WORK .. "/real (repair).xml")
+    if text then write(RES .. "/ReaPack/Cache/" .. name .. ".xml", text) end
+    -- (two steps, so ReaPack never starts synchronizing here, even with "install new
+    -- packages" on everywhere: the address with install-new off, then its own setting)
+    reaper.ReaPack_AddSetRepository(name, url, enabled == "1", 0, "")
+    reaper.ReaPack_AddSetRepository(name, url, enabled == "1", tonumber(auto), "")
+    M.log("put back " .. name .. " (" .. url .. ")")
+  end
+  for _, line in ipairs(lines) do
+    local name, url, enabled, auto = line:match("^(.-)\t(.-)\t(%d)\t(%d)$")
+    if name then put_back(name, url, enabled, auto) end
+  end
+  -- anything still pointing at a trimmed copy with no record (a record that was lost)
+  local ini = read(RES .. "/reapack.ini") or ""
+  local list = ini:match("%[remotes%](.-)\n%[") or ini:match("%[remotes%](.*)$") or ""
+  for line in list:gmatch("[^\r\n]+") do
+    local name, u, enabled = line:match("^remote%d+=([^|]+)|([^|]+)|(%d)")
+    if name and is_trimmed(unurl(u)) and not done[name] then put_back(name, unurl(u), enabled, "0") end
+  end
+  os.remove(PENDING_FILE)
   reaper.DeleteExtState(SEC, PENDING, true)
   -- (no ReaPack_ProcessQueue here: calling it while ReaPack is still winding down an install
   -- crashes REAPER. The change is in effect at once; ReaPack saves its settings when REAPER quits)
@@ -598,6 +651,9 @@ function M.install(opts)
         write(path, table.concat(out, "\n"))
         made[#made + 1] = path
         local before = repo_info(remote)
+        if before and is_trimmed(before.url) then   -- (left from an interrupted run: not its address)
+          before = { url = g.url, enabled = before.enabled, auto = 0 }
+        end
         plan[#plan + 1] = { remote = remote, url = g.url, before = before, local_url = file_url(path), missing = missing, real = text }
         -- (put back: its own address and settings; a repository added here installs nothing new by itself)
         pending[#pending + 1] = table.concat({ remote, before and before.url or g.url,
@@ -611,7 +667,7 @@ function M.install(opts)
   end
 
   -- Point each repository at its trimmed copy, install-new on: ReaPack synchronizes just those
-  reaper.SetExtState(SEC, PENDING, table.concat(pending, "\n"), true)
+  write(PENDING_FILE, table.concat(pending, "\n") .. "\n")
   for _, x in ipairs(opts.extra or {}) do
     local ok, err = reaper.ReaPack_AddSetRepository(x.name, x.url, true, 1, "")
     M.log((ok and "added " or "ReaPack refused ") .. x.name .. (ok and "" or (": " .. tostring(err))))
