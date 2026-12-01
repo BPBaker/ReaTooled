@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Update ReaTooled
--- @version 1.0.8
+-- @version 1.0.9
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -13,6 +13,8 @@
     Also run by ReaTooled's startup once a day (quietly): if a newer release is out, it
     asks whether to update now.
     CHANGELOG
+    v1.0.9 Windows: the update check works behind antivirus that scans secure web traffic
+           (curl --ssl-no-revoke)
     v1.0.8 Windows: the daily check no longer flashes two black curl windows. REAPER's "don't
            wait" mode shows the command's window there, so both checks are started together by
            one hidden cmd ("start /B", waited for at most 2 seconds)
@@ -123,7 +125,9 @@ end
 -- curl ships with macOS and Windows 10/11 (and nearly every Linux)
 -- (REAPER passes quotes on to the program on macOS/Linux, so nothing is quoted there:
 -- the address has no spaces, and the temporary file's path is checked for them)
-local CURL = IS_WIN and "curl.exe" or (reaper.file_exists("/usr/bin/curl") and "/usr/bin/curl" or "curl")
+-- (Windows: --ssl-no-revoke - Windows' curl checks whether the site's certificate was revoked,
+-- and that check fails behind antivirus that scans secure web traffic and on some networks)
+local CURL = IS_WIN and "curl.exe --ssl-no-revoke" or (reaper.file_exists("/usr/bin/curl") and "/usr/bin/curl" or "curl")
 local function q(s) return IS_WIN and ('"' .. s .. '"') or s end
 local function curl_cmd(url)
   return CURL .. " -sfL -m 10 " .. q(url)

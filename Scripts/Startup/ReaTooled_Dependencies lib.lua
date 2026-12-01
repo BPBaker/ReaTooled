@@ -1,9 +1,13 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.8.6
+-- @version 1.8.7
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8.7 Windows: downloads no longer fail as "no connection" behind antivirus that scans
+--          secure web traffic (curl --ssl-no-revoke), and a secure-connection error isn't taken
+--          for a missing internet connection: only "not found", "couldn't connect" and "timed
+--          out" are
 --   v1.8.6 Windows: the background downloads no longer open a black curl window each. REAPER's
 --          "don't wait" mode shows the command's window there, so they're started together by
 --          one hidden "cmd /C start /B ..." (waited for at most 2 seconds)
@@ -441,7 +445,9 @@ end
 ------------------------------------------------------------
 -- Downloading the real indexes (curl)
 ------------------------------------------------------------
-local CURL = IS_WIN and "curl.exe" or (reaper.file_exists("/usr/bin/curl") and "/usr/bin/curl" or "curl")
+-- (Windows: --ssl-no-revoke - Windows' curl checks whether the site's certificate was revoked,
+-- and that check fails behind antivirus that scans secure web traffic and on some networks)
+local CURL = IS_WIN and "curl.exe --ssl-no-revoke" or (reaper.file_exists("/usr/bin/curl") and "/usr/bin/curl" or "curl")
 local function q(s) return IS_WIN and ('"' .. s .. '"') or ("'" .. s:gsub("'", "'\\''") .. "'") end
 -- Starts a download in the background (no waiting); curl's error, if any, goes to errpath
 local DL_LIMIT = 100   -- seconds to wait for all the indexes
@@ -476,8 +482,11 @@ end
 -- Which of the sites the tools come from this computer can't reach right now: a list of names
 -- ("GitHub", "Codeberg"), empty if both answer (or if curl itself can't run). Takes up to
 -- about 10 seconds a site when one doesn't answer.
-local OFFLINE_CODES = { [5] = true, [6] = true, [7] = true, [28] = true, [35] = true, [52] = true,
-                        [55] = true, [56] = true, [60] = true }   -- (proxy, host, connect, timeout, SSL, no reply, send/receive)
+-- Only these mean no connection: proxy or site name not found, couldn't connect, timed out.
+-- Secure-connection errors (35, 60 ...) don't count: antivirus that scans secure web traffic,
+-- some VPNs and company networks cause them while the internet works, and ReaPack downloads
+-- its own way (a Windows 11 buyer, Dec 1 2026)
+local OFFLINE_CODES = { [5] = true, [6] = true, [7] = true, [28] = true }
 local function site_of(url)
   if url:find("codeberg%.org") then return "Codeberg" end
   if url:find("github") then return "GitHub" end

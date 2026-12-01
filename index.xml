@@ -32,8 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1201.222" author="Brendan Baker" time="2026-12-01T07:22:41Z">
-        <changelog><![CDATA[Configuration updated (no new entries in the release notes).
+      <version name="3.2026.1201.858" author="Brendan Baker" time="2026-12-01T13:58:48Z">
+        <changelog><![CDATA[# Windows: installing no longer stops with "no internet connection" on PCs where the internet works but antivirus or security software scans secure web traffic (and some VPNs and company networks)
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1201.222" author="Brendan Baker" time="2026-12-01T07:22:41Z">
+      <version name="3.2026.1201.858" author="Brendan Baker" time="2026-12-01T13:58:48Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1320,8 +1320,9 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.61" author="Brendan Baker" time="2026-12-01T06:45:17Z">
-        <changelog><![CDATA[ReaTooled_Set up ReaTooled: Windows: the settings helper is started as before 2.4.15 again. Starting it through a hidden cmd (2.4.15) made REAPER hang while quitting, and the helper didn't run, so the settings weren't applied and REAPER didn't reopen]]></changelog>
+      <version name="2.4.62" author="Brendan Baker" time="2026-12-01T13:58:48Z">
+        <changelog><![CDATA[ReaTooled_Dependencies lib: Windows: downloads no longer fail as "no connection" behind antivirus that scans secure web traffic (curl --ssl-no-revoke), and a secure-connection error isn't taken for a missing internet connection: only "not found", "couldn't connect" and "timed out" are
+ReaTooled_Update ReaTooled: Windows: the update check works behind antivirus that scans secure web traffic (curl --ssl-no-revoke)]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>
