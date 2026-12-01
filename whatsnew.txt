@@ -7,7 +7,7 @@ v3.06 - in development
  # Installation: fixed: if REAPER was restarted (or the connection dropped) while ReaPack was installing the tools ReaTooled uses, some repositories could be left set to install new packages, and ReaPack could then install every package in them. Setup now always puts them back as they were, and fixes any left that way
  # Installation: REAPER no longer freezes (beach ball) while setup downloads the lists of the tools ReaTooled uses, or for minutes if the connection drops: they download in the background
  # Installation: a small "Installing ReaTooled..." note in the middle of REAPER's window while setup works and ReaPack's own window isn't showing, so it's clear something is happening
- # Windows: no more black command windows popping up during setup, while REAPER restarts, or when ReaTooled checks for updates
+ # Windows: no more black command windows popping up while setup downloads, or when ReaTooled checks for updates
  # Installation (Linux): the package now brings the version of ReaPack with libxml2 built in, so ReaPack loads on newer Linux versions (Ubuntu 25.10 and 26.04, Arch, openSUSE Tumbleweed and others), where the standard one doesn't. If an earlier install left the standard one, setup replaces it and asks you to restart REAPER
 
 v3.05 - November 28, 2026
