@@ -32,8 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1130.1850" author="Brendan Baker" time="2026-11-30T23:50:11Z">
-        <changelog><![CDATA[# Installation: fixed: if REAPER was restarted (or the connection dropped) while ReaPack was installing the tools ReaTooled uses, some repositories could be left set to install new packages, and ReaPack could then install every package in them. Setup now always puts them back as they were, and fixes any left that way
+      <version name="3.2026.1130.1935" author="Brendan Baker" time="2026-12-01T00:35:55Z">
+        <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1130.1850" author="Brendan Baker" time="2026-11-30T23:50:11Z">
+      <version name="3.2026.1130.1935" author="Brendan Baker" time="2026-12-01T00:35:55Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1320,8 +1320,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.55" author="Brendan Baker" time="2026-11-30T23:50:11Z">
-        <changelog><![CDATA[ReaTooled_Dependencies lib: Fixed: an install interrupted by a restart (or a lost connection) could leave repositories pointing at ReaTooled's trimmed copies with "install new packages" on, and a later run then took that copy for the repository's own address. ReaPack could then install every package in those repositories. The list of repositories to put back is now kept in a file (Data/ReaTooled/Install/pending.txt; REAPER kept only its first line), a trimmed copy is never recorded as a repository's address (its real address is used, with "install new packages" off), and anything left pointing at a trimmed copy is put back the next time this runs]]></changelog>
+      <version name="2.4.58" author="Brendan Baker" time="2026-12-01T00:35:55Z">
+        <changelog><![CDATA[ReaTooled_Dependencies lib: Fixed: after an interrupted install, running again did nothing (and waited minutes): the ReaTooled repository was already added with the same settings, so ReaPack had nothing to do. Its "install new packages" setting is now switched off and on, so ReaPack always synchronizes it. The wait no longer ends while ReaPack is still downloading: it ends 2 seconds after ReaPack's report appears (it shows only at the end), or after 20 quiet seconds. ReaPack's open windows are written to the log as they change]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>

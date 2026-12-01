@@ -1,9 +1,24 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.8.1
+-- @version 1.8.4
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8.4 Fixed: after an interrupted install, running again did nothing (and waited minutes):
+--          the ReaTooled repository was already added with the same settings, so ReaPack had
+--          nothing to do. Its "install new packages" setting is now switched off and on, so ReaPack
+--          always synchronizes it. The wait no longer ends while ReaPack is still downloading: it
+--          ends 2 seconds after ReaPack's report appears (it shows only at the end), or after 20 quiet seconds.
+--          ReaPack's open windows are written to the log as they change
+--   v1.8.3 No connection: says so within seconds instead of minutes. A download that can't reach
+--          its site (or stalls for 10 seconds) stops the install before ReaPack is started
+--          (report.offline, with the sites in report.offline_sites); M.unreachable_text(report)
+--          then needs no second check. Once ReaPack has run and gone quiet for a few seconds, the
+--          wait ends, instead of waiting out the full time limit for files that won't come
+--   v1.8.2 The repositories' indexes download in the background, all at once, instead of one
+--          after another while REAPER waits: REAPER no longer freezes (beach ball) while they
+--          download, or for minutes when the connection drops. A download that fails stops
+--          being waited for straight away; at most about 100 seconds in all
 --   v1.8.1 Fixed: an install interrupted by a restart (or a lost connection) could leave
 --          repositories pointing at ReaTooled's trimmed copies with "install new packages" on,
 --          and a later run then took that copy for the repository's own address. ReaPack could
@@ -343,7 +358,7 @@ local function repo_info(name)
   return { url = url, enabled = enabled, auto = auto }
 end
 
-local download   -- (below)
+local download, start_download   -- (below)
 
 -- Repositories still pointing at a trimmed copy: put them back. real: { [name] = the real index's
 -- text } when it's at hand (otherwise it's downloaded; if that fails, ReaPack's cache keeps the
@@ -371,7 +386,7 @@ local REMOTE_NAMES = {   -- (the names the repositories' indexes give themselves
   ["Odedd ReaScripts"] = "odedd/reascripts", ["smandrap ReaScripts"] = "smandrap/reascripts",
 }
 
-function M.repair(real)
+function M.repair(real, by_url)
   if not reaper.ReaPack_AddSetRepository then return end
   local lines = {}
   for line in (read(PENDING_FILE) or ""):gmatch("[^\r\n]+") do lines[#lines + 1] = line end
@@ -388,7 +403,7 @@ function M.repair(real)
       end
       if not url then M.log("couldn't put back " .. name .. ": its real address isn't known"); return end
     end
-    local text = real and real[name] or download(url, WORK .. "/real (repair).xml")
+    local text = (real and real[name]) or (by_url and by_url[url]) or download(url, WORK .. "/real (repair).xml")
     if text then write(RES .. "/ReaPack/Cache/" .. name .. ".xml", text) end
     -- (two steps, so ReaPack never starts synchronizing here, even with "install new
     -- packages" on everywhere: the address with install-new off, then its own setting)
@@ -418,6 +433,13 @@ end
 ------------------------------------------------------------
 local CURL = IS_WIN and "curl.exe" or (reaper.file_exists("/usr/bin/curl") and "/usr/bin/curl" or "curl")
 local function q(s) return IS_WIN and ('"' .. s .. '"') or ("'" .. s:gsub("'", "'\\''") .. "'") end
+-- Starts a download in the background (no waiting); curl's error, if any, goes to errpath
+local DL_LIMIT = 100   -- seconds to wait for all the indexes
+function start_download(url, path, errpath)
+  os.remove(path); os.remove(errpath)
+  reaper.ExecProcess(CURL .. " -fsSL --connect-timeout 10 --speed-limit 1000 --speed-time 10 -m 90 --stderr " .. q(errpath) .. " -o " .. q(path) .. " " ..
+    (IS_WIN and ('"' .. url .. '"') or url), -1)
+end
 function download(url, path)
   os.remove(path)
   reaper.ExecProcess(CURL .. " -sfL -m 90 -o " .. q(path) .. " " .. (IS_WIN and ('"' .. url .. '"') or url), 100000)
@@ -430,6 +452,12 @@ end
 -- about 10 seconds a site when one doesn't answer.
 local OFFLINE_CODES = { [5] = true, [6] = true, [7] = true, [28] = true, [35] = true, [52] = true,
                         [55] = true, [56] = true, [60] = true }   -- (proxy, host, connect, timeout, SSL, no reply, send/receive)
+local function site_of(url)
+  if url:find("codeberg%.org") then return "Codeberg" end
+  if url:find("github") then return "GitHub" end
+  return url:match("^%a+://([^/]+)") or url
+end
+
 function M.unreachable()
   local out = {}
   for _, s in ipairs({ { "GitHub", "https://github.com" }, { "Codeberg", "https://codeberg.org" } }) do
@@ -444,8 +472,8 @@ end
 
 -- The plain message for downloads that failed because a site couldn't be reached (nil if
 -- GitHub and Codeberg both answer)
-function M.unreachable_text()
-  local u = M.unreachable()
+function M.unreachable_text(report)
+  local u = (report and report.offline_sites) or M.unreachable()
   if #u == 0 then return nil end
   return "Your computer couldn't reach " .. table.concat(u, " or ") .. ", where these tools are hosted. " ..
     "Check your connection, proxy or VPN, then run \"Set up ReaTooled\" again from the Actions list."
@@ -553,6 +581,22 @@ function M.reapack_busy()
   return false
 end
 
+-- The titles of ReaPack's open windows ("" if none, or without js_ReaScriptAPI), for the log
+function M.reapack_titles()
+  if not reaper.JS_Window_ListFind then return "" end
+  local seen, out = {}, {}
+  for _, word in ipairs({ "ReaPack", "report", "Report", "Transaction", "transaction" }) do
+    local _, l = reaper.JS_Window_ListFind(word, false)
+    for addr in ((l or "") .. ","):gmatch("(.-),") do
+      local h = addr ~= "" and reaper.JS_Window_HandleFromAddress(addr)
+      local title = h and reaper.JS_Window_IsVisible(h) and reaper.JS_Window_GetTitle(h) or ""
+      if title ~= "" and not seen[addr] then seen[addr] = true; out[#out + 1] = title end
+    end
+  end
+  table.sort(out)
+  return table.concat(out, " | ")
+end
+
 ------------------------------------------------------------
 -- Installing
 ------------------------------------------------------------
@@ -577,17 +621,50 @@ function M.install(opts)
   if not (reaper.ReaPack_AddSetRepository and reaper.ReaPack_GetOwner and reaper.ReaPack_GetRepositoryInfo) then
     return done("ReaPack isn't installed.")
   end
-  M.repair()
   reaper.RecursiveCreateDirectory(WORK, 0)
 
+  -- The real indexes, downloaded in the background (REAPER stays responsive), all at once
+  local gs = groups(opts.list or M.LIST)
+  local texts, t_dl, net_fail = {}, reaper.time_precise(), nil
+  for gi, g in ipairs(gs) do
+    made[#made + 1] = WORK .. "/real " .. gi .. ".xml"
+    made[#made + 1] = WORK .. "/real " .. gi .. ".err"
+    start_download(g.url, WORK .. "/real " .. gi .. ".xml", WORK .. "/real " .. gi .. ".err")
+  end
+
+  local function go()
+  if net_fail then
+    -- A site can't be reached: ReaPack couldn't download anything either, so stop here (before
+    -- ReaPack starts) and say so now. What's already installed isn't counted as failed.
+    report.offline = true
+    report.offline_sites = {}
+    for site in pairs(net_fail) do report.offline_sites[#report.offline_sites + 1] = site end
+    table.sort(report.offline_sites)
+    for _, g in ipairs(gs) do
+      for _, d in ipairs(g.deps) do
+        if d.quick and (reaper.APIExists(d.quick) or M.quick_has_file(d.quick_file)) then
+          report.already[#report.already + 1] = d.package
+        else report.failed[#report.failed + 1] = d.package end
+      end
+    end
+    M.log("stopped: can't reach " .. table.concat(report.offline_sites, ", "))
+    return done("Can't reach " .. table.concat(report.offline_sites, " or ") .. ".")
+  end
+  local by_url = {}
+  for gi, g in ipairs(gs) do if texts[gi] then by_url[g.url] = texts[gi] end end
+  M.repair(nil, by_url)   -- (anything an interrupted run left pointing at a trimmed copy)
   local plan, pending = {}, {}
   local bundle = bundled()
-  for gi, g in ipairs(groups(opts.list or M.LIST)) do
-    local text = download(g.url, WORK .. "/real " .. gi .. ".xml")
-    made[#made + 1] = WORK .. "/real " .. gi .. ".xml"
+  for gi, g in ipairs(gs) do
+    local text = texts[gi] or nil
     if not text then
       M.log("couldn't download " .. g.url)
-      for _, d in ipairs(g.deps) do report.failed[#report.failed + 1] = d.package end
+      for _, d in ipairs(g.deps) do
+        -- (an extension that's already there still works: not a failure)
+        if d.quick and (reaper.APIExists(d.quick) or M.quick_has_file(d.quick_file)) then
+          report.already[#report.already + 1] = d.package
+        else report.failed[#report.failed + 1] = d.package end
+      end
     else
       local idx = M.parse_index(text)
       g.text = text
@@ -669,6 +746,8 @@ function M.install(opts)
   -- Point each repository at its trimmed copy, install-new on: ReaPack synchronizes just those
   write(PENDING_FILE, table.concat(pending, "\n") .. "\n")
   for _, x in ipairs(opts.extra or {}) do
+    -- (off, then on: a change, so ReaPack synchronizes it even if it was already added this way)
+    reaper.ReaPack_AddSetRepository(x.name, x.url, true, 0, "")
     local ok, err = reaper.ReaPack_AddSetRepository(x.name, x.url, true, 1, "")
     M.log((ok and "added " or "ReaPack refused ") .. x.name .. (ok and "" or (": " .. tostring(err))))
   end
@@ -688,6 +767,7 @@ function M.install(opts)
   local limit = opts.timeout or WAIT
   local waits = {}
   for _, rel in ipairs(opts.wait or {}) do waits[#waits + 1] = { rel = rel } end
+  local seen_busy, quiet_since, report_at, last_titles, said = false, nil, nil, nil, false
   local function wait()
     local all = true
     for _, w in ipairs(waits) do
@@ -704,7 +784,23 @@ function M.install(opts)
         end
       end
     end
-    if not all and reaper.time_precise() - t0 < limit then reaper.defer(wait); return end
+    -- (ReaPack has run and is quiet: what hasn't arrived won't. Its report window counts as busy
+    -- until it's closed; the package installer closes it)
+    local now = reaper.time_precise()
+    local busy = M.reapack_busy()
+    if busy then seen_busy, quiet_since = true, nil
+    elseif busy == false and seen_busy then quiet_since = quiet_since or now end
+    local titles = M.reapack_titles()
+    if titles ~= last_titles then
+      last_titles = titles
+      M.log("ReaPack windows: " .. (titles ~= "" and titles or "none"))
+      if titles:lower():find("report", 1, true) then report_at = report_at or now end
+    end
+    -- (finished: ReaPack shows its report only at the end, so 2 seconds after it appears; or
+    -- quiet for 20 seconds after it was busy)
+    local gone_quiet = (report_at and now - report_at >= 2) or (quiet_since and now - quiet_since >= 20)
+    if gone_quiet and not all and not said then said = true; M.log("ReaPack finished without everything") end
+    if not all and not gone_quiet and now - t0 < limit then reaper.defer(wait); return end
     settled = settled or reaper.time_precise()
     if reaper.time_precise() - settled < SETTLE then reaper.defer(wait); return end
     for _, p in ipairs(plan) do
@@ -725,6 +821,39 @@ function M.install(opts)
     done(#report.failed > 0 and "Some couldn't be installed." or nil)
   end
   reaper.defer(wait)
+  end   -- (go)
+
+  -- Wait for the downloads: each is done when its index is complete, failed when curl reports
+  -- an error; at most DL_LIMIT seconds in all
+  local last = 0
+  local function poll()
+    local now = reaper.time_precise()
+    if now - last < 0.25 then reaper.defer(poll); return end   -- (four looks a second)
+    last = now
+    local all = true
+    for gi in ipairs(gs) do
+      if texts[gi] == nil then
+        local d = read(WORK .. "/real " .. gi .. ".xml")
+        local e = read(WORK .. "/real " .. gi .. ".err")
+        if d and d:find("</index>%s*$") then texts[gi] = d
+        elseif e and e:find("%S") then
+          texts[gi] = false
+          M.log("download failed: " .. e:gsub("%s+$", ""))
+          local code = tonumber(e:match("curl: %((%d+)%)"))
+          if code and OFFLINE_CODES[code] then net_fail = net_fail or {}; net_fail[site_of(gs[gi].url)] = true end
+        else all = false end
+      end
+    end
+    if not all and reaper.time_precise() - t_dl < DL_LIMIT then reaper.defer(poll); return end
+    for gi in ipairs(gs) do
+      if texts[gi] == nil then
+        texts[gi] = false; M.log("download timed out: " .. gs[gi].url)
+        net_fail = net_fail or {}; net_fail[site_of(gs[gi].url)] = true
+      end
+    end
+    go()
+  end
+  poll()
 end
 
 return M
