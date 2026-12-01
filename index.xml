@@ -32,8 +32,10 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1130.2019" author="Brendan Baker" time="2026-12-01T01:19:21Z">
-        <changelog><![CDATA[Configuration updated (no new entries in the release notes).
+      <version name="3.2026.1201.55" author="Brendan Baker" time="2026-12-01T05:56:00Z">
+        <changelog><![CDATA[# Installation: a small "Installing ReaTooled..." note in the middle of REAPER's window while setup works and ReaPack's own window isn't showing, so it's clear something is happening
+# Windows: no more black command windows popping up during setup, while REAPER restarts, or when ReaTooled checks for updates
+# Installation (Linux): the package now brings the version of ReaPack with libxml2 built in, so ReaPack loads on newer Linux versions (Ubuntu 25.10 and 26.04, Arch, openSUSE Tumbleweed and others), where the standard one doesn't. If an earlier install left the standard one, setup replaces it and asks you to restart REAPER
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -165,7 +167,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1130.2019" author="Brendan Baker" time="2026-12-01T01:19:21Z">
+      <version name="3.2026.1201.55" author="Brendan Baker" time="2026-12-01T05:56:00Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1320,8 +1322,10 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.59" author="Brendan Baker" time="2026-12-01T00:49:00Z">
-        <changelog><![CDATA[ReaTooled_Dependencies lib: Fixed: after an interrupted install, running again still didn't install ReaTooled until you synchronized ReaPack by hand. ReaPack only synchronizes a repository whose address changes (1.8.4's switching "install new packages" off and on wasn't enough), so an already-added ReaTooled repository is now pointed at its own address with "?sync=..." added for this run (GitHub ignores it), then put back. The log shows ReaPack's windows without every percentage step]]></changelog>
+      <version name="2.4.60" author="Brendan Baker" time="2026-12-01T05:56:00Z">
+        <changelog><![CDATA[ReaTooled_Dependencies lib: Windows: the background downloads no longer open a black curl window each. REAPER's "don't wait" mode shows the command's window there, so they're started together by one hidden "cmd /C start /B ..." (waited for at most 2 seconds)
+ReaTooled_Set up ReaTooled: Windows: the helper that applies settings after REAPER quits no longer shows a black window while REAPER restarts (started through one hidden cmd "start /B")
+ReaTooled_Update ReaTooled: Windows: the daily check no longer flashes two black curl windows. REAPER's "don't wait" mode shows the command's window there, so both checks are started together by one hidden cmd ("start /B", waited for at most 2 seconds)]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>

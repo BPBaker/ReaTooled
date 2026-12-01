@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Update ReaTooled
--- @version 1.0.7
+-- @version 1.0.8
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -13,6 +13,9 @@
     Also run by ReaTooled's startup once a day (quietly): if a newer release is out, it
     asks whether to update now.
     CHANGELOG
+    v1.0.8 Windows: the daily check no longer flashes two black curl windows. REAPER's "don't
+           wait" mode shows the command's window there, so both checks are started together by
+           one hidden cmd ("start /B", waited for at most 2 seconds)
     v1.0.7 A test REAPER whose ReaTooled repository points at the dev branch checks and
            updates from dev (no GitHub Releases there); everyone else as before (main)
     v1.0.6 When an update is offered, Cancel opens what's new (whatsnew.txt on GitHub) in your
@@ -296,10 +299,16 @@ elseif QUIET then
     { url = RELEASE_URL, tmp = dir .. "/reatooled_latest_release.txt" },
     { url = VERSION_URL, tmp = dir .. "/reatooled_latest_version.txt" },
   }
+  local win = {}
   for _, c in ipairs(checks) do
     os.remove(c.tmp)
-    reaper.ExecProcess(CURL .. " -sfL -m 10 -o " .. q(c.tmp) .. " " .. q(c.url), -1)
+    local cmd = CURL .. " -sfL -m 10 -o " .. q(c.tmp) .. " " .. q(c.url)
+    if IS_WIN then win[#win + 1] = 'start "" /B ' .. cmd .. " >NUL 2>NUL"
+    else reaper.ExecProcess(cmd, -1) end
   end
+  -- (Windows: ExecProcess without waiting opens a visible window; waiting runs it hidden, and
+  -- cmd returns as soon as it has started them)
+  if #win > 0 then reaper.ExecProcess("cmd.exe /C " .. table.concat(win, " & "), 2000) end
   local start = reaper.time_precise()
   local function poll()
     local waiting, best, answered = false, nil, false

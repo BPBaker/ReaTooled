@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.14
+-- @version 2.4.15
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,8 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.15 Windows: the helper that applies settings after REAPER quits no longer shows a black
+--         window while REAPER restarts (started through one hidden cmd "start /B")
 -- v2.4.14 Tools that couldn't be installed: if GitHub or Codeberg can't be reached, says so
 --         plainly (check your connection, proxy or VPN)
 -- v2.4.13 A first setup also lists your own main-window shortcuts on keys ReaTooled uses.
@@ -818,7 +820,9 @@ local function launch_helper(relaunch)
     local exe = reaper.GetExePath():gsub("/", "\\") .. "\\reaper.exe"
     local cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' ..
                 ps1:gsub("/", "\\") .. '" -Res "' .. RES:gsub("/", "\\") .. '" -Exe "' .. exe .. '" -Relaunch ' .. r
-    reaper.ExecProcess(cmd, -1)
+    -- (ExecProcess without waiting opens a visible window on Windows; waiting runs it hidden,
+    -- and cmd returns as soon as it has started the helper, which keeps running after REAPER quits)
+    reaper.ExecProcess('cmd.exe /C start "" /B ' .. cmd .. " >NUL 2>NUL", 2000)
   else
     local sh = PENDING .. "/helper.sh"
     if not write_file(sh, HELPER_SH) then return false end

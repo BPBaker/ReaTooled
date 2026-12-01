@@ -1,9 +1,12 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.8.5
+-- @version 1.8.6
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8.6 Windows: the background downloads no longer open a black curl window each. REAPER's
+--          "don't wait" mode shows the command's window there, so they're started together by
+--          one hidden "cmd /C start /B ..." (waited for at most 2 seconds)
 --   v1.8.5 Fixed: after an interrupted install, running again still didn't install ReaTooled until
 --          you synchronized ReaPack by hand. ReaPack only synchronizes a repository whose address
 --          changes (1.8.4's switching "install new packages" off and on wasn't enough), so an
@@ -364,7 +367,8 @@ local function repo_info(name)
   return { url = url, enabled = enabled, auto = auto }
 end
 
-local download, start_download   -- (below)
+local download, start_download, start_downloads   -- (below)
+local win_queue = {}
 
 -- Repositories still pointing at a trimmed copy: put them back. real: { [name] = the real index's
 -- text } when it's at hand (otherwise it's downloaded; if that fails, ReaPack's cache keeps the
@@ -443,8 +447,24 @@ local function q(s) return IS_WIN and ('"' .. s .. '"') or ("'" .. s:gsub("'", "
 local DL_LIMIT = 100   -- seconds to wait for all the indexes
 function start_download(url, path, errpath)
   os.remove(path); os.remove(errpath)
-  reaper.ExecProcess(CURL .. " -fsSL --connect-timeout 10 --speed-limit 1000 --speed-time 10 -m 90 --stderr " .. q(errpath) .. " -o " .. q(path) .. " " ..
-    (IS_WIN and ('"' .. url .. '"') or url), -1)
+  local cmd = CURL .. " -fsSL --connect-timeout 10 --speed-limit 1000 --speed-time 10 -m 90 --stderr " .. q(errpath) ..
+    " -o " .. q(path) .. " " .. (IS_WIN and ('"' .. url .. '"') or url)
+  if IS_WIN then
+    -- (ExecProcess without waiting opens a visible console window on Windows; waiting runs it
+    -- hidden. So the downloads are gathered and started together by one hidden cmd: see
+    -- start_downloads)
+    win_queue[#win_queue + 1] = 'start "" /B ' .. cmd .. " >NUL 2>NUL"
+  else
+    reaper.ExecProcess(cmd, -1)
+  end
+end
+-- Windows: starts the gathered downloads, all at once, from one hidden cmd (waits at most a
+-- couple of seconds for it; the downloads carry on in the background)
+function start_downloads()
+  if IS_WIN and #win_queue > 0 then
+    reaper.ExecProcess("cmd.exe /C " .. table.concat(win_queue, " & "), 2000)
+    win_queue = {}
+  end
 end
 function download(url, path)
   os.remove(path)
@@ -637,6 +657,7 @@ function M.install(opts)
     made[#made + 1] = WORK .. "/real " .. gi .. ".err"
     start_download(g.url, WORK .. "/real " .. gi .. ".xml", WORK .. "/real " .. gi .. ".err")
   end
+  start_downloads()
 
   local function go()
   if net_fail then
