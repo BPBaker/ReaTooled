@@ -1,9 +1,15 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.8.4
+-- @version 1.8.5
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8.5 Fixed: after an interrupted install, running again still didn't install ReaTooled until
+--          you synchronized ReaPack by hand. ReaPack only synchronizes a repository whose address
+--          changes (1.8.4's switching "install new packages" off and on wasn't enough), so an
+--          already-added ReaTooled repository is now pointed at its own address with "?sync=..."
+--          added for this run (GitHub ignores it), then put back. The log shows ReaPack's windows
+--          without every percentage step
 --   v1.8.4 Fixed: after an interrupted install, running again did nothing (and waited minutes):
 --          the ReaTooled repository was already added with the same settings, so ReaPack had
 --          nothing to do. Its "install new packages" setting is now switched off and on, so ReaPack
@@ -746,9 +752,16 @@ function M.install(opts)
   -- Point each repository at its trimmed copy, install-new on: ReaPack synchronizes just those
   write(PENDING_FILE, table.concat(pending, "\n") .. "\n")
   for _, x in ipairs(opts.extra or {}) do
-    -- (off, then on: a change, so ReaPack synchronizes it even if it was already added this way)
-    reaper.ReaPack_AddSetRepository(x.name, x.url, true, 0, "")
-    local ok, err = reaper.ReaPack_AddSetRepository(x.name, x.url, true, 1, "")
+    -- ReaPack synchronizes a repository only when it's new or its address changes. Already added
+    -- (an interrupted install): its address with "?sync=..." for this run, so ReaPack synchronizes
+    -- it; put back afterwards (and by repair after a restart)
+    local url = x.url
+    if repo_info(x.name) then
+      url = x.url .. (x.url:find("?", 1, true) and "&" or "?") .. "sync=" .. os.time()
+      local rec = read(PENDING_FILE) or ""
+      write(PENDING_FILE, rec .. table.concat({ x.name, x.url, "1", "1" }, "\t") .. "\n")
+    end
+    local ok, err = reaper.ReaPack_AddSetRepository(x.name, url, true, 1, "")
     M.log((ok and "added " or "ReaPack refused ") .. x.name .. (ok and "" or (": " .. tostring(err))))
   end
   for _, p in ipairs(plan) do
@@ -790,7 +803,7 @@ function M.install(opts)
     local busy = M.reapack_busy()
     if busy then seen_busy, quiet_since = true, nil
     elseif busy == false and seen_busy then quiet_since = quiet_since or now end
-    local titles = M.reapack_titles()
+    local titles = M.reapack_titles():gsub(" %(%d+%%%)", "")   -- (not every percentage step)
     if titles ~= last_titles then
       last_titles = titles
       M.log("ReaPack windows: " .. (titles ~= "" and titles or "none"))
