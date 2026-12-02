@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Restore settings from a backup
--- @version 1.1.6
+-- @version 1.1.7
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -19,6 +19,8 @@
     restoring that backup. REAPER quits, the files are put back, and the same
     copy of REAPER opens again.
 -- CHANGELOG
+-- v1.1.7 Used by "Uninstall ReaTooled": picks the "Before ReaTooled" backup by itself and marks
+--        the uninstall's last step for after the restart (Data/ReaTooled/uninstall_pending.txt)
 -- v1.1.6 Installing the ReaTooled package again after a restore starts setup again (asking first)
 -- v1.1.5 With ReaTooled Shortcuts off (your own mouse modifiers in place), turns them back on
 --        first (and off again if you cancel). "Put everything back exactly" puts back the
@@ -178,7 +180,10 @@ table.sort(backups, function(a, b)
 end)
 
 local chosen
-if #backups == 1 then
+local UNINSTALL = _G.REATOOLED_UNINSTALL   -- (run by "Uninstall ReaTooled")
+if UNINSTALL and backups[1].name == "Before ReaTooled" then
+  chosen = backups[1]
+elseif #backups == 1 then
   chosen = backups[1]
 else
   local items = {}
@@ -942,6 +947,11 @@ end
 write_file(RES .. "/Data/ReaTooled/starter_off.txt",
   "Written by Restore settings from a backup: the ReaTooled Starter won't start Set up by itself.\n")
 os.remove(RES .. "/Data/ReaTooled/package_installed.txt")   -- (installing the package again asks again)
+-- "Uninstall ReaTooled": its last step (removing ReaTooled in ReaPack) comes after the restart
+if UNINSTALL then
+  write_file(RES .. "/Data/ReaTooled/uninstall_pending.txt",
+    "Written by Uninstall ReaTooled: after the restart, the ReaTooled Starter runs its last step.\n")
+end
 
 -- Script settings are changed now (REAPER saves them when it quits)
 for _, e in ipairs(plan.ext) do

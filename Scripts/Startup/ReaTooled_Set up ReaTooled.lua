@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.16
+-- @version 2.4.17
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,8 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.17 Clearer first message: says ReaTooled replaces REAPER's toolbars, menus, layout and
+--         theme (it said "adds"), and how to go back. The last message says how to go back first
 -- v2.4.16 Windows: the settings helper is started as before 2.4.15 again. Starting it through a
 --         hidden cmd (2.4.15) made REAPER hang while quitting, and the helper didn't run, so the
 --         settings weren't applied and REAPER didn't reopen
@@ -1060,10 +1062,11 @@ end
 _G.REATOOLED_UPDATE = nil
 
 local intro = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " now?\n\n" ..
-  "Note: ReaTooled changes how REAPER works. It adds Pro Tools-style key commands, mouse " ..
-  "behavior, toolbars, menus, a theme, a layout and some preferences.\n\n" ..
-  "Your current settings are backed up first and can be restored at any time. If any of your " ..
-  "own key commands use the same keys, you choose which to keep."
+  "Note: ReaTooled replaces REAPER's toolbars, menus, layout and theme with its own, and adds " ..
+  "Pro Tools-style key commands, mouse behavior and some preferences.\n\n" ..
+  "Your current setup is backed up first. To go back at any time, search the Actions list for " ..
+  "\"Restore settings from a backup\". If any of your own key commands use the same keys, you " ..
+  "choose which to keep."
 
 if #missing > 0 then
   intro = #missing .. " tool(s) by other developers that ReaTooled uses aren't installed, so the " ..
@@ -2919,8 +2922,8 @@ finish_setup_body = function()
     or (UPDATE and ("ReaTooled is updated to v" .. CONFIG_VER .. "."))
     or "ReaTooled is set up."
   -- (kept short: what's done, the restart, where the backup is and how to undo)
-  local backup_text = "\n\nYour previous settings are backed up to: " .. backup_dir ..
-    "\n\nYou can run \"Restore settings from a backup\" from the Actions list to recover them at any time."
+  local backup_text = "\n\nTo go back to your previous setup at any time, search the Actions list for " ..
+    "\"Restore settings from a backup\" and run it.\n\nYour previous settings are backed up to: " .. backup_dir
   if quit_cmd then
     local kept_text = ""
     if UPDATE and #upd.menus_merged > 0 then
