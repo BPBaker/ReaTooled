@@ -18,6 +18,13 @@
 // puts package_installed.txt back: that means the user wants ReaTooled after all, so the
 // "stay quiet" file is removed and Set up starts (it asks again).
 //
+// Since 1.3 it also adds an Extensions > ReaTooled menu (Restore settings from a backup,
+// Uninstall ReaTooled), the way SWS and ReaPack add theirs: the items are added when REAPER
+// builds the menu, so nothing is written to the user's reaper-menu.ini and other extensions'
+// items keep updating. And it finishes an uninstall: after "Uninstall ReaTooled" restored the
+// settings and REAPER restarted (Data/ReaTooled/uninstall_pending.txt), it starts the Uninstall
+// script again for its last step (removing ReaTooled in ReaPack).
+//
 // No REAPER SDK needed: the few declarations it uses are below.
 
 #include <cstdio>
@@ -48,6 +55,9 @@ static const char *SECTION = "ReaTooled";
 static const char *SETUP_REL = "/Scripts/ReaTooled/Startup/ReaTooled_Set up ReaTooled.lua";
 static const char *OFF_REL   = "/Data/ReaTooled/starter_off.txt";
 static const char *MARK_REL  = "/Data/ReaTooled/package_installed.txt";   // installed by the package
+static const char *RESTORE_REL   = "/Scripts/ReaTooled/Startup/ReaTooled_Restore settings from a backup.lua";
+static const char *UNINSTALL_REL = "/Scripts/ReaTooled/Startup/ReaTooled_Uninstall ReaTooled.lua";
+static const char *UNINSTALL_PENDING_REL = "/Data/ReaTooled/uninstall_pending.txt";
 static const int MIN_TICKS = 45;     // about 1.5 seconds after REAPER starts (timer runs ~30x a second)
 static const int STABLE_TICKS = 9;   // no other REAPER window in front for about a third of a second
 static const int MAX_TICKS = 240;    // but never wait more than about 8 seconds
@@ -73,6 +83,56 @@ static bool (*JS_Window_IsChild)(void *parent, void *child);
 static void (*JS_Window_GetTitle)(void *hwnd, char *buf, int buf_sz);
 
 static void on_timer();
+static void on_uninstall_timer();
+
+// ---- Extensions > ReaTooled menu ----
+// Windows has the menu functions itself; on macOS and Linux they come from REAPER's SWELL,
+// which REAPER hands to SWELL_dllMain (below) before ReaperPluginEntry.
+#ifdef _WIN32
+  typedef HMENU MENU_t;
+#else
+  typedef void *MENU_t;
+  static MENU_t (*CreatePopupMenu)();
+  static int (*GetMenuItemCount)(MENU_t menu);
+  static void (*InsertMenu)(MENU_t menu, int pos, unsigned int flag, size_t idx, const char *str);
+  #define MF_STRING     0x0000
+  #define MF_POPUP      0x0010
+  #define MF_SEPARATOR  0x0800
+  #define MF_BYPOSITION 0x0400
+  RT_EXPORT int SWELL_dllMain(void *hInst, unsigned int callMode, void *getFunc) {
+    (void)hInst;
+    if (callMode == 1 && getFunc) {          // DLL_PROCESS_ATTACH
+      void *(*gf)(const char *) = (void *(*)(const char *))getFunc;
+      *(void **)&CreatePopupMenu = gf("CreatePopupMenu");
+      *(void **)&GetMenuItemCount = gf("GetMenuItemCount");
+      *(void **)&InsertMenu = gf("InsertMenu");
+    }
+    return 1;
+  }
+#endif
+
+static int g_cmd_restore = 0, g_cmd_uninstall = 0;
+static bool (*AddExtensionsMainMenu)();
+
+static void append(MENU_t menu, unsigned int flag, size_t idx, const char *str) {
+#ifdef _WIN32
+  AppendMenuA(menu, flag, (UINT_PTR)idx, str);
+#else
+  InsertMenu(menu, GetMenuItemCount(menu), flag | MF_BYPOSITION, idx, str);
+#endif
+}
+
+static void on_menu(const char *menuidstr, void *menu, int flag) {
+  if (flag != 0 || !menu || !menuidstr || strcmp(menuidstr, "Main extensions")) return;
+#ifndef _WIN32
+  if (!CreatePopupMenu || !GetMenuItemCount || !InsertMenu) return;
+#endif
+  MENU_t sub = CreatePopupMenu();
+  if (!sub) return;
+  append(sub, MF_STRING, (size_t)g_cmd_restore, "Restore settings from a backup...");
+  append(sub, MF_STRING, (size_t)g_cmd_uninstall, "Uninstall ReaTooled...");
+  append((MENU_t)menu, MF_POPUP, (size_t)sub, "ReaTooled");
+}
 
 // Delete a file (UTF-8 path)
 static void remove_file(const std::string &path) {
@@ -115,11 +175,44 @@ static void finish() {
   if (g_rec) g_rec->Register("-timer", (void *)on_timer);
 }
 
+static std::string res_path(const char *rel) {
+  std::string p = std::string(GetResourcePath()) + rel;
+#ifdef _WIN32
+  for (auto &c : p) if (c == '/') c = '\\';
+#endif
+  return p;
+}
+
+// Run a ReaTooled script (added to the Actions list if it isn't there yet)
+static bool run_script(const std::string &path) {
+  if (!file_exists(path.c_str())) return false;
+  int id = AddRemoveReaScript(true, 0, path.c_str(), true);
+  if (id > 0) Main_OnCommand(id, 0);
+  return id > 0;
+}
+
 // Launch Set up (or, from the package, the installer that leads to it)
 static void launch(const std::string &path) {
   SetExtState(SECTION, "SetupStarted", "1", false);
-  int id = AddRemoveReaScript(true, 0, path.c_str(), true);
-  if (id > 0) Main_OnCommand(id, 0);
+  run_script(path);
+}
+
+// The menu's items
+static bool on_command(int command, int flag) {
+  (void)flag;
+  if (command <= 0) return false;
+  if (command == g_cmd_restore)   { run_script(res_path(RESTORE_REL));   return true; }
+  if (command == g_cmd_uninstall) { run_script(res_path(UNINSTALL_REL)); return true; }
+  return false;
+}
+
+// After "Uninstall ReaTooled" restored the settings and REAPER restarted: its last step,
+// once REAPER has finished starting (about 2 seconds)
+static int g_uticks = 0;
+static void on_uninstall_timer() {
+  if (++g_uticks < 60) return;
+  if (g_rec) g_rec->Register("-timer", (void *)on_uninstall_timer);
+  run_script(res_path(UNINSTALL_REL));
 }
 
 // After the first check it keeps an eye out (about once a second) until ReaTooled is set up:
@@ -205,7 +298,22 @@ RT_EXPORT int ReaperPluginEntry(void *hInstance, reaper_plugin_info_t *rec) {
   get(GetMainHwnd, "GetMainHwnd");
   if (!ok) return 0;
 
-  // Nothing to do on an installation that is already set up
+  // Extensions > ReaTooled
+  g_cmd_restore = rec->Register("command_id", (void *)"ReaTooled_MenuRestore");
+  g_cmd_uninstall = rec->Register("command_id", (void *)"ReaTooled_MenuUninstall");
+  if (g_cmd_restore > 0 && g_cmd_uninstall > 0) {
+    rec->Register("hookcommand", (void *)on_command);
+    rec->Register("hookcustommenu", (void *)on_menu);
+    if (get(AddExtensionsMainMenu, "AddExtensionsMainMenu")) AddExtensionsMainMenu();
+  }
+
+  // An uninstall waiting for its last step: that, and nothing else
+  if (file_exists(res_path(UNINSTALL_PENDING_REL).c_str())) {
+    rec->Register("timer", (void *)on_uninstall_timer);
+    return 1;
+  }
+
+  // Nothing more to do on an installation that is already set up
   if (HasExtState(SECTION, "SetupVersion")) return 1;
 
   rec->Register("timer", (void *)on_timer);
