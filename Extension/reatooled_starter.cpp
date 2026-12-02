@@ -106,7 +106,8 @@ static void on_uninstall_timer();
       void *(*gf)(const char *) = (void *(*)(const char *))getFunc;
       *(void **)&CreatePopupMenu = gf("CreatePopupMenu");
       *(void **)&GetMenuItemCount = gf("GetMenuItemCount");
-      *(void **)&InsertMenu = gf("InsertMenu");
+      *(void **)&InsertMenu = gf("SWELL_InsertMenu");   // (SWELL's name for InsertMenu)
+      if (!InsertMenu) *(void **)&InsertMenu = gf("InsertMenu");
     }
     return 1;
   }
@@ -126,8 +127,15 @@ static void append(MENU_t menu, unsigned int flag, size_t idx, const char *str) 
 static void on_menu(const char *menuidstr, void *menu, int flag) {
   if (flag != 0 || !menu || !menuidstr || strcmp(menuidstr, "Main extensions")) return;
 #ifndef _WIN32
-  if (!CreatePopupMenu || !GetMenuItemCount || !InsertMenu) return;
+  if (!CreatePopupMenu || !GetMenuItemCount || !InsertMenu) {
+    // (for a DEV probe: which of REAPER's menu functions weren't found)
+    std::string miss = std::string(CreatePopupMenu ? "" : "CreatePopupMenu ") +
+      (GetMenuItemCount ? "" : "GetMenuItemCount ") + (InsertMenu ? "" : "SWELL_InsertMenu");
+    SetExtState(SECTION, "MenuMissing", miss.c_str(), false);
+    return;
+  }
 #endif
+  SetExtState(SECTION, "MenuAdded", "1", false);
   MENU_t sub = CreatePopupMenu();
   if (!sub) return;
   append(sub, MF_STRING, (size_t)g_cmd_restore, "Restore settings from a backup...");
