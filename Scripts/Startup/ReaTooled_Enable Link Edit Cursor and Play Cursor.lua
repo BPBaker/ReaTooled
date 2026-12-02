@@ -1,6 +1,6 @@
 -- @description ReaTooled - Link Loop Points and Razor Areas
--- @version 2.4.11
--- @date 2026.11.19
+-- @version 2.4.12
+-- @date 2026.12.02
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -12,6 +12,10 @@
 --   # Ignores scripted changes or repeat toggle.
 --   # Also clears loop points when user left-clicks on an item (arrange only).
 -- @changelog
+--   v2.4.12 - A quick click on an item no longer sets the loop points (time selection) to the
+--             item: a drag now only counts when the item pressed on moved or changed length, or
+--             the drag made copies. The mouse moving 4 px no longer counts: the release is seen
+--             a moment late, so a click while the hand was already moving looked like a drag
 --   v2.4.11 - With ReaTooled Shortcuts off (your own mouse modifiers), a click that leaves an item
 --             selected sets the loop points to the selected items too, as the Move Tool's click
 --             does with the tools: Link Timeline and Edit Selection works the same without them.
@@ -54,7 +58,6 @@ local razor_key, razor_check = nil, 0   -- (when the razor areas were last read)
 local RAZOR_RECHECK = 0.25              -- seconds, with nothing changing
 local item_press = nil                  -- { it, x, y, count } while a press on an item is going on
 local item_release = nil                -- (that press ended: checked a moment later)
-local ITEM_DRAG_PX = 4                  -- (moved this far: a drag, not a click)
 local ITEM_SETTLE = 0.05                -- seconds after the release (REAPER finishing the drag)
 local loop_at_press_s, loop_at_press_e = 0, 0
 
@@ -145,15 +148,15 @@ local function loop_after_item_drag(now)
   local pr = item_release
   item_release = nil
   if not reaper.ValidatePtr2(0, pr.it, "MediaItem*") then return end
-  local mx, my = pr.mx, pr.my
-  -- (a drag: the mouse moved, or the item pressed on moved or changed length, which REAPER can do
-  -- with a move under this script's 4 px. A click never is, whatever its click action changed:
+  -- (a drag: the item pressed on moved or changed length, or the drag made copies. Not the mouse
+  -- moving: the release is seen a moment late, so a quick click while the hand was already moving
+  -- looked like a drag. A click never is, whatever its click action changed:
   -- with the tools, the loop points after a click are the click script's business (the Select
   -- Tool's leaves them cleared). With ReaTooled Shortcuts off there's no click script, so a click
   -- that leaves the item selected sets them here, as the Move Tool's click would)
-  local moved = math.abs(mx - pr.x) >= ITEM_DRAG_PX or math.abs(my - pr.y) >= ITEM_DRAG_PX
-    or math.abs(reaper.GetMediaItemInfo_Value(pr.it, "D_POSITION") - pr.p) > 1e-9
+  local moved = math.abs(reaper.GetMediaItemInfo_Value(pr.it, "D_POSITION") - pr.p) > 1e-9
     or math.abs(reaper.GetMediaItemInfo_Value(pr.it, "D_LENGTH") - pr.l) > 1e-9
+    or reaper.CountMediaItems(0) > pr.n   -- (a copy drag: the copies are new items)
   if not moved and not pr.own then return end
   -- (the item pressed on is selected, or the drag made copies, which REAPER selects instead: an
   -- edge or fade drag on an unselected item leaves the loop points alone)
