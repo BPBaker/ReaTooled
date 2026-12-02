@@ -45,6 +45,7 @@ jobs:
           mkdir out
           cl /nologo /O2 /EHsc /MT /LD Extension\reatooled_starter.cpp /Fe:out\reaper_reatooled-x64.dll
           del out\*.lib out\*.exp 2>nul
+          if not exist out\reaper_reatooled-x64.dll exit /b 1
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: out/ }
 

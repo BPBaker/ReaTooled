@@ -32,6 +32,7 @@
 #include <string>
 #ifdef _WIN32
   #include <windows.h>
+  #pragma comment(lib, "user32.lib")   // the menu functions (Extensions > ReaTooled)
 #endif
 
 #ifdef _WIN32
