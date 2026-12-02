@@ -30,6 +30,9 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#ifdef __APPLE__
+  #include <dlfcn.h>
+#endif
 #ifdef _WIN32
   #include <windows.h>
   #pragma comment(lib, "user32.lib")   // the menu functions (Extensions > ReaTooled)
@@ -100,17 +103,47 @@ static void on_uninstall_timer();
   #define MF_POPUP      0x0010
   #define MF_SEPARATOR  0x0800
   #define MF_BYPOSITION 0x0400
+  static void load_swell(void *(*gf)(const char *)) {
+    if (!gf) return;
+    *(void **)&CreatePopupMenu = gf("CreatePopupMenu");
+    *(void **)&GetMenuItemCount = gf("GetMenuItemCount");
+    *(void **)&InsertMenu = gf("SWELL_InsertMenu");   // (SWELL's name for InsertMenu)
+    if (!InsertMenu) *(void **)&InsertMenu = gf("InsertMenu");
+  }
+  // Linux: REAPER hands the SWELL functions to SWELL_dllMain
   RT_EXPORT int SWELL_dllMain(void *hInst, unsigned int callMode, void *getFunc) {
     (void)hInst;
-    if (callMode == 1 && getFunc) {          // DLL_PROCESS_ATTACH
-      void *(*gf)(const char *) = (void *(*)(const char *))getFunc;
-      *(void **)&CreatePopupMenu = gf("CreatePopupMenu");
-      *(void **)&GetMenuItemCount = gf("GetMenuItemCount");
-      *(void **)&InsertMenu = gf("SWELL_InsertMenu");   // (SWELL's name for InsertMenu)
-      if (!InsertMenu) *(void **)&InsertMenu = gf("InsertMenu");
-    }
+    if (callMode == 1 && getFunc && !CreatePopupMenu)   // DLL_PROCESS_ATTACH
+      load_swell((void *(*)(const char *))getFunc);
     return 1;
   }
+#endif
+
+#ifdef __APPLE__
+// macOS: REAPER doesn't call SWELL_dllMain; its application delegate hands out the SWELL
+// functions instead ([[NSApp delegate] swellGetAPPAPIFunc], as WDL's swell-modstub.mm does).
+// Done through the Objective-C runtime's C functions, found with dlsym (no extra linking).
+static void load_swell_mac() {
+  typedef void *objc_id;
+  typedef void *objc_sel;
+  objc_id (*get_class)(const char *) = (objc_id (*)(const char *))dlsym(RTLD_DEFAULT, "objc_getClass");
+  objc_sel (*sel)(const char *) = (objc_sel (*)(const char *))dlsym(RTLD_DEFAULT, "sel_registerName");
+  void *msg = dlsym(RTLD_DEFAULT, "objc_msgSend");
+  objc_id (*class_of)(objc_id) = (objc_id (*)(objc_id))dlsym(RTLD_DEFAULT, "object_getClass");
+  unsigned char (*responds)(objc_id, objc_sel) =
+    (unsigned char (*)(objc_id, objc_sel))dlsym(RTLD_DEFAULT, "class_respondsToSelector");
+  if (!get_class || !sel || !msg || !class_of || !responds) return;
+  objc_id (*send)(objc_id, objc_sel) = (objc_id (*)(objc_id, objc_sel))msg;
+  objc_id app_class = get_class("NSApplication");
+  if (!app_class) return;
+  objc_id app = send(app_class, sel("sharedApplication"));
+  if (!app) return;
+  objc_id del = send(app, sel("delegate"));
+  if (!del) return;
+  objc_sel getter = sel("swellGetAPPAPIFunc");
+  if (!responds(class_of(del), getter)) return;
+  load_swell((void *(*)(const char *))send(del, getter));
+}
 #endif
 
 static int g_cmd_restore = 0, g_cmd_uninstall = 0;
@@ -126,6 +159,9 @@ static void append(MENU_t menu, unsigned int flag, size_t idx, const char *str) 
 
 static void on_menu(const char *menuidstr, void *menu, int flag) {
   if (flag != 0 || !menu || !menuidstr || strcmp(menuidstr, "Main extensions")) return;
+#ifdef __APPLE__
+  if (!CreatePopupMenu) load_swell_mac();
+#endif
 #ifndef _WIN32
   if (!CreatePopupMenu || !GetMenuItemCount || !InsertMenu) {
     // (for a DEV probe: which of REAPER's menu functions weren't found)
@@ -308,6 +344,9 @@ RT_EXPORT int ReaperPluginEntry(void *hInstance, reaper_plugin_info_t *rec) {
   if (!ok) return 0;
 
   // Extensions > ReaTooled
+#ifdef __APPLE__
+  if (!CreatePopupMenu) load_swell_mac();
+#endif
   g_cmd_restore = rec->Register("command_id", (void *)"ReaTooled_MenuRestore");
   g_cmd_uninstall = rec->Register("command_id", (void *)"ReaTooled_MenuUninstall");
   if (g_cmd_restore > 0 && g_cmd_uninstall > 0) {
