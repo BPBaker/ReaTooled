@@ -15,8 +15,8 @@ so buyers don't need to import anything. After setup it does nothing.
   `Data/ReaTooled/package_installed.txt`, which No and Restore delete) starts setup again,
   straight away if REAPER is still open (it checks about once a second until
   ReaTooled is set up).
-- Since 1.3 (working on macOS since 1.5), adds an **Extensions > ReaTooled** menu (Check for updates, Set up ReaTooled, Restore settings from a backup,
-  Uninstall ReaTooled) when REAPER builds the menu, like SWS and ReaPack do, so nothing
+- Since 1.3 (working on macOS since 1.5), adds an **Extensions > ReaTooled** menu (Check for updates, What's new, Shortcut conflicts, Scrolling and zooming,
+  Set up ReaTooled, Restore settings from a backup, Uninstall ReaTooled, ReaTooled website, Donate) when REAPER builds the menu, like SWS and ReaPack do, so nothing
   is written to the user's menu file. And after "Uninstall ReaTooled" has restored the
   settings and REAPER restarted (`Data/ReaTooled/uninstall_pending.txt`), it starts the
   Uninstall script again for its last step (removing ReaTooled in ReaPack).
