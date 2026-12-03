@@ -163,7 +163,7 @@ static MenuItem g_items[] = {
   { nullptr, nullptr, nullptr, nullptr, 0 },
   { "ReaTooled_MenuWebsite",   "ReaTooled website", nullptr, "https://brendanpatrickbaker.com/reatooled/", 0 },
   { "ReaTooled_MenuDonate",    "Donate...", nullptr,
-    "https://brendanpatrickbaker.com/reatooled/#:~:text=ReaTooled%20is%20a,you!%20%0A%E2%80%93%20Brendan", 0 },
+    "https://brendanpatrickbaker.com/reatooled/#:~:text=ReaTooled%20is%20a%20labor%20of%20love", 0 },
 };
 static const int N_ITEMS = (int)(sizeof g_items / sizeof g_items[0]);
 static bool (*AddExtensionsMainMenu)();
