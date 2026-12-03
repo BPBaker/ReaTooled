@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Uninstall ReaTooled
--- @version 1.0
+-- @version 1.1
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -15,6 +15,7 @@
     since other scripts use them. Your backups stay in Data/ReaTooled/Backups.
     Also in the Extensions > ReaTooled menu.
 -- CHANGELOG
+-- v1.1 Clearer first question: says you'll choose whether to keep your own later changes; Yes/No
 -- v1.0 Initial version
 --]]
 
@@ -74,10 +75,12 @@ if not has_backup then
 end
 
 if msg("Uninstall ReaTooled?\n\n" ..
-       "1. Your REAPER settings are put back the way they were before ReaTooled, and REAPER " ..
-       "restarts.\n" ..
-       "2. After the restart, ReaPack opens so you can remove ReaTooled's scripts.\n\n" ..
-       "Your plugins and projects aren't touched. " .. KEEPS, 1) ~= 1 then
+       "This removes ReaTooled and restores REAPER's toolbars, menus, shortcuts, mouse behavior, " ..
+       "preferences and theme to how they were before you installed it.\n\n" ..
+       "After that, you'll be asked whether to keep the customizations you made yourself since installing " ..
+       "ReaTooled, like shortcuts you added, toolbars you edited or preferences you changed.\n\n" ..
+       "Then REAPER restarts, and ReaPack opens so you can remove ReaTooled's scripts.\n\n" ..
+       "Your plugins, projects and other extensions (like SWS and ReaPack) aren't affected.", 4) ~= 6 then
   return
 end
 

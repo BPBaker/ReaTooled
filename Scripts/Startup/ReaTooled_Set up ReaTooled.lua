@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.19
+-- @version 2.4.20
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,8 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.20 The last window: no "ReaTooled is set up" under the title "ReaTooled is installed"; a
+--         blank line after "Restart REAPER now to finish?"
 -- v2.4.19 Clearer questions: every window asks one yes/no question that its buttons answer
 --         (first setup: "Set up now?", then "Ask again next time?"; already set up: "Update?",
 --         then "Set up again from scratch instead?"; update: Yes/No; the end: "Restart REAPER
@@ -3171,7 +3173,8 @@ finish_setup_body = function()
   local done_title = CHOICES_MODE and T_CHOICES or (UPDATE and "ReaTooled is updated" or "ReaTooled is installed")
   local done_text = (CHOICES_MODE and "Your choices for the shortcut conflicts are saved.")
     or (UPDATE and ("ReaTooled is updated to v" .. CONFIG_VER .. "."))
-    or "ReaTooled is set up."
+    or ""   -- (a first setup: the title says "ReaTooled is installed" already)
+  local lead = done_text ~= "" and (done_text .. "\n\n") or ""
   -- (kept short: what's done, the restart, where the backup is and how to undo)
   local backup_text = "\n\nTo go back to your previous setup at any time, choose " ..
     "Extensions > ReaTooled > Restore settings from a backup.\n\nYour previous settings are backed up to: " .. backup_dir
@@ -3185,11 +3188,11 @@ finish_setup_body = function()
         "): ReaTooled's new versions of them weren't applied."
     end
     if kept_text ~= "" then kept_text = kept_text .. " Details in Data/ReaTooled/setup_report.txt." end
-    restart_now = (msg(done_text .. "\n\nRestart REAPER now to finish? REAPER asks first if you have " ..
+    restart_now = (msg(lead .. "Restart REAPER now to finish?\n\nREAPER asks first if you have " ..
       "unsaved work. (No: it finishes the next time you quit REAPER.)" .. kept_text .. problem_text ..
       skipped_text .. backup_text, 4, done_title) == 6)
   else
-    msg(done_text .. "\n\nQuit REAPER and open it again to finish." .. problem_text .. skipped_text ..
+    msg(lead .. "Quit REAPER and open it again to finish." .. problem_text .. skipped_text ..
       backup_text, 0, done_title)
   end
 

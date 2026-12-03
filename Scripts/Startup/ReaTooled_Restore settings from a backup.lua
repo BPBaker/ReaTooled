@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Restore settings from a backup
--- @version 1.1.8
+-- @version 1.1.9
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -19,6 +19,11 @@
     restoring that backup. REAPER quits, the files are put back, and the same
     copy of REAPER opens again.
 -- CHANGELOG
+-- v1.1.9 Same steps as Uninstall: first "Restore your settings from ...?" (Yes/No, saying what comes
+--        next), then "Keep your own customizations?"; no confirmation at the end (its summary goes in
+--        restore_report.txt). Clearer question: "Keep your own customizations?" (what they are, Yes keeps them, No removes
+--        them too). Run by Uninstall ReaTooled: its own title, "Cancel: don't uninstall", and no second
+--        confirmation
 -- v1.1.8 The restore question is a yes/no question its buttons answer ("Keep the changes you made
 --        yourself?")
 -- v1.1.7 Used by "Uninstall ReaTooled": picks the "Before ReaTooled" backup by itself and marks
@@ -67,7 +72,7 @@ local RESTORE_FOLDERS = {
 
 ------------------------------------------------------------
 
-local TITLE       = "Restore ReaTooled backup"
+local TITLE       = _G.REATOOLED_UNINSTALL and "Uninstall ReaTooled" or "Restore ReaTooled backup"
 local RES         = reaper.GetResourcePath():gsub("\\", "/")
 local CONFIG      = RES .. "/Data/ReaTooled/Config"
 local PENDING     = RES .. "/Data/ReaTooled/Pending"
@@ -817,12 +822,37 @@ local function plan_keep_own_mouse()
 end
 
 local keep_mode = false
-if records[1] and records[1] == chosen then
-  local how = msg("Keep the changes you made yourself since setting up ReaTooled? (Recommended)\n\n" ..
-    "Yes: only ReaTooled's changes are undone. Settings, shortcuts, toolbars and files you " ..
-    "changed after setup stay as they are.\n\n" ..
-    "No: everything goes back exactly as it was in \"" .. chosen.name .. "\", your own later " ..
-    "changes too.\n\nCancel: don't restore.", 3)
+-- The first question (Uninstall ReaTooled asked its own): restore, yes or no, and what comes next
+local asks_keep = records[1] ~= nil and records[1] == chosen
+if not UNINSTALL then
+  local when = chosen.name == "Before ReaTooled" and "before you installed ReaTooled"
+    or ("when the backup \"" .. chosen.name .. "\" was made" ..
+        ((chosen.date ~= "" and not chosen.name:find(chosen.date:sub(1, 10), 1, true)) and (" (" .. chosen.date .. ")") or ""))
+  if msg("Restore your settings from \"" .. chosen.name .. "\"?\n\n" ..
+      "This restores REAPER's toolbars, menus, shortcuts, mouse behavior, preferences and theme " ..
+      "to how they were " .. when .. ".\n\n" ..
+      (asks_keep and ("After that, you'll be asked whether to keep the customizations you made yourself " ..
+        "since then, like shortcuts you added, toolbars you edited or preferences you changed.\n\n") or "") ..
+      "Then REAPER restarts (it asks first if you have unsaved work). Your current settings are " ..
+      "backed up first, so you can undo this later.\n\n" ..
+      "Your plugins, projects and extensions aren't affected, and ReaTooled's scripts stay installed.",
+      4) ~= 6 then
+    back_off()
+    return
+  end
+end
+
+if asks_keep then
+  -- (the same question for Uninstall and a restore; only Cancel's meaning differs)
+  local before = chosen.name == "Before ReaTooled"
+  local since = before and "installing ReaTooled" or "this backup was made"
+  local how = msg("Keep your own customizations?\n\n" ..
+    "These are changes you made yourself after " .. since .. ", like shortcuts you added, " ..
+    "toolbars you edited or preferences you changed.\n\n" ..
+    "Yes (recommended): keep them. Only ReaTooled's changes are removed.\n\n" ..
+    "No: remove them too. REAPER goes back exactly as it was " ..
+    (before and "before ReaTooled." or ("in the backup \"" .. chosen.name .. "\".")) .. "\n\n" ..
+    (UNINSTALL and "Cancel: don't uninstall." or "Cancel: don't restore."), 3)
   if how == 6 then keep_mode = true elseif how ~= 7 then back_off(); return end
 end
 
@@ -862,13 +892,9 @@ else
     "were then. Anything changed in them since that backup is undone, not only ReaTooled's changes."
 end
 
-local ok = msg(confirm .. "\n\n" ..
-  "Not touched: your plugins and plugin lists, projects, ReaPack, and the installed " ..
-  "scripts (the ReaTooled scripts stay installed - remove them in ReaPack if you want).\n\n" ..
-  "Your current settings are backed up first, so you can undo this by restoring that backup.\n\n" ..
-  "Click OK and REAPER quits (you'll be asked to save anything unsaved), puts the files " ..
-  "back, and opens again.", 1)
-if ok ~= 1 then back_off(); return end
+-- (asked already, at the start: no confirmation at the end. What's restored and kept goes in
+-- restore_report.txt)
+plan.report[#plan.report + 1] = confirm
 
 ------------------------------------------------------------
 -- Back up the current files first

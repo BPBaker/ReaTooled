@@ -32,16 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1203.1326" author="Brendan Baker" time="2026-12-03T18:26:27Z">
-        <changelog><![CDATA[v3.07 - in progress
-+ New Extensions > ReaTooled menu: Check for updates, What's new, Shortcut conflicts, Scrolling and zooming, Set up ReaTooled, Restore settings from a backup, Uninstall ReaTooled, the ReaTooled website, and Donate
-+ New "Uninstall ReaTooled" (Extensions > ReaTooled): puts your REAPER settings back the way they were before ReaTooled, restarts REAPER, then shows you how to remove ReaTooled's scripts in ReaPack. SWS, ReaPack and your other extensions stay installed, and your backups are kept
-+ Cmd+Backspace (ripple-all delete) is now one ReaTooled script instead of a five-step custom action: one undo step, and your ripple mode always comes back, even if something goes wrong
-# Toolbars: ReaTooled's toolbars now use toolbars 29-32 instead of 1-4, so your own toolbars 1-28 are left alone. Updating moves them for you; docked toolbars stay where they were
-# Clearer questions in setup, updates and restore: each window asks one yes/no question, and the buttons answer it
-# The first setup window says plainly that ReaTooled replaces REAPER's toolbars, menus, layout and theme, and how to go back. Directions now point to the Extensions > ReaTooled menu instead of the Actions list
-# "Shortcut choices" is now called "Shortcut conflicts" (it lists the keys where your shortcuts and ReaTooled's overlap)
-# Fixed: a quick click on an item could leave a time selection around the whole item
+      <version name="3.2026.1203.1824" author="Brendan Baker" time="2026-12-03T23:24:28Z">
+        <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -173,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1203.1326" author="Brendan Baker" time="2026-12-03T18:26:27Z">
+      <version name="3.2026.1203.1824" author="Brendan Baker" time="2026-12-03T23:24:28Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1321,7 +1313,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 Starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand.\par}
 }]]></description>
       </metadata>
-      <version name="1.7" author="Brendan Baker" time="2026-12-03T18:17:30Z">
+      <version name="1.8" author="Brendan Baker" time="2026-12-03T23:24:28Z">
         <source platform="darwin" file="reaper_reatooled.dylib">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled.dylib</source>
         <source platform="win64" file="reaper_reatooled-x64.dll">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x64.dll</source>
         <source platform="linux64" file="reaper_reatooled-x86_64.so">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x86_64.so</source>
@@ -1344,7 +1336,10 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.67" author="Brendan Baker" time="2026-12-03T18:26:27Z">
+      <version name="2.4.68" author="Brendan Baker" time="2026-12-03T23:24:28Z">
+        <changelog><![CDATA[ReaTooled_Restore settings from a backup: Same steps as Uninstall: first "Restore your settings from ...?" (Yes/No, saying what comes next), then "Keep your own customizations?"; no confirmation at the end (its summary goes in restore_report.txt). Clearer question: "Keep your own customizations?" (what they are, Yes keeps them, No removes them too). Run by Uninstall ReaTooled: its own title, "Cancel: don't uninstall", and no second confirmation
+ReaTooled_Set up ReaTooled: The last window: no "ReaTooled is set up" under the title "ReaTooled is installed"; a blank line after "Restart REAPER now to finish?"
+ReaTooled_Uninstall ReaTooled: Clearer first question: says you'll choose whether to keep your own later changes; Yes/No]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>
