@@ -511,7 +511,7 @@ function M.unreachable_text(report)
   local u = (report and report.offline_sites) or M.unreachable()
   if #u == 0 then return nil end
   return "Your computer couldn't reach " .. table.concat(u, " or ") .. ", where these tools are hosted. " ..
-    "Check your connection, proxy or VPN, then run \"Set up ReaTooled\" again from the Actions list."
+    "Check your connection, proxy or VPN, then choose Extensions > ReaTooled > Set up ReaTooled again."
 end
 
 ------------------------------------------------------------

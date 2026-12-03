@@ -55,7 +55,7 @@
 -- (for example installed on its own from ReaPack) it does nothing and says so
 if not reaper.file_exists(reaper.GetResourcePath():gsub("\\", "/") .. "/Data/ReaTooled/Backups/Before ReaTooled/backup_info.txt") then
   reaper.ShowMessageBox("Shuffle mode needs ReaTooled to be set up: it works together with ReaTooled's " ..
-    "tools and mouse setup.\n\nRun \"Set up ReaTooled\" from the Actions list first (it backs up your " ..
+    "tools and mouse setup.\n\nChoose Extensions > ReaTooled > Set up ReaTooled first (it backs up your " ..
     "settings before changing anything). Nothing was changed.", "ReaTooled", 0)
   return
 end

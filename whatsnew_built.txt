@@ -1,12 +1,9 @@
-v3.06 - December 1, 2026
- + New action "Open Pro Tools session" (File menu and Actions list): opens a Pro Tools session (.ptx) as a REAPER project, using Daniel Kharrat's free "Open Pro Tools session" extension. The first time, it offers to install the extension from Daniel's ReaPack repository (just the extension and its plug-in placeholder) and opens Daniel's support page
- + New action "Open AAF file" (File menu and Actions list): opens an AAF file (.aaf) as a REAPER project, using smandrap's free reAAF extension. The first time, it offers to install reAAF from smandrap's ReaPack repository and opens smandrap's donation page. New installations no longer install reAAF automatically; if you already have it, you keep it
- # Installation: the ReaTooled package now includes SWS, so it's there even if its download fails. If you already have SWS, yours is kept
- # Installation: extensions you already have (SWS, js_ReaScriptAPI, ReaImGui) are no longer downloaded again during setup when they're new enough. ReaPack only takes over the copies the ReaTooled package brought, so it keeps them up to date; if it can't download them, they keep working and nothing is reported as failed
- # Installation: if tools can't be downloaded because GitHub or Codeberg can't be reached, setup says so plainly (check your connection, proxy or VPN) instead of leaving you with ReaPack's error list
- # Installation: fixed: if REAPER was restarted (or the connection dropped) while ReaPack was installing the tools ReaTooled uses, some repositories could be left set to install new packages, and ReaPack could then install every package in them. Setup now always puts them back as they were, and fixes any left that way
- # Installation: REAPER no longer freezes (beach ball) while setup downloads the lists of the tools ReaTooled uses, or for minutes if the connection drops: they download in the background
- # Installation: a small "Installing ReaTooled..." note in the middle of REAPER's window while setup works and ReaPack's own window isn't showing, so it's clear something is happening
- # Windows: no more black command windows popping up while setup downloads, or when ReaTooled checks for updates
- # Windows: installing no longer stops with "no internet connection" on PCs where the internet works but antivirus or security software scans secure web traffic (and some VPNs and company networks)
- # Installation (Linux): the package now brings the version of ReaPack with libxml2 built in, so ReaPack loads on newer Linux versions (Ubuntu 25.10 and 26.04, Arch, openSUSE Tumbleweed and others), where the standard one doesn't. If an earlier install left the standard one, setup replaces it and asks you to restart REAPER
+v3.07 - in progress
+ + New Extensions > ReaTooled menu: Check for updates, What's new, Shortcut conflicts, Scrolling and zooming, Set up ReaTooled, Restore settings from a backup, Uninstall ReaTooled, the ReaTooled website, and Donate
+ + New "Uninstall ReaTooled" (Extensions > ReaTooled): puts your REAPER settings back the way they were before ReaTooled, restarts REAPER, then shows you how to remove ReaTooled's scripts in ReaPack. SWS, ReaPack and your other extensions stay installed, and your backups are kept
+ + Cmd+Backspace (ripple-all delete) is now one ReaTooled script instead of a five-step custom action: one undo step, and your ripple mode always comes back, even if something goes wrong
+ # Toolbars: ReaTooled's toolbars now use toolbars 29-32 instead of 1-4, so your own toolbars 1-28 are left alone. Updating moves them for you; docked toolbars stay where they were
+ # Clearer questions in setup, updates and restore: each window asks one yes/no question, and the buttons answer it
+ # The first setup window says plainly that ReaTooled replaces REAPER's toolbars, menus, layout and theme, and how to go back. Directions now point to the Extensions > ReaTooled menu instead of the Actions list
+ # "Shortcut choices" is now called "Shortcut conflicts" (it lists the keys where your shortcuts and ReaTooled's overlap)
+ # Fixed: a quick click on an item could leave a time selection around the whole item

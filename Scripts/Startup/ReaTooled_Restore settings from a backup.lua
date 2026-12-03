@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Restore settings from a backup
--- @version 1.1.7
+-- @version 1.1.8
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -19,6 +19,8 @@
     restoring that backup. REAPER quits, the files are put back, and the same
     copy of REAPER opens again.
 -- CHANGELOG
+-- v1.1.8 The restore question is a yes/no question its buttons answer ("Keep the changes you made
+--        yourself?")
 -- v1.1.7 Used by "Uninstall ReaTooled": picks the "Before ReaTooled" backup by itself and marks
 --        the uninstall's last step for after the restart (Data/ReaTooled/uninstall_pending.txt)
 -- v1.1.6 Installing the ReaTooled package again after a restore starts setup again (asking first)
@@ -816,13 +818,11 @@ end
 
 local keep_mode = false
 if records[1] and records[1] == chosen then
-  local how = msg("How should \"" .. chosen.name .. "\" be restored?\n\n" ..
-    "YES = Remove ReaTooled, keep my later changes (recommended)\n" ..
-    "    Puts back only what ReaTooled changed. Settings, shortcuts, toolbars and " ..
-    "files you changed after setup stay as they are.\n\n" ..
-    "NO = Put everything back exactly as it was\n" ..
-    "    Also undoes your own changes since then.\n\n" ..
-    "CANCEL = Don't restore", 3)
+  local how = msg("Keep the changes you made yourself since setting up ReaTooled? (Recommended)\n\n" ..
+    "Yes: only ReaTooled's changes are undone. Settings, shortcuts, toolbars and files you " ..
+    "changed after setup stay as they are.\n\n" ..
+    "No: everything goes back exactly as it was in \"" .. chosen.name .. "\", your own later " ..
+    "changes too.\n\nCancel: don't restore.", 3)
   if how == 6 then keep_mode = true elseif how ~= 7 then back_off(); return end
 end
 

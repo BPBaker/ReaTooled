@@ -42,6 +42,7 @@ Edit/ReaTooled_Remove item under mouse cursor ignoring groups.lua	1.0	f0bb4c95
 Edit/ReaTooled_Render item(s) and store original in lane.lua	1.4	5d106a19
 Edit/ReaTooled_Restore ripple mode.lua	1.0	c8d8087d
 Edit/ReaTooled_Reverse (non-destructive).lua	1.4	6ca67e1d
+Edit/ReaTooled_Ripple All Delete.lua	1.0	f281825b
 Edit/ReaTooled_Save ripple mode.lua	1.0	f040e8a2
 Edit/ReaTooled_Select Tool Double Click.lua	1.1	91fddf8c
 Edit/ReaTooled_Select Tool Left Click.lua	1.4	46fe22ac
@@ -70,7 +71,7 @@ Helpers/ReaTooled_Show Spectrogram on Selected Track(s).lua	1.4	d02c6905
 Mouse Actions/ReaTooled_Mousewheel adjust pitch of item under cursor.lua	1.1	7c4881e5
 Mouse Actions/ReaTooled_Mousewheel to change take volume for selected items.lua	1.1	b7729828
 Mouse Actions/ReaTooled_Mousewheel to zoom items peaks view gain.lua	1.1	e6939720
-Startup/ReaTooled Startup	2.4.65	56f311df
+Startup/ReaTooled Startup	2.4.67	1bad1df4
 Toggles/ReaTooled - Ripple Off (Slip).lua	1.2	55e703da
 Toggles/ReaTooled MULTI Icon toggle.lua	1.0	e80a68cc
 Toggles/ReaTooled_At loop end, move cursor to loop end and clear selection (only when loop button is off).lua	2.8	ab09eee2
@@ -94,8 +95,8 @@ Toggles/ReaTooled_Toggle Tab to Transient.lua	1.1	7ce36103
 Toggles/ReaTooled_Toggle envelope lanes visible or in lane.lua	1.0	8075ba1e
 Toggles/ReaTooled_Toggle item volume envelope for all items.lua	1.0	bb7b25b0
 Toggles/ReaTooled_Toggle pre-roll (playback and recording).lua	1.5	7c554cf9
-Tools/ReaTooled Shuffle	1.12	23e2e01b
-Tools/ReaTooled Tools	7.16.10	87fb3294
+Tools/ReaTooled Shuffle	1.13	6d57ede4
+Tools/ReaTooled Tools	7.16.11	4a724e97
 Tracks/ReaTooled_Decrease selected track heights.lua	1.1	e3eed735
 Tracks/ReaTooled_Increase selected track heights.lua	1.1	f447135b
 Tracks/ReaTooled_Toggle selected tracks inactive.lua	1.0	effb180d
@@ -104,7 +105,7 @@ Transport/ReaTooled_Play-Stop (with memory, edit-play toggles, and no undo).lua	
 Utilities/ReaTooled_Open AAF file.lua	1.1	53d61e62
 Utilities/ReaTooled_Open Pro Tools session.lua	1.1	4399755a
 Utilities/ReaTooled_Scrolling settings.lua	1.3.1	c0ec6d6e
-Utilities/ReaTooled_Shortcut choices.lua	1.0	0c6dfed8
+Utilities/ReaTooled_Shortcut choices.lua	1.1	07126d1c
 Zoom/ReaTooled Zoom Presets	1.1	31240b26
 Zoom/ReaTooled_Zoom Horizontally (Mousewheel).lua	1.2	a319e68a
 Zoom/ReaTooled_Zoom Out Horizontally to Entire Project (Preserve Vertical Zoom).lua	1.0	d6a4946e

@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Update ReaTooled
--- @version 1.0.9
+-- @version 1.0.10
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -13,6 +13,8 @@
     Also run by ReaTooled's startup once a day (quietly): if a newer release is out, it
     asks whether to update now.
     CHANGELOG
+    v1.0.10 "Update now?" is a plain Yes/No. After No, it offers what's new (in the browser),
+            then asks again
     v1.0.9 Windows: the update check works behind antivirus that scans secure web traffic
            (curl --ssl-no-revoke)
     v1.0.8 Windows: the daily check no longer flashes two black curl windows. REAPER's "don't
@@ -257,14 +259,13 @@ local function open_url(url)
   else os.execute('xdg-open "' .. url .. '" >/dev/null 2>&1 &') end
 end
 
--- Update now? Yes / No, with Cancel to read what's new first (then asked again, Yes / No)
+-- Update now? Yes / No. After No: read what's new first? (then asked again)
 local function ask_update(text)
-  local a = msg(text .. "\n\nYes: update now.   No: not now.   Cancel: see what's new first (opens in your browser).", 3)
-  if a == 2 then
-    open_url(WHATSNEW_URL)
-    a = msg(text, 4)
-  end
-  return a == 6
+  if msg(text, 4) == 6 then return true end
+  if msg("Read what's new in this version first? (It opens in your browser.)\n\n" ..
+         "No: not now. ReaTooled asks again another day.", 4) ~= 6 then return false end
+  open_url(WHATSNEW_URL)
+  return msg(text, 4) == 6
 end
 
 local function decide(remote)

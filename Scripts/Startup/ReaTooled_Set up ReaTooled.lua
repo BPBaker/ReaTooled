@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.17
+-- @version 2.4.19
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,17 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.19 Clearer questions: every window asks one yes/no question that its buttons answer
+--         (first setup: "Set up now?", then "Ask again next time?"; already set up: "Update?",
+--         then "Set up again from scratch instead?"; update: Yes/No; the end: "Restart REAPER
+--         now?"). Points to Extensions > ReaTooled
+-- v2.4.18 Toolbars: ReaTooled's are 29-32 (they were 1-4), so your own toolbars 1-28 are never
+--         replaced. Updating from 3.06 or earlier: ReaTooled's toolbars 1-4 move to 32/30/29/31
+--         (your edits kept), the old one-button toolbar 32 goes, your own toolbars 1-4 from
+--         before ReaTooled come back, and docked/open toolbars stay where they were. Your own
+--         toolbars in 29-32 move to free numbers (with their windows and what opens them). A first
+--         setup puts ReaTooled's toolbar windows where they don't take one of yours. Nothing
+--         about this is shown; it's noted in Data/ReaTooled/setup_report.txt (for support)
 -- v2.4.17 Clearer first message: says ReaTooled replaces REAPER's toolbars, menus, layout and
 --         theme (it said "adds"), and how to go back. The last message says how to go back first
 -- v2.4.16 Windows: the settings helper is started as before 2.4.15 again. Starting it through a
@@ -854,7 +865,7 @@ end
 -- Window titles: each says what the window is for
 local T_PROBLEM = "ReaTooled Installation: Problem"
 local T_TOOLS   = "ReaTooled Installation: Required Tools"
-local T_CHOICES = "ReaTooled: Shortcut Choices"
+local T_CHOICES = "ReaTooled: Shortcut Conflicts"
 local T_UPDATE  = "Update ReaTooled"
 
 local function msg(text, buttons, title)
@@ -1040,7 +1051,7 @@ local SETUP_CONFIRMED = _G.REATOOLED_SETUP_CONFIRMED == true
 _G.REATOOLED_SETUP_CONFIRMED = nil
 if CHOICES_MODE and not BASE_REC then
   _G.REATOOLED_UPDATE = nil
-  msg("ReaTooled isn't set up yet, so there are no shortcut choices to change.\n\n" ..
+  msg("ReaTooled isn't set up yet, so there are no shortcut conflicts to change.\n\n" ..
       "Run \"Set up ReaTooled\" first.", 0, T_CHOICES)
   return
 end
@@ -1050,13 +1061,20 @@ if BASE_REC then
   elseif SETUP_CONFIRMED then
     UPDATE = false   -- (you chose to set up again, before the tools were installed)
   else
-    local a = msg("ReaTooled is already set up" .. (BASE_VER ~= "" and (" (v" .. BASE_VER .. ")") or "") .. ".\n\n" ..
-      "Yes: Update to v" .. CONFIG_VER .. ". Your own changes (shortcuts, toolbars, settings) and your " ..
-      "window layout and screensets are kept.\n\n" ..
-      "No: Set up again from scratch. ReaTooled's settings, toolbars and window layout are applied " ..
-      "again (your shortcut clashes are still asked about).", 3, "ReaTooled is already set up")   -- Yes / No / Cancel
-    if a == 2 then return end
-    UPDATE = (a == 6)
+    -- (two yes/no questions, so the buttons always answer what's asked)
+    local a = msg("ReaTooled" .. (BASE_VER ~= "" and (" v" .. BASE_VER) or "") .. " is already set up.\n\n" ..
+      "Update it to v" .. CONFIG_VER .. "? Your own changes (shortcuts, toolbars, settings), window " ..
+      "layout and screensets are kept.", 4, "ReaTooled is already set up")
+    if a == 6 then
+      UPDATE = true
+    else
+      local b = msg("Set up ReaTooled again from scratch instead?\n\n" ..
+        "This puts back ReaTooled's settings, toolbars and window layout, as at a first setup. " ..
+        "Your current setup is backed up first, and if any of your own key commands use the same " ..
+        "keys, you choose which to keep.\n\nNo: nothing is changed.", 4, "Set up ReaTooled again?")
+      if b ~= 6 then return end
+      UPDATE = false
+    end
   end
 end
 _G.REATOOLED_UPDATE = nil
@@ -1064,8 +1082,8 @@ _G.REATOOLED_UPDATE = nil
 local intro = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " now?\n\n" ..
   "Note: ReaTooled replaces REAPER's toolbars, menus, layout and theme with its own, and adds " ..
   "Pro Tools-style key commands, mouse behavior and some preferences.\n\n" ..
-  "Your current setup is backed up first. To go back at any time, search the Actions list for " ..
-  "\"Restore settings from a backup\". If any of your own key commands use the same keys, you " ..
+  "Your current setup is backed up first. To go back at any time, choose " ..
+  "Extensions > ReaTooled > Restore settings from a backup. If any of your own key commands use the same keys, you " ..
   "choose which to keep."
 
 if #missing > 0 then
@@ -1084,7 +1102,7 @@ end
 -- The tools by other developers still to install: installed first, after this OK
 if #DEPS_NEED > 0 then
   intro = intro .. "\n\nReaTooled also needs a few more files (free tools by other developers). After " ..
-    "you click " .. (UPDATE and "OK" or "Yes") .. ", ReaPack downloads and installs them, then " .. (UPDATE and "the update" or "setup") ..
+    "you click Yes, ReaPack downloads and installs them, then " .. (UPDATE and "the update" or "setup") ..
     " carries on by itself. If ReaPack shows any messages, just click OK. There's no need to " ..
     "restart REAPER yourself: " .. (UPDATE and "the update" or "setup") .. " restarts it for you at the end."
 end
@@ -1093,21 +1111,25 @@ local FROM_PACKAGE = _G.REATOOLED_PACKAGE_CONFIRMED == true and not UPDATE
 local STARTER_OFF = RES .. "/Data/ReaTooled/starter_off.txt"
 if not ((UPDATE and CONFIRMED) or FROM_PACKAGE or SETUP_CONFIRMED) then
   if UPDATE then
-    if msg(intro, 1, T_UPDATE) ~= 1 then return end   -- OK / Cancel
+    if msg(intro, 4, T_UPDATE) ~= 6 then return end   -- Yes / No
   else
-    -- Yes / No / Cancel (closing the window = Cancel, so it's the harmless "not now")
-    local a = msg(intro .. "\n\n" ..
-      "YES: Set up ReaTooled now. REAPER restarts at the end.\n\n" ..
-      "NO: Don't set up ReaTooled, and don't ask again. Nothing is changed.\n\n" ..
-      "CANCEL: Not now. You'll be asked again the next time REAPER opens.", 3, TITLE)
-    if a == 7 then
+    -- Yes / No; after No: ask again next time? (closing a window counts as No, then the
+    -- harmless "ask again")
+    local a = msg(intro .. "\n\nREAPER restarts at the end.", 4, TITLE)
+    local never = false
+    if a ~= 6 then
+      never = msg("Ask about setting up ReaTooled again the next time REAPER opens?\n\n" ..
+        "No: don't ask again. You can set it up any time from Extensions > ReaTooled > Set up ReaTooled.",
+        4, TITLE) == 7
+    end
+    if never then
       reaper.RecursiveCreateDirectory(RES .. "/Data/ReaTooled", 0)
       write_file(STARTER_OFF, "Written by Set up ReaTooled: you chose not to set up ReaTooled, so the " ..
-        "ReaTooled Starter won't start it by itself. Run \"Set up ReaTooled\" from the Actions list " ..
+        "ReaTooled Starter won't start it by itself. Choose Extensions > ReaTooled > Set up ReaTooled " ..
         "to set it up.\n")
       os.remove(RES .. "/Data/ReaTooled/package_installed.txt")   -- (installing the package again asks again)
-      msg("ReaTooled won't ask again, and nothing was changed.\n\nTo set it up later, run " ..
-        "\"Set up ReaTooled\" from the Actions list.", 0, TITLE)
+      msg("ReaTooled won't ask again, and nothing was changed.\n\nTo set it up later, choose " ..
+        "Extensions > ReaTooled > Set up ReaTooled.", 0, TITLE)
       return
     elseif a ~= 6 then
       os.remove(STARTER_OFF)   -- (not now: asked again at the next start, even after a restore)
@@ -1878,6 +1900,9 @@ local function section_hash(lines)
   return string.format("%08x", h)
 end
 
+-- ReaTooled's toolbars until 3.06 (1-4) and where 3.07 moved them
+local TB_OLD = { [1] = 32, [2] = 30, [3] = 29, [4] = 31 }
+
 -- Every version of each toolbar/menu a ReaTooled release has shipped: the list that
 -- comes with ReaTooled, and what every setup or update on this computer applied
 local SHIPPED
@@ -1909,6 +1934,14 @@ local function shipped()
       end
     end
     i = i + 1
+  end
+  -- (3.07 moved ReaTooled's toolbars 1-4 to 29-32: what was shipped as toolbar 1 counts as a
+  -- version of toolbar 32, and so on)
+  for old, new in pairs(TB_OLD) do
+    for h in pairs(SHIPPED["Floating toolbar " .. old] or {}) do
+      SHIPPED["Floating toolbar " .. new] = SHIPPED["Floating toolbar " .. new] or {}
+      SHIPPED["Floating toolbar " .. new][h] = true
+    end
   end
   return SHIPPED
 end
@@ -2187,7 +2220,7 @@ local function clash_window()
     local visible, open = ImGui.Begin(ctx, CHOICES_MODE and T_CHOICES or (UPDATE and "ReaTooled Update: Choose Your Shortcuts" or "ReaTooled Installation: Choose Your Shortcuts"), true, flags)
     if visible then
       if capture then record() end
-      ImGui.PushFont(ctx, font_b); ImGui.Text(ctx, CHOICES_MODE and "Shortcut choices" or "Your key commands"); ImGui.PopFont(ctx)
+      ImGui.PushFont(ctx, font_b); ImGui.Text(ctx, CHOICES_MODE and "Shortcut conflicts" or "Your key commands"); ImGui.PopFont(ctx)
       ImGui.SameLine(ctx)
       ImGui.SetCursorPosX(ctx, W + 16 - ImGui.CalcTextSize(ctx, "ReaTooled"))
       ImGui.TextDisabled(ctx, "ReaTooled")
@@ -2283,7 +2316,7 @@ local function clash_window()
       ImGui.SetCursorPosX(ctx, math.max(ImGui.GetCursorPosX(ctx), W + 16 - ImGui.CalcTextSize(ctx, count_text)))
       ImGui.TextDisabled(ctx, count_text)
       ImGui.Dummy(ctx, 0, 2)
-      note("To change these later, run \"Shortcut choices\" from the Actions list.")
+      note("To change these later, choose Extensions > ReaTooled > Shortcut conflicts.")
       ImGui.Separator(ctx)
 
       local w1, w2 = 110, 110
@@ -2337,8 +2370,8 @@ finish_setup = function()
     msg((UPDATE and "Update ReaTooled" or "Set up ReaTooled") .. " stopped because of an unexpected " ..
       "problem:\n\n" .. tostring(err) ..
       "\n\nYour settings from before were backed up first, to:\n" .. backup_dir ..
-      "\n\nSome changes may already have been made. To put everything back, run \"Restore " ..
-      "settings from a backup\" (in the Actions list) and choose that backup. Please send a " ..
+      "\n\nSome changes may already have been made. To put everything back, choose " ..
+      "Extensions > ReaTooled > Restore settings from a backup, and pick that backup. Please send a " ..
       "screenshot of this message to support.", 0, UPDATE and "ReaTooled Update: Problem" or T_PROBLEM)
   end
 end
@@ -2357,6 +2390,201 @@ finish_setup_body = function()
   end
   if not inserted then insert_defs() end
   for _, l in ipairs(add_key) do kb_out[#kb_out + 1] = l end
+
+  ------------------------------------------------------------
+  -- 3c. Toolbars. ReaTooled's toolbars are 29-32 since 3.07 (they were 1-4), so a user's
+  -- own toolbars 1-28 are never replaced.
+  --   - An earlier ReaTooled (3.06 and before): its toolbars 1-4 move to 32/30/29/31 (an
+  --     edited one keeps its edits: the usual merge follows), the old one-button toolbar 32
+  --     goes, and the user's own toolbars 1-4 from before ReaTooled come back (or REAPER's
+  --     default). The windows that showed them show the new numbers, where they were.
+  --   - A user's own toolbar in 29-32 moves to a free number (28 down to 5), with its window
+  --     and the shortcuts / menu items / buttons that open it.
+  --   - A first setup: if a toolbar window ReaTooled's layout uses is the user's (it shows
+  --     their own toolbar), ReaTooled's goes in a free window instead.
+  -- REAPER keeps numbered toolbar WINDOWS; [REAPER] toolbar:W=ID says which toolbar window W
+  -- shows (toolbar:header=ID: the top toolbar area). IDs: toolbars 1-16 are 0-15, 17-32 are
+  -- 28-43. A window with no ID setting shows the toolbar with its own number.
+  ------------------------------------------------------------
+  local TB = { notes = {}, pref = {}, win_rename = {}, changed = false, migrate = false }
+  do
+    local function tb_id(n) return n <= 16 and n - 1 or n + 11 end
+    local function id_tb(id)
+      id = tonumber(id)
+      if not id then return nil end
+      if id >= 0 and id <= 15 then return id + 1 end
+      if id >= 28 and id <= 43 then return id - 11 end
+    end
+    local function tbname(n) return "Floating toolbar " .. n end
+    local function has_buttons(lines)
+      for _, l in ipairs(lines or {}) do if l:match("^item_%d+=") then return true end end
+      return false
+    end
+    local function sec_drop(ini, name)
+      if not ini.sec[name] then return nil end
+      local lines = ini.sec[name]
+      ini.sec[name] = nil
+      for i, nm in ipairs(ini.order) do if nm == name then table.remove(ini.order, i) break end end
+      return lines
+    end
+    local function sec_put(ini, name, lines)
+      if not ini.sec[name] then ini.order[#ini.order + 1] = name end
+      ini.sec[name] = lines
+    end
+
+    local new_menu = ini_parse(read_file(CONFIG .. "/menus.ini") or "")
+    local base_menu = ini_parse(renamed(base_file("menus.ini")) or "")
+    -- (an earlier ReaTooled applied toolbar 1; this configuration has 29)
+    TB.migrate = new_menu.sec[tbname(29)] ~= nil and base_menu.sec[tbname(1)] ~= nil and base_menu.sec[tbname(29)] == nil
+    local u = ini_parse(renamed(read_file(RES .. "/reaper-menu.ini") or ""))
+
+    -- a version of toolbar n that ReaTooled shipped (under n, or its 3.06 number)
+    local function ours(n, lines)
+      local h = section_hash(lines)
+      if (shipped()[tbname(n)] or {})[h] then return true end
+      local nl = new_menu.sec[tbname(n)]
+      return nl ~= nil and sorted_lines(nl) == sorted_lines(lines)
+    end
+
+    -- toolbars that have buttons (not free)
+    local taken = {}
+    for _, name in ipairs(u.order) do
+      local n = tonumber(name:match("^Floating toolbar (%d+)$"))
+      if n and has_buttons(u.sec[name]) then taken[n] = true end
+    end
+    local function free_number()
+      for n = 28, 5, -1 do
+        if not taken[n] then taken[n] = true return n end
+      end
+    end
+
+    -- the old one-button toolbar 32 (shipped by mistake): gone, never kept as the user's
+    if TB.migrate then
+      if sec_drop(u, tbname(32)) then TB.changed = true end
+      sec_drop(base_menu, tbname(32))
+    end
+
+    -- the user's own toolbars in 29-32: to free numbers
+    local moved = {}   -- toolbar number -> its new number
+    for n = 29, 32 do
+      local lines = u.sec[tbname(n)]
+      if lines and has_buttons(lines) and not ours(n, lines) then
+        local f = free_number()
+        sec_drop(u, tbname(n))
+        TB.changed = true
+        if f then
+          sec_put(u, tbname(f), lines)
+          moved[n] = f
+          TB.notes[#TB.notes + 1] = "Your toolbar " .. n .. " is now toolbar " .. f .. " (ReaTooled's toolbars are 29-32)."
+        else
+          TB.notes[#TB.notes + 1] = "Your toolbar " .. n .. " was replaced by ReaTooled's (no free toolbar number to move it to). It's in the backup."
+        end
+      end
+    end
+
+    -- an earlier ReaTooled's toolbars 1-4: to 29-32, and the user's own 1-4 back
+    if TB.migrate then
+      for old, new in pairs(TB_OLD) do
+        local lines = sec_drop(u, tbname(old))
+        if lines then sec_put(u, tbname(new), lines) TB.changed = true end
+        local bl = sec_drop(base_menu, tbname(old))
+        if bl then sec_put(base_menu, tbname(new), bl) end
+      end
+      local before = ini_parse(read_file(FIRST_BACKUP .. "/reaper-menu.ini") or "")
+      local back = {}
+      for old = 1, 4 do
+        local lines = before.sec[tbname(old)]
+        -- (not one an even earlier ReaTooled had put there)
+        if lines and has_buttons(lines) and not (shipped()[tbname(old)] or {})[section_hash(lines)] then
+          sec_put(u, tbname(old), lines)
+          back[#back + 1] = tostring(old)
+        end
+      end
+      TB.notes[#TB.notes + 1] = "ReaTooled's toolbars moved to 29-32 (1 -> 32, 2 -> 30, 3 -> 29, 4 -> 31), so they no longer use your toolbars 1-4. " ..
+        (#back > 0 and ("Your own toolbars from before ReaTooled are back: " .. table.concat(back, ", ") .. ".")
+                    or "Toolbars 1-4 are REAPER's defaults again (you had none of your own before ReaTooled).")
+      TB.changed = true
+    end
+    TB.base_text = ini_text(base_menu)
+
+    -- the toolbar windows
+    local ui = ini_parse(read_file(RES .. "/reaper.ini") or "")
+    local rsec, dock = {}, {}
+    for name, lines in pairs(ui.sec) do
+      if name:lower() == "reaper" then rsec = kv(lines) end
+      if name == "REAPERdockpref" then dock = kv(lines) end
+    end
+    local windows = {}
+    for name in pairs(ui.sec) do local w = name:match("^toolbar:(%d+)$") if w then windows[w] = true end end
+    for k in pairs(dock) do local w = k:match("^toolbar:(%d+)$") if w then windows[w] = true end end
+    for k in pairs(rsec) do local w = k:match("^toolbar:(%d+)$") if w then windows[w] = true end end
+    local function shows(w)
+      local id = rsec["toolbar:" .. w]
+      if id then return id_tb(id) end
+      local n = tonumber(w)
+      return (n and n <= 16) and n or nil
+    end
+    local function follow(n) return n and (moved[n] or (TB.migrate and TB_OLD[n])) or nil end
+    local shows_after = {}
+    for w in pairs(windows) do
+      local n = shows(w)
+      local to = follow(n)
+      if to then TB.pref[#TB.pref + 1] = "toolbar:" .. w .. "=" .. tb_id(to) end
+      shows_after[w] = to or n
+    end
+    local hn = rsec["toolbar:header"] and id_tb(rsec["toolbar:header"])
+    if follow(hn) then TB.pref[#TB.pref + 1] = "toolbar:header=" .. tb_id(follow(hn)) end
+
+    -- a first setup: ReaTooled's toolbar windows go where they don't take one of the user's
+    if not UPDATE then
+      local cfg_windows, used = {}, {}
+      for w in pairs(windows) do used[w] = true end
+      for _, name in ipairs({ "prefs.ini", "prefs_offline.ini" }) do
+        for _, l in ipairs(lines_of(read_file(CONFIG .. "/" .. name))) do
+          local w, id = l:match("^toolbar:(%d+)=(%d+)$")
+          if w and id_tb(id) and id_tb(id) >= 29 then cfg_windows[#cfg_windows + 1] = w; used[w] = true end
+        end
+      end
+      for _, w in ipairs(cfg_windows) do
+        local mine = shows_after[w]
+        if windows[w] and not (mine and mine >= 29) then
+          for v = 1, 64 do
+            if not used[tostring(v)] then
+              TB.win_rename[w] = tostring(v); used[tostring(v)] = true
+              break
+            end
+          end
+        end
+      end
+    end
+
+    -- shortcuts, menu items and toolbar buttons that open a moved toolbar: they follow it
+    if next(moved) then
+      local want = {}
+      for n, f in pairs(moved) do want["Toolbar: Open/close toolbar " .. n] = n; want["Toolbar: Open/close toolbar " .. f] = f end
+      local open = {}
+      for id = 1, 65535 do
+        local n = want[reaper.kbd_getTextFromCmd(id, 0)]
+        if n then open[n] = tostring(id) end
+      end
+      local remap = {}
+      for n, f in pairs(moved) do if open[n] and open[f] then remap[open[n]] = open[f] end end
+      if next(remap) then
+        for i, l in ipairs(kb_out) do
+          local a, cmd, b = l:match("^(KEY %S+ %S+ )(%S+)( .*)$")
+          if cmd and remap[cmd] then kb_out[i] = a .. remap[cmd] .. b end
+        end
+        for _, name in ipairs(u.order) do
+          for i, l in ipairs(u.sec[name]) do
+            local k, cmd, rest = l:match("^(item_%d+=)(%S+)(.*)$")
+            if cmd and remap[cmd] then u.sec[name][i] = k .. remap[cmd] .. rest end
+          end
+        end
+      end
+    end
+
+    TB.user_text = ini_text(u)
+  end
 
   ------------------------------------------------------------
   -- 4. Prepare the files that are written after REAPER quits
@@ -2384,9 +2612,9 @@ finish_setup_body = function()
     end
   end
   if UPDATE then
-    local user_menu = renamed(read_file(RES .. "/reaper-menu.ini") or "")
-    local mp = menus_patch(user_menu, read_file(CONFIG .. "/menus.ini"), renamed(base_file("menus.ini")))
-    if #upd.menus_updated > 0 or #upd.menus_merged > 0 or next(ID_MAP) then stage_copy("reaper-menu.ini", ini_merge(user_menu, mp)) end
+    local user_menu = TB.user_text   -- (with the toolbar moves of 3c)
+    local mp = menus_patch(user_menu, read_file(CONFIG .. "/menus.ini"), TB.base_text)
+    if #upd.menus_updated > 0 or #upd.menus_merged > 0 or next(ID_MAP) or TB.changed then stage_copy("reaper-menu.ini", ini_merge(user_menu, mp)) end
     local user_mouse_raw = read_file(RES .. "/reaper-mouse.ini") or ""
     local user_mouse = renamed(user_mouse_raw)
     local mo = three_way_patch(user_mouse, read_file(CONFIG .. "/mouse.ini"), renamed(base_file("mouse.ini")), "Mouse modifiers")
@@ -2396,7 +2624,7 @@ finish_setup_body = function()
       stage_copy("reaper-mouse.ini", ini_merge(user_mouse, mo or "", all))
     end
   else
-  staged_section_merge("reaper-menu.ini",        "menus.ini")
+  stage_copy("reaper-menu.ini", ini_merge(TB.user_text, read_file(CONFIG .. "/menus.ini") or ""))   -- (with 3c's moves)
   staged_section_merge("reaper-mouse.ini",       "mouse.ini", { hasimported = true })
   end
   -- Screensets. The ReaTooled screenset ships without a main window size and
@@ -2578,6 +2806,10 @@ finish_setup_body = function()
       for i = 2, #prefs do
         local l = prefs[i]
         local k, v = l:match("^([^=!]+)=(.*)$")
+        if k and TB.migrate and (k:match("^toolbar:%d+$") or k == "toolbar:header") then
+          listed[k] = true   -- (the user's toolbar windows: they follow their toolbars, see 3c)
+          k = nil
+        end
         if k then
           listed[k] = true
           local cur = user_pref(k)
@@ -2633,6 +2865,19 @@ finish_setup_body = function()
     end
     -- Other reaper.ini sections, merged key by key too (see section_patch_lines)
     for _, l in ipairs(section_patch_lines()) do prefs[#prefs + 1] = l end
+    -- Toolbar windows (3c): ReaTooled's moved off the user's own; then the user's windows
+    -- following their toolbars to their new numbers
+    if next(TB.win_rename) then
+      for i, l in ipairs(prefs) do
+        local w = l:match("^%[toolbar:(%d+)%]$")
+        if w and TB.win_rename[w] then prefs[i] = "[toolbar:" .. TB.win_rename[w] .. "]" end
+        local kw, rest = l:match("^toolbar:(%d+)(=.*)$")
+        if kw and TB.win_rename[kw] then prefs[i] = "toolbar:" .. TB.win_rename[kw] .. rest end
+        local dk, dw = l:match("^(dockersel%d*=toolbar:)(%d+)$")
+        if dk and TB.win_rename[dw] then prefs[i] = dk .. TB.win_rename[dw] end
+      end
+    end
+    for i, l in ipairs(TB.pref) do table.insert(prefs, 1 + i, l) end   -- (in [REAPER], first line)
     prefs_patch = table.concat(prefs, "\n") .. "\n"
     if #prefs > 1 then stage_merge("reaper.ini", prefs_patch) end
   end
@@ -2847,6 +3092,12 @@ finish_setup_body = function()
     "Mousewheel: ReaTooled's wheel scripts set to " .. (wheel_invert == "1" and "Reversed" or "Standard") .. " (" .. wheel_note .. ")" ..
       (UPDATE and "." or "; \"Scrolling and zooming\" opens on the first start."),
   }
+  for _, n in ipairs(TB.notes) do details[#details + 1] = "Toolbars: " .. n end
+  if next(TB.win_rename) then
+    local t = {}
+    for w, v in pairs(TB.win_rename) do t[#t + 1] = w .. " -> " .. v end
+    details[#details + 1] = "Toolbars: ReaTooled's toolbar windows moved off yours (window " .. table.concat(t, ", ") .. ")."
+  end
   if next(ID_MAP) or next(ID_GONE) then
     local n1, n2 = 0, 0
     for _ in pairs(ID_MAP) do n1 = n1 + 1 end
@@ -2904,8 +3155,8 @@ finish_setup_body = function()
   if theme_note:find("NOT", 1, true) then problems[#problems + 1] = theme_note end
   if hook_note:find("NOT", 1, true) then problems[#problems + 1] = hook_note end
   if clash_fallback and #conflicts > 0 then
-    problems[#problems + 1] = "Some of your own key commands use the same keys as ReaTooled's. To choose which " ..
-      "to keep while the ReaTooled Shortcuts button is ON, run \"Shortcut choices\" from the Actions list " ..
+    problems[#problems + 1] = "Some of your own key commands use the same keys as ReaTooled's. To pick which " ..
+      "to keep while the ReaTooled Shortcuts button is ON, choose Extensions > ReaTooled > Shortcut conflicts " ..
       "after REAPER restarts."
   end
   local problem_text = #problems > 0 and ("\n\nPlease note:\n" .. table.concat(problems, "\n")) or ""
@@ -2918,12 +3169,12 @@ finish_setup_body = function()
   local restart_now = false
   -- The last message: its title says what's done, and that REAPER restarts to finish
   local done_title = CHOICES_MODE and T_CHOICES or (UPDATE and "ReaTooled is updated" or "ReaTooled is installed")
-  local done_text = (CHOICES_MODE and "Your shortcut choices are saved.")
+  local done_text = (CHOICES_MODE and "Your choices for the shortcut conflicts are saved.")
     or (UPDATE and ("ReaTooled is updated to v" .. CONFIG_VER .. "."))
     or "ReaTooled is set up."
   -- (kept short: what's done, the restart, where the backup is and how to undo)
-  local backup_text = "\n\nTo go back to your previous setup at any time, search the Actions list for " ..
-    "\"Restore settings from a backup\" and run it.\n\nYour previous settings are backed up to: " .. backup_dir
+  local backup_text = "\n\nTo go back to your previous setup at any time, choose " ..
+    "Extensions > ReaTooled > Restore settings from a backup.\n\nYour previous settings are backed up to: " .. backup_dir
   if quit_cmd then
     local kept_text = ""
     if UPDATE and #upd.menus_merged > 0 then
@@ -2934,8 +3185,9 @@ finish_setup_body = function()
         "): ReaTooled's new versions of them weren't applied."
     end
     if kept_text ~= "" then kept_text = kept_text .. " Details in Data/ReaTooled/setup_report.txt." end
-    restart_now = (msg(done_text .. "\n\nClick OK to restart REAPER and finish. REAPER asks first if you " ..
-      "have unsaved work." .. kept_text .. problem_text .. skipped_text .. backup_text, 1, done_title) == 1)
+    restart_now = (msg(done_text .. "\n\nRestart REAPER now to finish? REAPER asks first if you have " ..
+      "unsaved work. (No: it finishes the next time you quit REAPER.)" .. kept_text .. problem_text ..
+      skipped_text .. backup_text, 4, done_title) == 6)
   else
     msg(done_text .. "\n\nQuit REAPER and open it again to finish." .. problem_text .. skipped_text ..
       backup_text, 0, done_title)
@@ -2946,8 +3198,8 @@ finish_setup_body = function()
   if not launch_helper(restart_now) then
     msg("The finishing step couldn't be prepared (no permission to write in\n" .. PENDING ..
         ").\n\nYour settings from before were backed up to:\n" .. backup_dir ..
-        "\n\nSome changes may already have been made. To put everything back, run \"Restore " ..
-        "settings from a backup\" (in the Actions list) and choose that backup. Please contact " ..
+        "\n\nSome changes may already have been made. To put everything back, choose " ..
+        "Extensions > ReaTooled > Restore settings from a backup, and pick that backup. Please contact " ..
         "support.", 0, UPDATE and "ReaTooled Update: Problem" or T_PROBLEM)
     return
   end

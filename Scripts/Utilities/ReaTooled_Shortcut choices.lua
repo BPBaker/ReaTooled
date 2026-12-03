@@ -1,6 +1,6 @@
 --[[
--- @description ReaTooled - Shortcut choices
--- @version 1.0
+-- @description ReaTooled - Shortcut conflicts
+-- @version 1.1
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -11,6 +11,7 @@
     give a key you kept to ReaTooled, or give a key ReaTooled has back to your own action.
     Your settings are backed up first and REAPER restarts to finish, like an update.
 -- CHANGELOG
+-- v1.1 Called "Shortcut conflicts" (also in Extensions > ReaTooled)
 -- v1.0 First version
 --]]
 
@@ -18,11 +19,11 @@ local RES = reaper.GetResourcePath():gsub("\\", "/")
 local SETUP = RES .. "/Scripts/ReaTooled/Startup/ReaTooled_Set up ReaTooled.lua"
 
 if not reaper.file_exists(SETUP) then
-  reaper.ShowMessageBox("\"Set up ReaTooled\" is missing, so the shortcut choices can't be opened.\n\n" .. SETUP,
-    "Shortcut choices", 0)
+  reaper.ShowMessageBox("\"Set up ReaTooled\" is missing, so the shortcut conflicts can't be opened.\n\n" .. SETUP,
+    "Shortcut conflicts", 0)
   return
 end
 _G.REATOOLED_UPDATE = "choices"
 local ok, err = pcall(dofile, SETUP)
 _G.REATOOLED_UPDATE = nil
-if not ok then reaper.ShowMessageBox("Shortcut choices couldn't open:\n\n" .. tostring(err), "Shortcut choices", 0) end
+if not ok then reaper.ShowMessageBox("Shortcut conflicts couldn't open:\n\n" .. tostring(err), "Shortcut conflicts", 0) end

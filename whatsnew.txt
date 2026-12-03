@@ -1,3 +1,13 @@
+v3.07 - in progress
+ + New Extensions > ReaTooled menu: Check for updates, What's new, Shortcut conflicts, Scrolling and zooming, Set up ReaTooled, Restore settings from a backup, Uninstall ReaTooled, the ReaTooled website, and Donate
+ + New "Uninstall ReaTooled" (Extensions > ReaTooled): puts your REAPER settings back the way they were before ReaTooled, restarts REAPER, then shows you how to remove ReaTooled's scripts in ReaPack. SWS, ReaPack and your other extensions stay installed, and your backups are kept
+ + Cmd+Backspace (ripple-all delete) is now one ReaTooled script instead of a five-step custom action: one undo step, and your ripple mode always comes back, even if something goes wrong
+ # Toolbars: ReaTooled's toolbars now use toolbars 29-32 instead of 1-4, so your own toolbars 1-28 are left alone. Updating moves them for you; docked toolbars stay where they were
+ # Clearer questions in setup, updates and restore: each window asks one yes/no question, and the buttons answer it
+ # The first setup window says plainly that ReaTooled replaces REAPER's toolbars, menus, layout and theme, and how to go back. Directions now point to the Extensions > ReaTooled menu instead of the Actions list
+ # "Shortcut choices" is now called "Shortcut conflicts" (it lists the keys where your shortcuts and ReaTooled's overlap)
+ # Fixed: a quick click on an item could leave a time selection around the whole item
+
 v3.06 - December 1, 2026
  + New action "Open Pro Tools session" (File menu and Actions list): opens a Pro Tools session (.ptx) as a REAPER project, using Daniel Kharrat's free "Open Pro Tools session" extension. The first time, it offers to install the extension from Daniel's ReaPack repository (just the extension and its plug-in placeholder) and opens Daniel's support page
  + New action "Open AAF file" (File menu and Actions list): opens an AAF file (.aaf) as a REAPER project, using smandrap's free reAAF extension. The first time, it offers to install reAAF from smandrap's ReaPack repository and opens smandrap's donation page. New installations no longer install reAAF automatically; if you already have it, you keep it
