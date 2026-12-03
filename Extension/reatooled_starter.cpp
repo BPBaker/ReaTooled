@@ -60,6 +60,7 @@ static const char *SETUP_REL = "/Scripts/ReaTooled/Startup/ReaTooled_Set up ReaT
 static const char *OFF_REL   = "/Data/ReaTooled/starter_off.txt";
 static const char *MARK_REL  = "/Data/ReaTooled/package_installed.txt";   // installed by the package
 static const char *RESTORE_REL   = "/Scripts/ReaTooled/Startup/ReaTooled_Restore settings from a backup.lua";
+static const char *UPDATE_REL    = "/Scripts/ReaTooled/Startup/ReaTooled_Update ReaTooled.lua";
 static const char *UNINSTALL_REL = "/Scripts/ReaTooled/Startup/ReaTooled_Uninstall ReaTooled.lua";
 static const char *UNINSTALL_PENDING_REL = "/Data/ReaTooled/uninstall_pending.txt";
 static const int MIN_TICKS = 45;     // about 1.5 seconds after REAPER starts (timer runs ~30x a second)
@@ -146,7 +147,7 @@ static void load_swell_mac() {
 }
 #endif
 
-static int g_cmd_restore = 0, g_cmd_uninstall = 0;
+static int g_cmd_update = 0, g_cmd_setup = 0, g_cmd_restore = 0, g_cmd_uninstall = 0;
 static bool (*AddExtensionsMainMenu)();
 
 static void append(MENU_t menu, unsigned int flag, size_t idx, const char *str) {
@@ -174,6 +175,9 @@ static void on_menu(const char *menuidstr, void *menu, int flag) {
   SetExtState(SECTION, "MenuAdded", "1", false);
   MENU_t sub = CreatePopupMenu();
   if (!sub) return;
+  append(sub, MF_STRING, (size_t)g_cmd_update, "Check for updates...");
+  append(sub, MF_STRING, (size_t)g_cmd_setup, "Set up ReaTooled...");
+  append(sub, MF_SEPARATOR, 0, "");
   append(sub, MF_STRING, (size_t)g_cmd_restore, "Restore settings from a backup...");
   append(sub, MF_STRING, (size_t)g_cmd_uninstall, "Uninstall ReaTooled...");
   append((MENU_t)menu, MF_POPUP, (size_t)sub, "ReaTooled");
@@ -246,6 +250,8 @@ static void launch(const std::string &path) {
 static bool on_command(int command, int flag) {
   (void)flag;
   if (command <= 0) return false;
+  if (command == g_cmd_update)    { run_script(res_path(UPDATE_REL));    return true; }
+  if (command == g_cmd_setup)     { run_script(res_path(SETUP_REL));     return true; }
   if (command == g_cmd_restore)   { run_script(res_path(RESTORE_REL));   return true; }
   if (command == g_cmd_uninstall) { run_script(res_path(UNINSTALL_REL)); return true; }
   return false;
@@ -347,9 +353,11 @@ RT_EXPORT int ReaperPluginEntry(void *hInstance, reaper_plugin_info_t *rec) {
 #ifdef __APPLE__
   if (!CreatePopupMenu) load_swell_mac();
 #endif
+  g_cmd_update = rec->Register("command_id", (void *)"ReaTooled_MenuUpdate");
+  g_cmd_setup = rec->Register("command_id", (void *)"ReaTooled_MenuSetup");
   g_cmd_restore = rec->Register("command_id", (void *)"ReaTooled_MenuRestore");
   g_cmd_uninstall = rec->Register("command_id", (void *)"ReaTooled_MenuUninstall");
-  if (g_cmd_restore > 0 && g_cmd_uninstall > 0) {
+  if (g_cmd_update > 0 && g_cmd_setup > 0 && g_cmd_restore > 0 && g_cmd_uninstall > 0) {
     rec->Register("hookcommand", (void *)on_command);
     rec->Register("hookcustommenu", (void *)on_menu);
     if (get(AddExtensionsMainMenu, "AddExtensionsMainMenu")) AddExtensionsMainMenu();
