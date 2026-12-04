@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1203.1909" author="Brendan Baker" time="2026-12-04T00:09:23Z">
+      <version name="3.2026.1203.2000" author="Brendan Baker" time="2026-12-04T01:02:21Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1203.1909" author="Brendan Baker" time="2026-12-04T00:09:23Z">
+      <version name="3.2026.1203.2000" author="Brendan Baker" time="2026-12-04T01:02:21Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1313,7 +1313,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 Starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand.\par}
 }]]></description>
       </metadata>
-      <version name="1.8" author="Brendan Baker" time="2026-12-03T23:24:28Z">
+      <version name="1.9" author="Brendan Baker" time="2026-12-04T01:02:21Z">
         <source platform="darwin" file="reaper_reatooled.dylib">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled.dylib</source>
         <source platform="win64" file="reaper_reatooled-x64.dll">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x64.dll</source>
         <source platform="linux64" file="reaper_reatooled-x86_64.so">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x86_64.so</source>
