@@ -1,5 +1,5 @@
 -- @description ReaTooled - Shuffle move (background, started in Shuffle mode)
--- @version 1.4.4
+-- @version 1.4.5
 -- @date 2026.11.22
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -52,6 +52,8 @@
 --   Move Tool: any plain drag on an item. Multi tool: plain drags on an item's lower
 --   half; its upper half, edges, fades and handles stay REAPER's.
 -- @changelog
+--   v1.4.5 Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so
+--          it looks as it does on a Mac
 --   v1.4.4 Separation's placeholders for empty space are marked, and every marked item is
 --          removed when the drag ends, so none can be left behind as an empty item (one could
 --          be after an all-tracks razor shuffle that changed direction, when a placeholder was
@@ -125,7 +127,7 @@ end
 local function wanted_tool() return reaper.GetExtState(NS, TOOL_KEY) end
 local function shuffle_on() return reaper.GetExtState(NS, "ShuffleMode") == "1" end   -- (Toggle Shuffle mode)
 
--- >>> ReaTooled shared core (v1)
+-- >>> ReaTooled shared core (v2)
 -- Pasted into the scripts that use it by "ReaTooled_DEV Paste shared core.lua" from
 -- "ReaTooled_Shared core.lua" in DEV SCRIPTS: edit that file, never a pasted copy (the release
 -- build stops if a copy is out of date). It lets these scripts work on their own, without the
@@ -265,6 +267,13 @@ end
 ------------------------------------------------------------
 local OUTLINE_COLOR = 0xFFFFD000   -- (ARGB: yellow)
 local OUTLINE_PX = 2
+-- (Windows and Linux draw in real pixels, so on a scaled screen (150%, 200%) the frame is made
+-- thicker to match, as macOS does by itself on Retina. REAPER's own scaling tells the screen's.)
+if not (reaper.GetOS():find("OSX") or reaper.GetOS():find("mac")) then
+  local _, dpi = reaper.ThemeLayout_GetLayout("tcp", -3)
+  local scale = (tonumber(dpi) or 256) / 256
+  if scale > 1 then OUTLINE_PX = math.floor(2 * scale + 0.5) end
+end
 local OUTLINE_MAX = 32             -- items outlined at most
 local outlines = {}                -- owner -> { bms = {}, rects = {} }
 local function arrange_hwnd()

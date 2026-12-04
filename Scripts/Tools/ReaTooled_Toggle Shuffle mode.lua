@@ -1,5 +1,5 @@
 -- @description ReaTooled - Toggle Shuffle mode
--- @version 1.9
+-- @version 1.10
 -- @date 2026.11.11
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -27,6 +27,10 @@
 --   and REAPER's own item drags come back when it's turned off or REAPER quits. It starts
 --   off after a restart (add it to REAPER's startup actions to have it on).
 -- @changelog
+--   v1.10 Works on its own again (installed from ReaPack as "ReaTooled Shuffle", without the rest of
+--         ReaTooled): it only switches REAPER's item drags while Shuffle is on, keeps what they
+--         were, and puts them back when it goes off or REAPER quits. "Needs ReaTooled set up" is
+--         now only said when the rest of ReaTooled is installed but not set up yet
 --   v1.9 Before "Set up ReaTooled" has run, says it needs ReaTooled set up (and changes
 --        nothing). If it was left on without ReaTooled's startup, your item drags are put
 --        back when REAPER quits
@@ -51,9 +55,12 @@
 --        check waits a moment for REAPER to settle)
 --   v1.0 Initial version
 
--- Shuffle mode works on top of ReaTooled's tools and mouse setup: before "Set up ReaTooled" has run
--- (for example installed on its own from ReaPack) it does nothing and says so
-if not reaper.file_exists(reaper.GetResourcePath():gsub("\\", "/") .. "/Data/ReaTooled/Backups/Before ReaTooled/backup_info.txt") then
+-- With the rest of ReaTooled installed, Shuffle mode works on top of its tools and mouse setup:
+-- before "Set up ReaTooled" has run, it does nothing and says so. On its own (only the "ReaTooled
+-- Shuffle" package: no Tools library) it works by itself (see ALONE below)
+local HERE = (select(2, reaper.get_action_context()) or ""):match("^(.*[/\\])") or ""
+if reaper.file_exists(HERE .. "ReaTooled_Tools lib.lua") and
+   not reaper.file_exists(reaper.GetResourcePath():gsub("\\", "/") .. "/Data/ReaTooled/Backups/Before ReaTooled/backup_info.txt") then
   reaper.ShowMessageBox("Shuffle mode needs ReaTooled to be set up: it works together with ReaTooled's " ..
     "tools and mouse setup.\n\nChoose Extensions > ReaTooled > Set up ReaTooled first (it backs up your " ..
     "settings before changing anything). Nothing was changed.", "ReaTooled", 0)

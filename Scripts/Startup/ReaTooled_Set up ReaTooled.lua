@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.21
+-- @version 2.4.22
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,13 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.22 Windows and Linux: ReaTooled's Mac shortcut Control+* (Screenset: Save track view #08) isn't
+--         installed there. REAPER can't combine the Windows key with a typed "*", so it put it on
+--         Shift+8 or NumPad *, where it replaced Jump to time window. Ones an earlier setup put in
+--         are removed (in ReaTooled's own shortcut section). NumPad * stays Jump to time window.
+--         Windows: the horizontal wheel and Shift+horizontal wheel use REAPER's own horizontal
+--         scrolling (main window and MIDI editor), not "Scroll horizontally reversed", which is the
+--         macOS direction; Shift+wheel keeps "Scroll horizontally reversed". The Mac is unchanged
 -- v2.4.21 One clear question for each situation. Not set up (new, or after Uninstall or a restore
 --         to "Before ReaTooled"): "Set up ReaTooled vX now?", a normal first setup (before, it said
 --         ReaTooled was already set up, because the backups were still there). Set up with an older
@@ -916,6 +923,33 @@ local CONFIG_VER = (read_file(CONFIG .. "/version.txt") or ""):match("[%d%.]+") 
 
 local keymap_text = read_file(CONFIG .. "/keymap.ini") or ""
 
+-- Windows and Linux differences: shortcuts of ReaTooled's (made on a Mac) that don't fit there
+-- aren't installed. KEY_DROPPED: section -> command ID -> true, to remove what an earlier setup
+-- put in (3a).
+--  - Control+* (32, typed "*"): REAPER can't combine the Windows key with a typed "*", so it put it
+--    on Shift+8 or NumPad *, where it replaced ReaTooled's Jump to time window
+--  - Windows: the horizontal wheel (216) and Shift+horizontal wheel (220) "reversed" (977 main,
+--    40660 MIDI editor) is the macOS direction; REAPER's own horizontal scrolling is used instead
+local KEY_DROPPED, SCROLL_DROPPED = {}, {}
+local WIN_HWHEEL = { ["216"] = true, ["220"] = true }
+local WIN_HSCROLL_REV = { ["977"] = true, ["40660"] = true }
+if not IS_MAC_OS then
+  local keep = {}
+  for line in (keymap_text .. "\n"):gmatch("(.-)\r?\n") do
+    local flags, key, cmd, sec = line:match("^KEY (%d+) (%d+) (%S+) (%d+)")
+    flags = tonumber(flags)
+    if flags == 32 and key == "42" then
+      KEY_DROPPED[sec] = KEY_DROPPED[sec] or {}
+      KEY_DROPPED[sec][cmd:gsub("^_", "")] = true
+    elseif IS_WIN and flags == 255 and WIN_HWHEEL[key] and WIN_HSCROLL_REV[cmd] then
+      SCROLL_DROPPED[key .. "|" .. sec .. "|" .. cmd] = true
+    else
+      keep[#keep + 1] = line
+    end
+  end
+  keymap_text = table.concat(keep, "\n") .. "\n"
+end
+
 ------------------------------------------------------------
 -- 1b. Tools by other developers that ReaTooled uses: any that are missing are installed through
 -- ReaPack once you've clicked OK to set up (once per REAPER session; not right after the package
@@ -1405,11 +1439,28 @@ do
   user_lines = keep
 end
 
+-- (Windows and Linux: what an earlier setup put in from the shortcuts above that aren't installed
+-- there. Control+*: its action on any key ReaTooled doesn't give it, in ReaTooled's own section.
+-- The reversed horizontal wheel: on those two wheels only.)
+local our_key_cmd = {}   -- "modifiers|key|section|command" ReaTooled installs here
+for _, k in ipairs(our_key) do our_key_cmd[k.k .. "|" .. norm_id(k.cmd)] = true end
+local function dropped_leftover(f)
+  if f[1] ~= "KEY" or not f[4] then return false end
+  local cmd = norm_id(f[4]):gsub("^_", "")
+  local d = KEY_DROPPED[f[5]]
+  if d and d[cmd] and not our_key_cmd[f[2] .. "|" .. f[3] .. "|" .. f[5] .. "|" .. norm_id(f[4])] then
+    return true
+  end
+  return f[2] == "255" and SCROLL_DROPPED[f[3] .. "|" .. f[5] .. "|" .. cmd] == true
+end
+
 local user_scr, user_act, user_key = {}, {}, {}
+local win_removed = {}   -- user line -> true
 for i, line in ipairs(user_lines) do
   local f = kb_fields(line)
   if f[1] == "SCR" then user_scr[norm_id(f[4])] = i
   elseif f[1] == "ACT" then user_act[norm_id(f[4])] = i
+  elseif f[1] == "KEY" and dropped_leftover(f) then win_removed[i] = true
   elseif f[1] == "KEY" then user_key[f[2] .. "|" .. f[3] .. "|" .. f[5]] = { i = i, cmd = f[4] } end
 end
 
@@ -1463,6 +1514,8 @@ end
 
 local replace_line, add_scr, add_act, add_key, conflicts = {}, {}, {}, {}, {}
 local remove_line, legacy_updated, legacy_removed = {}, 0, 0
+local platform_removed = 0
+for i in pairs(win_removed) do remove_line[i] = true; platform_removed = platform_removed + 1 end
 for _, s in ipairs(our_scr) do
   if not user_scr[s.id] then
     add_scr[#add_scr + 1] = s.line
@@ -3113,6 +3166,7 @@ finish_setup_body = function()
     "Shortcuts: " .. #add_key .. " added" ..
       (legacy_updated > 0 and (", " .. legacy_updated .. " from an earlier ReaTooled updated") or "") ..
       (legacy_removed > 0 and (", " .. legacy_removed .. " old ReaTooled shortcut(s) removed") or "") ..
+      (platform_removed > 0 and (", " .. platform_removed .. " ReaTooled shortcut(s) that don't work on this system removed") or "") ..
       (#conflicts > 0 and (", " .. use_ours .. " clash(es) set to ReaTooled's, " .. kept .. " kept as yours") or "") ..
       (main_clashes > 0 and (" (" .. main_clashes .. " of them your main-window shortcuts, which work with the button OFF either way)") or "") ..
       (remembered_kept > 0 and (" (" .. remembered_kept .. " of them as you chose before)") or "") ..

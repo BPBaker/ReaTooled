@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Ripple edit when editing media item left edges
--- @version 1.49
+-- @version 1.50
 -- @date 2026.11.19
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -36,6 +36,8 @@
     ReaTooled Button States; on its own, without the rest of ReaTooled, add it to REAPER's
     startup actions). Works on its own too: it needs only the js_ReaScriptAPI extension. The rules: "Left edge ripple - design rules.md".
 -- CHANGELOG
+-- v1.50 Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so it
+--       looks as it does on a Mac
 -- v1.49 Works without ReaTooled being set up (installed on its own from ReaPack): it only
 --       changes mouse modifiers for the length of a drag and puts them back
 -- v1.46 Coming back in from past the right side, the edge follows the mouse from where it's parked
@@ -205,7 +207,7 @@ do
 end
 
 local _, _, SEC, CMD = reaper.get_action_context()
--- >>> ReaTooled shared core (v1)
+-- >>> ReaTooled shared core (v2)
 -- Pasted into the scripts that use it by "ReaTooled_DEV Paste shared core.lua" from
 -- "ReaTooled_Shared core.lua" in DEV SCRIPTS: edit that file, never a pasted copy (the release
 -- build stops if a copy is out of date). It lets these scripts work on their own, without the
@@ -345,6 +347,13 @@ end
 ------------------------------------------------------------
 local OUTLINE_COLOR = 0xFFFFD000   -- (ARGB: yellow)
 local OUTLINE_PX = 2
+-- (Windows and Linux draw in real pixels, so on a scaled screen (150%, 200%) the frame is made
+-- thicker to match, as macOS does by itself on Retina. REAPER's own scaling tells the screen's.)
+if not (reaper.GetOS():find("OSX") or reaper.GetOS():find("mac")) then
+  local _, dpi = reaper.ThemeLayout_GetLayout("tcp", -3)
+  local scale = (tonumber(dpi) or 256) / 256
+  if scale > 1 then OUTLINE_PX = math.floor(2 * scale + 0.5) end
+end
 local OUTLINE_MAX = 32             -- items outlined at most
 local outlines = {}                -- owner -> { bms = {}, rects = {} }
 local function arrange_hwnd()

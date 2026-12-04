@@ -1,5 +1,5 @@
 -- @description ReaTooled - Tools library (shared by the tool scripts)
--- @version 1.21
+-- @version 1.22
 -- @date 2026.11.15
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -17,6 +17,8 @@
 --     - lights the tool's toolbar button(s) and turns the others off
 --   Adding a tool means adding it to TOOLS below, and nowhere else.
 -- @changelog
+--   v1.22 Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so it
+--         looks as it does on a Mac (macOS doubles it on Retina by itself)
 --   v1.21 mouse_setup_off() / mouse_setup_on(), for "Toggle ReaTooled Shortcuts": with shortcuts
 --         off, the user's own mouse modifiers and no tool; back on, everything as it was when
 --         they went off, same tool. The two setups never change each other. Shuffle mode
@@ -314,7 +316,7 @@ local apply_spot, apply_shuffle
 -- The Shuffle move script switches some drags off while the mouse is over a razor
 -- area and keeps what it switched on disk. If it (or REAPER) stopped before it could
 -- switch them back, they're put back here (only where they're still switched).
--- >>> ReaTooled shared core (v1)
+-- >>> ReaTooled shared core (v2)
 -- Pasted into the scripts that use it by "ReaTooled_DEV Paste shared core.lua" from
 -- "ReaTooled_Shared core.lua" in DEV SCRIPTS: edit that file, never a pasted copy (the release
 -- build stops if a copy is out of date). It lets these scripts work on their own, without the
@@ -454,6 +456,13 @@ end
 ------------------------------------------------------------
 local OUTLINE_COLOR = 0xFFFFD000   -- (ARGB: yellow)
 local OUTLINE_PX = 2
+-- (Windows and Linux draw in real pixels, so on a scaled screen (150%, 200%) the frame is made
+-- thicker to match, as macOS does by itself on Retina. REAPER's own scaling tells the screen's.)
+if not (reaper.GetOS():find("OSX") or reaper.GetOS():find("mac")) then
+  local _, dpi = reaper.ThemeLayout_GetLayout("tcp", -3)
+  local scale = (tonumber(dpi) or 256) / 256
+  if scale > 1 then OUTLINE_PX = math.floor(2 * scale + 0.5) end
+end
 local OUTLINE_MAX = 32             -- items outlined at most
 local outlines = {}                -- owner -> { bms = {}, rects = {} }
 local function arrange_hwnd()
