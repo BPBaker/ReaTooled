@@ -37,7 +37,7 @@
 #ifdef _WIN32
   #include <windows.h>
   #pragma comment(lib, "user32.lib")   // the menu functions (Extensions > ReaTooled)
-  #pragma comment(lib, "shell32.lib")  // opening web pages (if SWS isn't there)
+  #pragma comment(lib, "shell32.lib")  // opening web pages
 #endif
 
 #ifdef _WIN32
@@ -162,7 +162,7 @@ static MenuItem g_items[] = {
   { "ReaTooled_MenuUninstall", "Uninstall ReaTooled...", "/Scripts/ReaTooled/Startup/ReaTooled_Uninstall ReaTooled.lua", nullptr, 0 },
   { nullptr, nullptr, nullptr, nullptr, 0 },
   { "ReaTooled_MenuWebsite",   "ReaTooled website", nullptr, "https://brendanpatrickbaker.com/reatooled/", 0 },
-  { "ReaTooled_MenuDonate",    "Donate...", nullptr,
+  { "ReaTooled_MenuDonate",    "Donate \xE2\x9D\xA4\xEF\xB8\x8F", nullptr,   // "Donate" and a red heart (UTF-8)
     "https://brendanpatrickbaker.com/reatooled/#:~:text=ReaTooled%20is%20a%20labor%20of%20love", 0 },
 };
 static const int N_ITEMS = (int)(sizeof g_items / sizeof g_items[0]);
@@ -170,7 +170,11 @@ static bool (*AddExtensionsMainMenu)();
 
 static void append(MENU_t menu, unsigned int flag, size_t idx, const char *str) {
 #ifdef _WIN32
-  AppendMenuA(menu, flag, (UINT_PTR)idx, str);
+  // (the labels are UTF-8, like the heart after "Donate": Windows menus need them as wide text)
+  int n = MultiByteToWideChar(CP_UTF8, 0, str, -1, nullptr, 0);
+  std::wstring w(n > 0 ? n : 1, L'\0');
+  if (n > 0) MultiByteToWideChar(CP_UTF8, 0, str, -1, &w[0], n);
+  AppendMenuW(menu, flag, (UINT_PTR)idx, w.c_str());
 #else
   InsertMenu(menu, GetMenuItemCount(menu), flag | MF_BYPOSITION, idx, str);
 #endif
@@ -263,14 +267,32 @@ static void launch(const std::string &path) {
   run_script(path);
 }
 
-// A web page in the browser: through SWS (installed with ReaTooled), else the system's own way
+// A web page in the browser. Windows: its own ShellExecuteW, a moment after the menu has closed
+// (opening it from inside the menu click made REAPER quit on Windows). macOS/Linux: through SWS
+// (installed with ReaTooled), else open / xdg-open.
+#ifdef _WIN32
+static std::string g_pending_url;
+static void on_url_timer();
+static void open_url(const char *url) {
+  g_pending_url = url;
+  if (g_rec) g_rec->Register("timer", (void *)on_url_timer);
+}
+static void on_url_timer() {
+  if (g_rec) g_rec->Register("-timer", (void *)on_url_timer);   // (once)
+  if (g_pending_url.empty()) return;
+  std::string url;
+  url.swap(g_pending_url);
+  int n = MultiByteToWideChar(CP_UTF8, 0, url.c_str(), -1, nullptr, 0);
+  if (n <= 0) return;
+  std::wstring w(n, L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, url.c_str(), -1, &w[0], n);
+  ShellExecuteW(nullptr, L"open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+}
+#else
 static bool (*CF_ShellExecute)(const char *file);
 static void open_url(const char *url) {
   if (!CF_ShellExecute && g_rec) *(void **)&CF_ShellExecute = g_rec->GetFunc("CF_ShellExecute");
   if (CF_ShellExecute) { CF_ShellExecute(url); return; }
-#ifdef _WIN32
-  ShellExecuteA(nullptr, "open", url, nullptr, nullptr, SW_SHOWNORMAL);
-#else
   #ifdef __APPLE__
   std::string cmd = std::string("open '") + url + "' >/dev/null 2>&1 &";
   #else
@@ -278,8 +300,8 @@ static void open_url(const char *url) {
   #endif
   int r = system(cmd.c_str());
   (void)r;
-#endif
 }
+#endif
 
 // The menu's items
 static bool on_command(int command, int flag) {
