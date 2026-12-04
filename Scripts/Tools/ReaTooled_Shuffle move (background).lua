@@ -1,5 +1,5 @@
 -- @description ReaTooled - Shuffle move (background, started in Shuffle mode)
--- @version 1.4.5
+-- @version 1.4.6
 -- @date 2026.11.22
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -52,6 +52,9 @@
 --   Move Tool: any plain drag on an item. Multi tool: plain drags on an item's lower
 --   half; its upper half, edges, fades and handles stay REAPER's.
 -- @changelog
+--   v1.4.6 On its own (only the "ReaTooled Shuffle" package): presses on an item's edges, fades
+--          and handles are left to REAPER (and to the left-edge ripple script). Before, a trim
+--          there was also taken as a Shuffle drag, so the item moved when the mouse was let go
 --   v1.4.5 Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so
 --          it looks as it does on a Mac
 --   v1.4.4 Separation's placeholders for empty space are marked, and every marked item is
@@ -94,7 +97,8 @@
 
 local NS          = "ReaTooled"
 local PLACEHOLDER_KEY = "P_EXT:ReaTooled_ShufflePlaceholder"   -- (marks Separation's empty-space items)
-local TOOL_KEY    = "ShuffleMoveTool"    -- "grabber" / "smart" while wanted (set by the Tools library)
+local TOOL_KEY    = "ShuffleMoveTool"    -- "grabber" / "smart" while wanted (set by the Tools library);
+                                         -- "alone": Shuffle on its own (set by Toggle Shuffle mode)
 local HEARTBEAT   = "ShuffleMoveAlive"
 local LINK_CMD_GUID = "_RSed328eb507619b18c1154efa1b048d816cfc2d0c"   -- Link Timeline and Edit Selection
 
@@ -3207,6 +3211,10 @@ local function our_press(it, sx, sy, mods)
   local copy = (mods & ALT) ~= 0
   local tool = wanted_tool()
   if tool == "grabber" then return true, copy end        -- edges and fades are locked there
+  if tool == "alone" then   -- (on its own nothing locks them: edges, fades and handles stay REAPER's)
+    if hoverCursor and mouse.REAPER_HANDLES[hoverCursor] then return false end
+    return true, copy
+  end
   if tool == "smart" then
     if hoverCursor and mouse.REAPER_HANDLES[hoverCursor] then return false end
     local _, cy = reaper.JS_Window_ScreenToClient(mouse.ARRANGE, sx, sy)

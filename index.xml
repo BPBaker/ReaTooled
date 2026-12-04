@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1204.36" author="Brendan Baker" time="2026-12-04T05:36:53Z">
+      <version name="3.2026.1204.1302" author="Brendan Baker" time="2026-12-04T18:02:35Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1204.36" author="Brendan Baker" time="2026-12-04T05:36:53Z">
+      <version name="3.2026.1204.1302" author="Brendan Baker" time="2026-12-04T18:02:35Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1336,8 +1336,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.70" author="Brendan Baker" time="2026-12-04T05:28:26Z">
-        <changelog><![CDATA[ReaTooled_Set up ReaTooled: Windows and Linux: ReaTooled's Mac shortcut Control+* (Screenset: Save track view #08) isn't installed there. REAPER can't combine the Windows key with a typed "*", so it put it on Shift+8 or NumPad *, where it replaced Jump to time window. Ones an earlier setup put in are removed (in ReaTooled's own shortcut section). NumPad * stays Jump to time window. Windows: the horizontal wheel and Shift+horizontal wheel use REAPER's own horizontal scrolling (main window and MIDI editor), not "Scroll horizontally reversed", which is the macOS direction; Shift+wheel keeps "Scroll horizontally reversed". The Mac is unchanged]]></changelog>
+      <version name="2.4.71" author="Brendan Baker" time="2026-12-04T17:50:01Z">
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>
@@ -1462,11 +1461,6 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
       </metadata>
       <version name="1.0" author="Brendan Baker">
         <source file="ReaTooled_Recall ReaTooled Keymap State.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Toggles/ReaTooled_Recall%20ReaTooled%20Keymap%20State.lua</source>
-      </version>
-    </reapack>
-    <reapack name="ReaTooled_Region Shuffle.lua" type="script" desc="ReaTooled_Region Shuffle">
-      <version name="1.0" author="Brendan Baker">
-        <source file="ReaTooled_Region Shuffle.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Toggles/ReaTooled_Region%20Shuffle.lua</source>
       </version>
     </reapack>
     <reapack name="ReaTooled_Synch razor areas on grouped items.lua" type="script" desc="ReaTooled - Razor Edit Group Sync (Preserve Area, Envelope-Aware)">
@@ -1651,9 +1645,9 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.14" author="Brendan Baker" time="2026-12-04T05:28:26Z">
-        <changelog><![CDATA[ReaTooled_Toggle Shuffle mode: Works on its own again (installed from ReaPack as "ReaTooled Shuffle", without the rest of ReaTooled): it only switches REAPER's item drags while Shuffle is on, keeps what they were, and puts them back when it goes off or REAPER quits. "Needs ReaTooled set up" is now only said when the rest of ReaTooled is installed but not set up yet
-ReaTooled_Shuffle move (background): Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so it looks as it does on a Mac]]></changelog>
+      <version name="1.15" author="Brendan Baker" time="2026-12-04T17:50:01Z">
+        <changelog><![CDATA[ReaTooled_Toggle Shuffle mode: On its own: tells Shuffle move it's on its own ("alone"), so presses on edges, fades and handles stay REAPER's (a left-edge trim with the left-edge ripple script on no longer moves the item when the mouse is let go)
+ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" package): presses on an item's edges, fades and handles are left to REAPER (and to the left-edge ripple script). Before, a trim there was also taken as a Shuffle drag, so the item moved when the mouse was let go]]></changelog>
         <source file="ReaTooled_Toggle Shuffle mode.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Tools/ReaTooled_Toggle%20Shuffle%20mode.lua</source>
         <source file="ReaTooled_Shuffle move (background).lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Tools/ReaTooled_Shuffle%20move%20%28background%29.lua</source>
         <source file="ReaTooled_Mouse lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Tools/ReaTooled_Mouse%20lib.lua</source>

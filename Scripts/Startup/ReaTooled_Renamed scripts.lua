@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Renamed scripts (data for Set up ReaTooled, not an action)
--- @version 1.2
+-- @version 1.3
 -- @author Brendan Baker
 -- @noindex
 -- @about
@@ -38,4 +38,7 @@ return {
   -- 2026-11-20 (v3.02): X-Raym's and Rodilab's scripts replaced by ReaTooled's own versions
   ["/X-Raym Scripts/Envelopes/On Tracks/X-Raym_Add envelope points at time selection edges from center to center preserving edges.lua"] = "Edit/ReaTooled_Add envelope points at selection edges (center value inside).lua",
   ["/ReaTeam Scripts/Items Properties/rodilab_Loop section of audiomidi item source within time selection, if any.lua"] = "Edit/ReaTooled_Loop item source section (razor area or time selection).lua",
+
+  -- 2026-12-04 (v3.07): an early experiment, never used (it drew a "SHUFFLE" region around selected items)
+  ["Toggles/ReaTooled_Region Shuffle.lua"] = false,
 }

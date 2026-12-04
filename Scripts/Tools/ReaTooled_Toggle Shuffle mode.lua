@@ -1,5 +1,5 @@
 -- @description ReaTooled - Toggle Shuffle mode
--- @version 1.10
+-- @version 1.11
 -- @date 2026.11.11
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -27,6 +27,9 @@
 --   and REAPER's own item drags come back when it's turned off or REAPER quits. It starts
 --   off after a restart (add it to REAPER's startup actions to have it on).
 -- @changelog
+--   v1.11 On its own: tells Shuffle move it's on its own ("alone"), so presses on edges, fades and
+--         handles stay REAPER's (a left-edge trim with the left-edge ripple script on no longer
+--         moves the item when the mouse is let go)
 --   v1.10 Works on its own again (installed from ReaPack as "ReaTooled Shuffle", without the rest of
 --         ReaTooled): it only switches REAPER's item drags while Shuffle is on, keeps what they
 --         were, and puts them back when it goes off or REAPER quits. "Needs ReaTooled set up" is
@@ -143,7 +146,7 @@ if ALONE then
     reapply_tool = function()
       if shuffle_on() then
         drags_on()
-        reaper.SetExtState(NS, "ShuffleMoveTool", "grabber", false)
+        reaper.SetExtState(NS, "ShuffleMoveTool", "alone", false)   -- (Shuffle move: on its own)
         local path = dir .. "ReaTooled_Shuffle move (background).lua"
         local cmd = reaper.file_exists(path) and reaper.AddRemoveReaScript(true, 0, path, true) or 0
         if cmd ~= 0 then reaper.Main_OnCommand(cmd, 0) end
