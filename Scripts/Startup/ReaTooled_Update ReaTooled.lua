@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Update ReaTooled
--- @version 1.0.10
+-- @version 1.0.11
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -13,7 +13,11 @@
     Also run by ReaTooled's startup once a day (quietly): if a newer release is out, it
     asks whether to update now.
     CHANGELOG
-    v1.0.10 "Update now?" is a plain Yes/No. After No, it offers what's new (in the browser),
+    v1.0.11 ReaTooled not set up (never, or removed with Uninstall or a restore to "Before ReaTooled"):
+            "Check for updates" opens Set up instead, which asks "Set up ReaTooled vX now?"; the
+            background checks say nothing
+    v1.0.10 The question is the window's title ("Update ReaTooled to v3.07?"), not repeated in the text
+            on macOS. "Update now?" is a plain Yes/No. After No, it offers what's new (in the browser),
             then asks again
     v1.0.9 Windows: the update check works behind antivirus that scans secure web traffic
            (curl --ssl-no-revoke)
@@ -78,6 +82,12 @@ local QUIET = _G.REATOOLED_UPDATE_CHECK == true or LOCAL_ONLY
 _G.REATOOLED_UPDATE_CHECK = nil
 
 local function msg(text, buttons) return reaper.ShowMessageBox(text, TITLE, buttons or 0) end
+-- A question window: the question is its title (bold on macOS, so not repeated in the text there;
+-- on Windows and Linux the title is only in the title bar, so it's the text's first line too)
+local IS_MAC_OS = reaper.GetOS():find("OSX") ~= nil or reaper.GetOS():find("mac") ~= nil
+local function ask(question, body, buttons)
+  return reaper.ShowMessageBox(IS_MAC_OS and body or (question .. "\n\n" .. body), question, buttons)
+end
 
 local function read_file(path)
   local f = io.open(path, "rb")
@@ -260,29 +270,41 @@ local function open_url(url)
 end
 
 -- Update now? Yes / No. After No: read what's new first? (then asked again)
-local function ask_update(text)
-  if msg(text, 4) == 6 then return true end
-  if msg("Read what's new in this version first? (It opens in your browser.)\n\n" ..
+local function ask_update(version, text)
+  local q = "Update ReaTooled to v" .. version .. "?"
+  if ask(q, text, 4) == 6 then return true end
+  if ask("Read what's new in v" .. version .. " first?", "It opens in your browser.\n\n" ..
          "No: not now. ReaTooled asks again another day.", 4) ~= 6 then return false end
   open_url(WHATSNEW_URL)
-  return msg(text, 4) == 6
+  return ask(q, text, 4) == 6
 end
 
 local function decide(remote)
   local have, done = downloaded(), applied()
+  -- Not set up (Restore and Uninstall clear SetupVersion): nothing to update; Set up asks instead
+  if not (done and reaper.HasExtState("ReaTooled", "SetupVersion")) then
+    if QUIET then return end
+    if not reaper.file_exists(SETUP) then
+      msg("ReaTooled isn't set up, and \"Set up ReaTooled\" is missing.\n\n" .. SETUP)
+      return
+    end
+    local ok, err = pcall(dofile, SETUP)
+    if not ok then msg("Set up ReaTooled couldn't start:\n\n" .. tostring(err)) end
+    return
+  end
   local current = done or have or "?"
   if remote and newer(remote, have or "0") then
-    local yes = ask_update("ReaTooled v" .. remote .. " is available (you have v" .. current .. ").\n\n" ..
-      "Update now? It's downloaded, your settings are backed up, your own changes and window " ..
-      "layout are kept, and REAPER restarts at the end.")
+    local yes = ask_update(remote, "ReaTooled v" .. remote .. " is available (you have v" .. current .. "). " ..
+      "It's downloaded, your settings are backed up, your own changes and window layout are kept, " ..
+      "and REAPER restarts at the end.")
     if yes then download_then_apply(remote) end
   elseif have and done and newer(have, done) then
     -- downloaded already (ReaPack synced) but not applied yet
     -- (at an ordinary start, a version the user said No to waits for the daily check)
     if LOCAL_ONLY and reaper.GetExtState("ReaTooled", "UpdateDeclined") == have then return end
-    local yes = ask_update("ReaTooled v" .. have .. " has been downloaded but isn't applied yet (you have v" .. done .. ").\n\n" ..
-      "Update now? Your settings are backed up, your own changes and window layout are kept, " ..
-      "and REAPER restarts at the end.")
+    local yes = ask_update(have, "ReaTooled v" .. have .. " has been downloaded but isn't applied yet (you have v" .. done .. "). " ..
+      "Your settings are backed up, your own changes and window layout are kept, and REAPER " ..
+      "restarts at the end.")
     if yes then apply_when_reapack_done() else reaper.SetExtState("ReaTooled", "UpdateDeclined", have, true) end
   elseif not QUIET then
     if remote then

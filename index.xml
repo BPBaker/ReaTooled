@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1203.1824" author="Brendan Baker" time="2026-12-03T23:24:28Z">
+      <version name="3.2026.1203.1909" author="Brendan Baker" time="2026-12-04T00:09:23Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1203.1824" author="Brendan Baker" time="2026-12-03T23:24:28Z">
+      <version name="3.2026.1203.1909" author="Brendan Baker" time="2026-12-04T00:09:23Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1336,10 +1336,11 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.68" author="Brendan Baker" time="2026-12-03T23:24:28Z">
-        <changelog><![CDATA[ReaTooled_Restore settings from a backup: Same steps as Uninstall: first "Restore your settings from ...?" (Yes/No, saying what comes next), then "Keep your own customizations?"; no confirmation at the end (its summary goes in restore_report.txt). Clearer question: "Keep your own customizations?" (what they are, Yes keeps them, No removes them too). Run by Uninstall ReaTooled: its own title, "Cancel: don't uninstall", and no second confirmation
-ReaTooled_Set up ReaTooled: The last window: no "ReaTooled is set up" under the title "ReaTooled is installed"; a blank line after "Restart REAPER now to finish?"
-ReaTooled_Uninstall ReaTooled: Clearer first question: says you'll choose whether to keep your own later changes; Yes/No]]></changelog>
+      <version name="2.4.69" author="Brendan Baker" time="2026-12-04T00:09:23Z">
+        <changelog><![CDATA[ReaTooled_Restore settings from a backup: Questions are the window's title. Same steps as Uninstall: first "Restore your settings from ...?" (Yes/No, saying what comes next), then "Keep your own customizations?"; no confirmation at the end (its summary goes in restore_report.txt). Clearer question: "Keep your own customizations?" (what they are, Yes keeps them, No removes them too). Run by Uninstall ReaTooled: its own title, "Cancel: don't uninstall", and no second confirmation
+ReaTooled_Set up ReaTooled: One clear question for each situation. Not set up (new, or after Uninstall or a restore to "Before ReaTooled"): "Set up ReaTooled vX now?", a normal first setup (before, it said ReaTooled was already set up, because the backups were still there). Set up with an older version: "Update ReaTooled from vA to vB?". Set up and current: "Reset ReaTooled to its original settings?". No always changes nothing; no hidden second question. ReaTooled counts as set up only when a setup record exists and Restore/Uninstall hasn't removed it since, so a setup after an uninstall never treats your own restored toolbars 1-4 as ReaTooled's old ones
+ReaTooled_Uninstall ReaTooled: The question is the window's title. Clearer first question: says you'll choose whether to keep your own later changes; Yes/No
+ReaTooled_Update ReaTooled: ReaTooled not set up (never, or removed with Uninstall or a restore to "Before ReaTooled"): "Check for updates" opens Set up instead, which asks "Set up ReaTooled vX now?"; the background checks say nothing]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>

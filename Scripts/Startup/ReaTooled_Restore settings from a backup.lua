@@ -19,7 +19,7 @@
     restoring that backup. REAPER quits, the files are put back, and the same
     copy of REAPER opens again.
 -- CHANGELOG
--- v1.1.9 Same steps as Uninstall: first "Restore your settings from ...?" (Yes/No, saying what comes
+-- v1.1.9 Questions are the window's title. Same steps as Uninstall: first "Restore your settings from ...?" (Yes/No, saying what comes
 --        next), then "Keep your own customizations?"; no confirmation at the end (its summary goes in
 --        restore_report.txt). Clearer question: "Keep your own customizations?" (what they are, Yes keeps them, No removes
 --        them too). Run by Uninstall ReaTooled: its own title, "Cancel: don't uninstall", and no second
@@ -82,6 +82,12 @@ local EEL_STARTUP = "Scripts/__startup.eel"
 local EEL_MARK    = "ReaTooled first run"   -- in the __startup.eel the config zip adds
 
 local function msg(text, buttons) return reaper.ShowMessageBox(text, TITLE, buttons or 0) end
+-- A question window: the question is its title (bold on macOS, so not repeated in the text there;
+-- on Windows and Linux the title is only in the title bar, so it's the text's first line too)
+local IS_MAC_OS = reaper.GetOS():find("OSX") ~= nil or reaper.GetOS():find("mac") ~= nil
+local function ask(question, body, buttons)
+  return reaper.ShowMessageBox(IS_MAC_OS and body or (question .. "\n\n" .. body), question, buttons)
+end
 local function exists(path) return reaper.file_exists(path) end
 
 local function read_file(path)
@@ -828,7 +834,7 @@ if not UNINSTALL then
   local when = chosen.name == "Before ReaTooled" and "before you installed ReaTooled"
     or ("when the backup \"" .. chosen.name .. "\" was made" ..
         ((chosen.date ~= "" and not chosen.name:find(chosen.date:sub(1, 10), 1, true)) and (" (" .. chosen.date .. ")") or ""))
-  if msg("Restore your settings from \"" .. chosen.name .. "\"?\n\n" ..
+  if ask("Restore your settings from \"" .. chosen.name .. "\"?",
       "This restores REAPER's toolbars, menus, shortcuts, mouse behavior, preferences and theme " ..
       "to how they were " .. when .. ".\n\n" ..
       (asks_keep and ("After that, you'll be asked whether to keep the customizations you made yourself " ..
@@ -846,11 +852,13 @@ if asks_keep then
   -- (the same question for Uninstall and a restore; only Cancel's meaning differs)
   local before = chosen.name == "Before ReaTooled"
   local since = before and "installing ReaTooled" or "this backup was made"
-  local how = msg("Keep your own customizations?\n\n" ..
+  local how = ask("Keep your own customizations?",
     "These are changes you made yourself after " .. since .. ", like shortcuts you added, " ..
     "toolbars you edited or preferences you changed.\n\n" ..
-    "Yes (recommended): keep them. Only ReaTooled's changes are removed.\n\n" ..
-    "No: remove them too. REAPER goes back exactly as it was " ..
+    "Not affected either way: your plugins, projects, the track templates and FX chains you " ..
+    "saved yourself, and your other extensions.\n\n" ..
+    "Yes (recommended): keep your customizations. Only ReaTooled's changes are removed.\n\n" ..
+    "No: remove your customizations too. REAPER goes back exactly as it was " ..
     (before and "before ReaTooled." or ("in the backup \"" .. chosen.name .. "\".")) .. "\n\n" ..
     (UNINSTALL and "Cancel: don't uninstall." or "Cancel: don't restore."), 3)
   if how == 6 then keep_mode = true elseif how ~= 7 then back_off(); return end

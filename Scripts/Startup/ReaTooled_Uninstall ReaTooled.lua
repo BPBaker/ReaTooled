@@ -15,7 +15,7 @@
     since other scripts use them. Your backups stay in Data/ReaTooled/Backups.
     Also in the Extensions > ReaTooled menu.
 -- CHANGELOG
--- v1.1 Clearer first question: says you'll choose whether to keep your own later changes; Yes/No
+-- v1.1 The question is the window's title. Clearer first question: says you'll choose whether to keep your own later changes; Yes/No
 -- v1.0 Initial version
 --]]
 
@@ -27,6 +27,12 @@ local PENDING_FILE = RES .. "/Data/ReaTooled/uninstall_pending.txt"
 local RESTORE      = RES .. "/Scripts/ReaTooled/Startup/ReaTooled_Restore settings from a backup.lua"
 
 local function msg(text, buttons) return reaper.ShowMessageBox(text, TITLE, buttons or 0) end
+-- A question window: the question is its title (bold on macOS, so not repeated in the text there;
+-- on Windows and Linux the title is only in the title bar, so it's the text's first line too)
+local IS_MAC_OS = reaper.GetOS():find("OSX") ~= nil or reaper.GetOS():find("mac") ~= nil
+local function ask(question, body, buttons)
+  return reaper.ShowMessageBox(IS_MAC_OS and body or (question .. "\n\n" .. body), question, buttons)
+end
 local function exists(path) return reaper.file_exists(path) end
 
 local KEEPS = "SWS, js_ReaScriptAPI, ReaImGui, ReaPack and your other repositories stay " ..
@@ -67,14 +73,14 @@ do
 end
 
 if not has_backup then
-  if msg("There's no ReaTooled backup of your settings, so they can't be put back " ..
-         "automatically. This will only remove ReaTooled's scripts.\n\nContinue?", 1) == 1 then
+  if ask("Remove ReaTooled's scripts only?",
+         "There's no ReaTooled backup of your settings, so they can't be put back automatically.", 4) == 6 then
     last_step()
   end
   return
 end
 
-if msg("Uninstall ReaTooled?\n\n" ..
+if ask("Uninstall ReaTooled?",
        "This removes ReaTooled and restores REAPER's toolbars, menus, shortcuts, mouse behavior, " ..
        "preferences and theme to how they were before you installed it.\n\n" ..
        "After that, you'll be asked whether to keep the customizations you made yourself since installing " ..

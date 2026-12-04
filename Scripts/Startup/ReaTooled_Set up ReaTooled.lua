@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.20
+-- @version 2.4.21
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,7 +20,17 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
--- v2.4.20 The last window: no "ReaTooled is set up" under the title "ReaTooled is installed"; a
+-- v2.4.21 One clear question for each situation. Not set up (new, or after Uninstall or a restore
+--         to "Before ReaTooled"): "Set up ReaTooled vX now?", a normal first setup (before, it said
+--         ReaTooled was already set up, because the backups were still there). Set up with an older
+--         version: "Update ReaTooled from vA to vB?". Set up and current: "Reset ReaTooled to its
+--         original settings?". No always changes nothing; no hidden second question. ReaTooled
+--         counts as set up only when a setup record exists and Restore/Uninstall hasn't removed
+--         it since, so a setup after an uninstall never treats your own restored toolbars 1-4 as
+--         ReaTooled's old ones
+-- v2.4.20 Question windows: the question is the window's title (bold on macOS), not repeated as the
+--         text's first line there (on Windows and Linux, where the title is only in the title bar,
+--         it's both). The last window: no "ReaTooled is set up" under the title "ReaTooled is installed"; a
 --         blank line after "Restart REAPER now to finish?"
 -- v2.4.19 Clearer questions: every window asks one yes/no question that its buttons answer
 --         (first setup: "Set up now?", then "Ask again next time?"; already set up: "Update?",
@@ -873,6 +883,13 @@ local T_UPDATE  = "Update ReaTooled"
 local function msg(text, buttons, title)
   return reaper.ShowMessageBox(text, title or TITLE, buttons or 0)
 end
+-- A question window: the question is its title. macOS shows the title in bold above the text, so
+-- the text starts with the explanation; Windows and Linux show it only in the title bar, so the
+-- question is the text's first line there too.
+local IS_MAC_OS = reaper.GetOS():find("OSX") ~= nil or reaper.GetOS():find("mac") ~= nil
+local function ask(question, body, buttons)
+  return reaper.ShowMessageBox(IS_MAC_OS and body or (question .. "\n\n" .. body), question, buttons)
+end
 
 ------------------------------------------------------------
 -- 1. Checks
@@ -1003,7 +1020,20 @@ local function latest_record()
 end
 
 local BASE_REC = latest_record()
+-- Set up now? Only if Restore or Uninstall hasn't removed it since (they clear SetupVersion but
+-- keep the backups and their records). Not set up: a first setup, with no baseline
+if BASE_REC and not reaper.HasExtState("ReaTooled", "SetupVersion") then BASE_REC = nil end
 local BASE_VER = BASE_REC and ((read_file(BASE_REC .. "/record.txt") or ""):match("\nConfig ([%d%.]+)") or "") or ""
+
+local function ver_newer(a, b)   -- is version a newer than b?
+  local x, y = {}, {}
+  for n in (a or ""):gmatch("%d+") do x[#x + 1] = tonumber(n) end
+  for n in (b or ""):gmatch("%d+") do y[#y + 1] = tonumber(n) end
+  for i = 1, math.max(#x, #y) do
+    if (x[i] or 0) ~= (y[i] or 0) then return (x[i] or 0) > (y[i] or 0) end
+  end
+  return false
+end
 
 -- A configuration file as the last setup/update applied it (nil if unknown). Records
 -- from 2.3 on keep a full copy (config/); earlier ones kept the parts Restore needs.
@@ -1057,32 +1087,34 @@ if CHOICES_MODE and not BASE_REC then
       "Run \"Set up ReaTooled\" first.", 0, T_CHOICES)
   return
 end
+-- Set up already: a newer version is an update (asked below); the same version is a reset
+local RESET_CONFIRMED = false
 if BASE_REC then
   if _G.REATOOLED_UPDATE then
     UPDATE = true
   elseif SETUP_CONFIRMED then
-    UPDATE = false   -- (you chose to set up again, before the tools were installed)
+    UPDATE = false   -- (you chose to reset, before the tools were installed)
+  elseif BASE_VER == "" or ver_newer(CONFIG_VER, BASE_VER) then
+    UPDATE = true    -- (the update question comes below)
   else
-    -- (two yes/no questions, so the buttons always answer what's asked)
-    local a = msg("ReaTooled" .. (BASE_VER ~= "" and (" v" .. BASE_VER) or "") .. " is already set up.\n\n" ..
-      "Update it to v" .. CONFIG_VER .. "? Your own changes (shortcuts, toolbars, settings), window " ..
-      "layout and screensets are kept.", 4, "ReaTooled is already set up")
-    if a == 6 then
-      UPDATE = true
-    else
-      local b = msg("Set up ReaTooled again from scratch instead?\n\n" ..
-        "This puts back ReaTooled's settings, toolbars and window layout, as at a first setup. " ..
-        "Your current setup is backed up first, and if any of your own key commands use the same " ..
-        "keys, you choose which to keep.\n\nNo: nothing is changed.", 4, "Set up ReaTooled again?")
-      if b ~= 6 then return end
-      UPDATE = false
-    end
+    local deps = #DEPS_NEED > 0 and ("\n\nReaTooled also needs a few more files (free tools by other " ..
+      "developers). After you click Yes, ReaPack downloads and installs them, then the reset carries " ..
+      "on by itself. If ReaPack shows any messages, just click OK.") or ""
+    if ask("Reset ReaTooled to its original settings?",
+      "ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " is already set up. This puts " ..
+      "ReaTooled's toolbars, shortcuts, mouse behavior and layout back the way ReaTooled ships them, as " ..
+      "on a first setup. If any of your own key commands use the same keys, you choose which to keep.\n\n" ..
+      "Your current setup is backed up first, so you can undo this later. REAPER restarts at the end." ..
+      deps, 4) ~= 6 then return end
+    UPDATE = false
+    RESET_CONFIRMED = true
   end
 end
 _G.REATOOLED_UPDATE = nil
 
-local intro = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " now?\n\n" ..
-  "Note: ReaTooled replaces REAPER's toolbars, menus, layout and theme with its own, and adds " ..
+-- The first question: its title (intro_q) and its text (intro)
+local intro_q = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " now?"
+local intro = "ReaTooled replaces REAPER's toolbars, menus, layout and theme with its own, and adds " ..
   "Pro Tools-style key commands, mouse behavior and some preferences.\n\n" ..
   "Your current setup is backed up first. To go back at any time, choose " ..
   "Extensions > ReaTooled > Restore settings from a backup. If any of your own key commands use the same keys, you " ..
@@ -1097,9 +1129,11 @@ end
 if UPDATE then
   intro = (#missing > 0 and (#missing .. " tool(s) by other developers that ReaTooled uses aren't installed, " ..
     "so the shortcuts that use them won't work yet (they're listed in Data/ReaTooled/setup_report.txt once setup has finished).\n\n") or "") ..
-    "Update ReaTooled" .. (BASE_VER ~= "" and (" from v" .. BASE_VER) or "") .. " to v" .. CONFIG_VER .. " now?\n\n" ..
     "Your current settings are backed up first. Your own changes and your window layout are kept. " ..
     "If any new ReaTooled shortcuts clash with yours, you choose which to keep, then REAPER restarts."
+end
+if UPDATE then
+  intro_q = "Update ReaTooled" .. (BASE_VER ~= "" and (" from v" .. BASE_VER) or "") .. " to v" .. CONFIG_VER .. "?"
 end
 -- The tools by other developers still to install: installed first, after this OK
 if #DEPS_NEED > 0 then
@@ -1111,18 +1145,19 @@ end
 -- (the package installer asked already; or you did, before the tools were installed)
 local FROM_PACKAGE = _G.REATOOLED_PACKAGE_CONFIRMED == true and not UPDATE
 local STARTER_OFF = RES .. "/Data/ReaTooled/starter_off.txt"
-if not ((UPDATE and CONFIRMED) or FROM_PACKAGE or SETUP_CONFIRMED) then
+if not ((UPDATE and CONFIRMED) or FROM_PACKAGE or SETUP_CONFIRMED or RESET_CONFIRMED) then
   if UPDATE then
-    if msg(intro, 4, T_UPDATE) ~= 6 then return end   -- Yes / No
+    if ask(intro_q, intro, 4) ~= 6 then return end   -- Yes / No
   else
     -- Yes / No; after No: ask again next time? (closing a window counts as No, then the
     -- harmless "ask again")
-    local a = msg(intro .. "\n\nREAPER restarts at the end.", 4, TITLE)
+    local a = ask(intro_q, intro .. "\n\nREAPER restarts at the end.", 4)
     local never = false
     if a ~= 6 then
-      never = msg("Ask about setting up ReaTooled again the next time REAPER opens?\n\n" ..
+      never = ask("Ask about setting up ReaTooled again next time?",
+        "Yes: you'll be asked the next time REAPER opens.\n\n" ..
         "No: don't ask again. You can set it up any time from Extensions > ReaTooled > Set up ReaTooled.",
-        4, TITLE) == 7
+        4) == 7
     end
     if never then
       reaper.RecursiveCreateDirectory(RES .. "/Data/ReaTooled", 0)
