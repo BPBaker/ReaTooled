@@ -1,4 +1,4 @@
-v3.07 - in progress
+v3.07 - December 4, 2026
  + New Extensions > ReaTooled menu: Check for updates, What's new, Shortcut conflicts, Scrolling and zooming, Set up ReaTooled, Restore settings from a backup, Uninstall ReaTooled, the ReaTooled website, and Donate
  + New "Uninstall ReaTooled" (Extensions > ReaTooled): puts your REAPER settings back the way they were before ReaTooled, restarts REAPER, then shows you how to remove ReaTooled's scripts in ReaPack. SWS, ReaPack and your other extensions stay installed, and your backups are kept
  + Cmd+Backspace (ripple-all delete) is now one ReaTooled script instead of a five-step custom action: one undo step, and your ripple mode always comes back, even if something goes wrong
