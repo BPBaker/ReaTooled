@@ -80,6 +80,7 @@
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Helpers/ReaTooled_Link%20razor%20area%20and%20item%20selection.lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Helpers/ReaTooled_Show%20Spectrogram%20on%20Selected%20Track(s).lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Mouse%20Actions/ReaTooled_MIDI%20editor%20note%20zoom%20(mousewheel).lua",
+    "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Mouse%20Actions/ReaTooled_MIDI%20editor%20zoom%20horizontally%20(mousewheel).lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Mouse%20Actions/ReaTooled_Mousewheel%20adjust%20pitch%20of%20item%20under%20cursor.lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Mouse%20Actions/ReaTooled_Mousewheel%20to%20change%20take%20volume%20for%20selected%20items.lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Mouse%20Actions/ReaTooled_Mousewheel%20to%20zoom%20items%20peaks%20view%20gain.lua",

@@ -1,6 +1,6 @@
 -- @description ReaTooled - MIDI editor: zoom notes (vertically) by mousewheel
--- @version 1.2
--- @date 2026.12.10
+-- @version 1.3
+-- @date 2026.12.11
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -9,6 +9,8 @@
 --   Ctrl+Alt+Shift+wheel). Wheel up zooms the notes out, down zooms them in, as in Pro Tools.
 --   Its direction doesn't flip with natural scrolling (automatic, as ReaTooled's other wheel scripts).
 -- @changelog
+--   v1.3 Smoother: wheel movement adds up and each step comes when enough has built up, so a
+--        slow swipe zooms slowly and a fast one quickly (1.2 dropped events to slow it down)
 --   v1.2 Smoother: at most one zoom step every 60 ms (a trackpad sends many small wheel events,
 --        each of which was a whole step)
 --   v1.1 Automatic direction, as the other wheel scripts
@@ -63,17 +65,32 @@ end
 local val = wheel_value("midi_note_zoom")
 if not val then return end
 
--- (at most one step every 60 ms: a trackpad sends many small events)
+-- Wheel movement adds up; one zoom step for each STEP of it. The first event after a pause is one
+-- step at once, and so is a mouse notch (a small value, under NOTCH: a Mac trackpad sends 1.5 or
+-- more, a mouse notch 0.375). (DEBUG prints each value to the console, for tuning.)
+local STEP, NOTCH, PAUSE, DEBUG = 8, 1, 0.3, false
 local now = reaper.time_precise()
-local last = tonumber(reaper.GetExtState("ReaTooled", "MidiNoteZoomLast")) or 0
-if now - last < 0.06 then return end
-reaper.SetExtState("ReaTooled", "MidiNoteZoomLast", tostring(now), false)
+local acc, last = reaper.GetExtState("ReaTooled", "MidiNoteZoomAcc"):match("^(%-?[%d%.]+)|([%d%.]+)$")
+acc, last = tonumber(acc) or 0, tonumber(last) or 0
+if DEBUG then reaper.ShowConsoleMsg(string.format("note zoom val %s  (%.0f ms since last)\n", val, (now - last) * 1000)) end
+if now - last > PAUSE or (acc ~= 0 and (acc > 0) ~= (val > 0)) then acc = 0 end
+local steps
+if now - last > PAUSE or math.abs(val) < NOTCH or math.abs(val) >= STEP then
+  steps, acc = 1, 0
+else
+  acc = acc + val
+  steps = math.floor(math.abs(acc) / STEP)
+  if steps > 0 then acc = acc - (acc > 0 and 1 or -1) * steps * STEP end
+end
+reaper.SetExtState("ReaTooled", "MidiNoteZoomAcc", acc .. "|" .. now, false)
+if steps == 0 then return end
+steps = math.min(steps, 3)
 
 local editor = reaper.MIDIEditor_GetActive()
 if not editor then return end
 
 -- (up zooms out, down zooms in)
 local cmd = (val > 0) and 40112 or 40111   -- View: Zoom out vertically / Zoom in vertically
-reaper.MIDIEditor_OnCommand(editor, cmd)
+for _ = 1, steps do reaper.MIDIEditor_OnCommand(editor, cmd) end
 
 reaper.defer(function() end)   -- (no undo point)

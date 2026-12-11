@@ -69,7 +69,8 @@ Edit/ReaTooled_Write current value to all envelopes in selection.lua	1.1	3885054
 Helpers/ReaTooled - AGC to Volume envelope.lua	1.0	84656ade
 Helpers/ReaTooled_Link razor area and item selection.lua	4.7	a09fcd5d
 Helpers/ReaTooled_Show Spectrogram on Selected Track(s).lua	1.4	d02c6905
-Mouse Actions/ReaTooled_MIDI editor note zoom (mousewheel).lua	1.2	ade7fea3
+Mouse Actions/ReaTooled_MIDI editor note zoom (mousewheel).lua	1.3	5e866d53
+Mouse Actions/ReaTooled_MIDI editor zoom horizontally (mousewheel).lua	1.0	48076247
 Mouse Actions/ReaTooled_Mousewheel adjust pitch of item under cursor.lua	1.2	30aaae7d
 Mouse Actions/ReaTooled_Mousewheel to change take volume for selected items.lua	1.2	a509e7d9
 Mouse Actions/ReaTooled_Mousewheel to zoom items peaks view gain.lua	1.2	ad564662
