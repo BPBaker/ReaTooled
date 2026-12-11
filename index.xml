@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1211.1308" author="Brendan Baker" time="2026-12-11T18:08:15Z">
+      <version name="3.2026.1211.1711" author="Brendan Baker" time="2026-12-11T22:11:44Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1211.1308" author="Brendan Baker" time="2026-12-11T18:08:15Z">
+      <version name="3.2026.1211.1711" author="Brendan Baker" time="2026-12-11T22:11:44Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1509,8 +1509,8 @@ ReaTooled_Set up ReaTooled: Windows: the helper that finishes setup after REAPER
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.10" author="Brendan Baker" time="2026-11-24T03:08:03Z">
-        <changelog><![CDATA[Layered Editing: REAPER keeps the option itself ("Trim content behind media items when editing"), so the recall no longer changes it; it only starts the button's sync. (It used to toggle the option when a check of its own disagreed, so after a restart the button could take two clicks to match)]]></changelog>
+      <version name="1.11" author="Brendan Baker" time="2026-12-11T22:11:44Z">
+        <changelog><![CDATA[ReaTooled Shortcuts: turned on only if they aren't on already. (If the recall ran twice at startup, e.g. also from an SWS startup action, the second run turned them off again)]]></changelog>
         <source file="ReaTooled_Recall ReaTooled Button States.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Toggles/ReaTooled_Recall%20ReaTooled%20Button%20States.lua</source>
       </version>
     </reapack>
