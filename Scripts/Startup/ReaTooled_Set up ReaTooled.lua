@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.22
+-- @version 2.4.23
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,13 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.23 Windows: the helper that finishes setup after REAPER quits now writes its log
+--         (Data/ReaTooled/setup_log.txt). PowerShell names ignore letter case, so its list of log
+--         lines ($log) replaced the log file's path ($Log; now $logLines), and writing the log failed with an
+--         error at the very end: no Windows setup ever left a log. It also writes a first line
+--         as soon as it starts
+--         Script settings: the wheel scripts' Automatic/manual choice (WheelMode) is never taken from
+--         the configuration (it's each person's own; missing = Automatic)
 -- v2.4.22 Windows and Linux: ReaTooled's Mac shortcut Control+* (Screenset: Save track view #08) isn't
 --         installed there. REAPER can't combine the Windows key with a typed "*", so it put it on
 --         Shift+8 or NumPad *, where it replaced Jump to time window. Ones an earlier setup put in
@@ -704,6 +711,8 @@ param([string]$Res, [string]$Exe, [string]$Relaunch = "0")
 $P   = Join-Path $Res "Data\ReaTooled\Pending"
 $Log = Join-Path $Res "Data\ReaTooled\setup_log.txt"
 $Utf8 = New-Object System.Text.UTF8Encoding $false
+# (a first line now, so a helper that started but never finished still leaves a trace)
+try { [IO.File]::AppendAllLines($Log, [string[]]@("=== ReaTooled setup helper started " + (Get-Date) + ": waiting for $Exe to quit"), $Utf8) } catch { }
 
 while (Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe }) {
   Start-Sleep -Seconds 1
@@ -765,8 +774,8 @@ function Merge-Ini([string]$target, [string]$patch) {
 }
 
 $ok = $true
-$log = New-Object System.Collections.ArrayList
-[void]$log.Add("=== ReaTooled setup helper: " + (Get-Date))
+$logLines = New-Object System.Collections.ArrayList
+[void]$logLines.Add("=== ReaTooled setup helper: " + (Get-Date))
 $removeList = Join-Path $P "remove.txt"
 if (Test-Path -LiteralPath $removeList) {
   foreach ($rel in [IO.File]::ReadAllLines($removeList, $Utf8)) {
@@ -774,8 +783,8 @@ if (Test-Path -LiteralPath $removeList) {
     $dst = Join-Path $Res ($rel -replace '/', '\')
     try {
       if (Test-Path -LiteralPath $dst) { Remove-Item -LiteralPath $dst -Force -ErrorAction Stop }
-      [void]$log.Add("removed $rel")
-    } catch { [void]$log.Add("FAILED  remove $rel : $_"); $ok = $false }
+      [void]$logLines.Add("removed $rel")
+    } catch { [void]$logLines.Add("FAILED  remove $rel : $_"); $ok = $false }
   }
 }
 $copyList = Join-Path $P "copy.txt"
@@ -787,8 +796,8 @@ if (Test-Path -LiteralPath $copyList) {
     try {
       New-Item -ItemType Directory -Force -Path (Split-Path $dst) | Out-Null
       Copy-Item -LiteralPath (Join-Path (Join-Path $P "files") $r) -Destination $dst -Force -ErrorAction Stop
-      [void]$log.Add("copied  $rel")
-    } catch { [void]$log.Add("FAILED  copy $rel : $_"); $ok = $false }
+      [void]$logLines.Add("copied  $rel")
+    } catch { [void]$logLines.Add("FAILED  copy $rel : $_"); $ok = $false }
   }
 }
 $mergeList = Join-Path $P "merge.txt"
@@ -798,8 +807,8 @@ if (Test-Path -LiteralPath $mergeList) {
     $r = $rel -replace '/', '\'
     try {
       Merge-Ini (Join-Path $Res $r) (Join-Path (Join-Path $P "merge") $r)
-      [void]$log.Add("merged  $rel")
-    } catch { [void]$log.Add("FAILED  merge $rel : $_"); $ok = $false }
+      [void]$logLines.Add("merged  $rel")
+    } catch { [void]$logLines.Add("FAILED  merge $rel : $_"); $ok = $false }
   }
 }
 $winFlag = Join-Path $P "screenset_window.txt"
@@ -829,21 +838,21 @@ if ((Test-Path -LiteralPath $winFlag) -and (Test-Path -LiteralPath $ss)) {
       }
       & $addRect
       [IO.File]::WriteAllLines($ss, [string[]]$out, $Utf8)
-      [void]$log.Add("window size added to screenset #1")
+      [void]$logLines.Add("window size added to screenset #1")
     }
-  } catch { [void]$log.Add("could not add the window size to screenset #1: $_") }
+  } catch { [void]$logLines.Add("could not add the window size to screenset #1: $_") }
 }
 if ($ok) {
   Rename-Item -LiteralPath $P -NewName ("Applied " + (Get-Date -Format "yyyy-MM-dd_HHmmss"))
-  [void]$log.Add("done")
+  [void]$logLines.Add("done")
 } else {
-  [void]$log.Add("Some files failed. They will be tried again the next time REAPER starts and quits.")
+  [void]$logLines.Add("Some files failed. They will be tried again the next time REAPER starts and quits.")
 }
 if ($Relaunch -eq "1" -and (Test-Path -LiteralPath $Exe)) {
-  [void]$log.Add("reopening $Exe")
+  [void]$logLines.Add("reopening $Exe")
   Start-Process -FilePath $Exe -WorkingDirectory (Split-Path $Exe)
 }
-[IO.File]::AppendAllLines($Log, [string[]]$log, $Utf8)
+[IO.File]::AppendAllLines($Log, [string[]]$logLines, $Utf8)
 ]=]
 
 -- Starts the helper in the background. It waits for THIS REAPER to quit.
@@ -3006,7 +3015,10 @@ finish_setup_body = function()
         local k, v = l:match("^([^=]+)=(.*)$")
         if k then
           if section == "ReaTooled" and k == "WheelInvert" then v = wheel_invert end
-          if not UPDATE or not reaper.HasExtState(section, k) then   -- (an update only adds new ones)
+          -- (the wheel scripts' Automatic/manual choice is each person's own: never the config's)
+          if section == "ReaTooled" and k == "WheelMode" then
+            -- (not applied)
+          elseif not UPDATE or not reaper.HasExtState(section, k) then   -- (an update only adds new ones)
             reaper.SetExtState(section, k, v, true)
             ext_count = ext_count + 1
           end

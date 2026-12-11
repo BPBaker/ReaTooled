@@ -1,9 +1,12 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.8.7
+-- @version 1.8.8
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8.8 M.restart_reaper(): quits REAPER (it asks about unsaved work first) and opens the same
+--          copy again, with a small helper that waits for it to quit (found the way Set up's helper
+--          finds it). If REAPER doesn't quit, the helper stops and nothing reopens
 --   v1.8.7 Windows: downloads no longer fail as "no connection" behind antivirus that scans
 --          secure web traffic (curl --ssl-no-revoke), and a secure-connection error isn't taken
 --          for a missing internet connection: only "not found", "couldn't connect" and "timed
@@ -897,6 +900,136 @@ function M.install(opts)
     go()
   end
   poll()
+end
+
+------------------------------------------------------------
+-- Restart REAPER (M.restart_reaper): a small helper waits for this REAPER to quit, then opens the
+-- same copy again. REAPER asks about unsaved work first; if it doesn't quit (Cancel), the helper
+-- is told to stop (nothing reopens later) and on_stayed() runs. REAPER is found and reopened the
+-- way Set up's helper does it
+------------------------------------------------------------
+local RESTART_SH = [==[
+#!/bin/sh
+# ReaTooled restart helper (macOS / Linux). Waits for REAPER to quit, then opens it again.
+RES="$1"
+PID="$2"
+EXEDIR="$3"   # REAPER's own idea of where it is (GetExePath), as a fallback
+STOP="$4"     # written by REAPER if it didn't quit after all: stop, don't reopen
+LOG="$RES/Data/ReaTooled/restart_log.txt"
+
+# Which REAPER is this exactly? (so a portable copy reopens as itself)
+EXE=""
+if [ -r "/proc/$PID/exe" ]; then
+  EXE="$(readlink "/proc/$PID/exe")"
+else
+  EXE="$(ps -o comm= -p "$PID" 2>/dev/null)"
+fi
+
+# (a process that isn't REAPER - a shell in between - doesn't count)
+case "$EXE" in *[Rr][Ee][Aa][Pp][Ee][Rr]*) ;; *) EXE="" ;; esac
+# The process number isn't REAPER's (some Macs start os.execute's shell another way):
+# REAPER is found by its path instead (REAPER's own exe folder)
+if [ -z "$EXE" ]; then
+  case "$EXEDIR" in
+    *.app/Contents/MacOS*) EXE="${EXEDIR%/}/REAPER" ;;
+    *.app) EXE="$EXEDIR/Contents/MacOS/REAPER" ;;
+    /*) [ -x "$EXEDIR/reaper" ] && EXE="$EXEDIR/reaper" ;;
+  esac
+  PID=""
+  if [ -n "$EXE" ]; then
+    # (the process whose command line starts with REAPER's path)
+    PID="$(ps -axo pid=,args= 2>/dev/null | awk -v e="$EXE" '{ p = $1; sub(/^ *[0-9]+ /, ""); if ($0 == e || index($0, e " ") == 1) { print p; exit } }')"
+  fi
+fi
+{
+  echo "=== restart helper started $(date): pid '$PID', process '$EXE', exe dir '$EXEDIR'"
+  running() {
+    if [ -n "$PID" ]; then kill -0 "$PID" 2>/dev/null
+    else ps -axo args= 2>/dev/null | awk -v e="$EXE" '$0 == e || index($0, e " ") == 1 { f = 1 } END { exit !f }'
+    fi
+  }
+  if [ -z "$PID" ] && [ -z "$EXE" ]; then echo "could not find REAPER's process: not reopening"; exit 0; fi
+  while running; do
+    if [ -f "$STOP" ]; then rm -f "$STOP"; echo "REAPER didn't quit: not reopening"; exit 0; fi
+    sleep 1
+  done
+  sleep 2
+    # (the process path didn't say which app: REAPER's own exe folder does)
+    case "$EXE" in
+      *.app/Contents/MacOS/*|/*) ;;
+      *) case "$EXEDIR" in
+           *.app/Contents/MacOS*) EXE="$EXEDIR/REAPER" ;;
+           *.app) EXE="$EXEDIR/Contents/MacOS/REAPER" ;;
+           /*) [ -x "$EXEDIR/reaper" ] && EXE="$EXEDIR/reaper" ;;
+         esac ;;
+    esac
+    case "$EXE" in
+      *.app/Contents/MacOS/*)
+        APP="${EXE%%.app/Contents/MacOS/*}.app"
+        echo "reopening $APP"
+        open -n "$APP" || open "$APP" || echo "could not reopen $APP (open failed)" ;;
+      /*)
+        echo "reopening $EXE"
+        nohup "$EXE" >/dev/null 2>&1 & ;;
+      *)
+        echo "could not tell which REAPER to reopen ($EXE) - please open it yourself" ;;
+    esac
+} >> "$LOG" 2>&1
+]==]
+
+local RESTART_PS1 = [==[
+# ReaTooled restart helper (Windows). Waits for REAPER to quit, then opens it again.
+param([string]$Exe, [string]$Stop, [string]$Log)
+$lines = New-Object System.Collections.ArrayList
+[void]$lines.Add("=== restart helper started " + (Get-Date) + ": $Exe")
+while (Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe }) {
+  if (Test-Path -LiteralPath $Stop) {
+    Remove-Item -LiteralPath $Stop
+    [void]$lines.Add("REAPER didn't quit: not reopening")
+    [IO.File]::AppendAllLines($Log, [string[]]$lines)
+    exit
+  }
+  Start-Sleep -Seconds 1
+}
+Start-Sleep -Seconds 2
+if (Test-Path -LiteralPath $Exe) {
+  [void]$lines.Add("reopening $Exe")
+  Start-Process -FilePath $Exe -WorkingDirectory (Split-Path $Exe)
+}
+[IO.File]::AppendAllLines($Log, [string[]]$lines)
+]==]
+
+-- Quits REAPER and opens it again. Returns false if the helper couldn't be written (nothing done)
+function M.restart_reaper(on_stayed)
+  local dir = RES .. "/Data/ReaTooled"
+  reaper.RecursiveCreateDirectory(dir, 0)
+  local stop = dir .. "/restart_stop.txt"
+  os.remove(stop)
+  if IS_WIN then
+    local ps1 = dir .. "/restart_helper.ps1"
+    if not write(ps1, RESTART_PS1) then return false end
+    local exe = reaper.GetExePath():gsub("/", "\\") .. "\\reaper.exe"
+    local cmd = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' ..
+      ps1:gsub("/", "\\") .. '" -Exe "' .. exe .. '" -Stop "' .. stop:gsub("/", "\\") ..
+      '" -Log "' .. (dir .. "/restart_log.txt"):gsub("/", "\\") .. '"'
+    reaper.ExecProcess(cmd, -1)   -- (not waited for, so it outlives REAPER)
+  else
+    local sh = dir .. "/restart_helper.sh"
+    if not write(sh, RESTART_SH) then return false end
+    -- ($PPID is REAPER itself: the shell os.execute starts is REAPER's child)
+    local exedir = (reaper.GetExePath() or ""):gsub('"', '')
+    os.execute('nohup /bin/sh "' .. sh .. '" "' .. RES .. '" "$PPID" "' .. exedir .. '" "' .. stop .. '" >/dev/null 2>&1 &')
+  end
+  reaper.Main_OnCommand(40004, 0)   -- File: Quit REAPER (asks about unsaved work first)
+  -- (still running a moment later: the quit was cancelled, so the helper is told to stop)
+  local t0 = reaper.time_precise()
+  local function check()
+    if reaper.time_precise() - t0 < 5 then reaper.defer(check) return end
+    write(stop, "REAPER didn't quit\n")
+    if on_stayed then on_stayed() end
+  end
+  reaper.defer(check)
+  return true
 end
 
 return M

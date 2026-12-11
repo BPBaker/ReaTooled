@@ -1,5 +1,5 @@
 -- @description ReaTooled - Scrolling settings
--- @version 1.3.1
+-- @version 1.4
 -- @date 2026.10.26
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
@@ -14,6 +14,9 @@
 --   never changed. Opens once after "Set up ReaTooled"; run it any time from
 --   the Actions list. Needs ReaImGui and SWS (both installed with ReaTooled).
 -- @changelog
+--   v1.4 ReaTooled wheel scripts: "Automatic" (new, suggested): they follow macOS natural scrolling
+--        as it changes, so zooming, gain and pitch always go up with wheel up (as Pro Tools).
+--        Standard and Reversed are still there, for a mouse whose own software reverses it
 --   v1.3.1 The button that undoes your changes in this window says "Undo changes"
 --   v1.3 The window's title is "ReaTooled: Scrolling and Zooming"
 --   v1.2 Pro Tools note reworded
@@ -67,7 +70,8 @@ end
 local function read_state()
   local mt = get_multitouch()
   return { vrev = (mt & REV_V) ~= 0, hrev = (mt & REV_H) ~= 0,
-           inv = reaper.GetExtState("ReaTooled", "WheelInvert") == "1" }
+           inv = reaper.GetExtState("ReaTooled", "WheelInvert") == "1",
+           auto = reaper.GetExtState("ReaTooled", "WheelMode") ~= "manual" }
 end
 
 local function apply(st)
@@ -77,11 +81,12 @@ local function apply(st)
   if st.hrev then want = want | REV_H end
   if want ~= mt then set_multitouch(want) end
   reaper.SetExtState("ReaTooled", "WheelInvert", st.inv and "1" or "0", true)
+  reaper.SetExtState("ReaTooled", "WheelMode", st.auto and "auto" or "manual", true)
 end
 
 local natural = mac_natural()
 local orig = read_state()
-local cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv }
+local cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv, auto = orig.auto }
 
 -- Opened by Startup after Set up: only once
 reaper.DeleteExtState("ReaTooled", "ScrollingWindowOnce", true)
@@ -92,11 +97,13 @@ reaper.DeleteExtState("ReaTooled", "ScrollingWindowOnce", true)
 --  boxes each flip what REAPER and ReaTooled's wheel scripts receive)
 ------------------------------------------------------------
 
-local function zooms_in(st) return not ((natural ~= st.vrev) ~= st.inv) end
 local function suggested_inv(st) return natural ~= st.vrev end
+-- (Automatic: the scripts work out the suggested direction themselves, as settings change)
+local function eff_inv(st) if st.auto then return suggested_inv(st) end return st.inv end
+local function zooms_in(st) return not ((natural ~= st.vrev) ~= eff_inv(st)) end
 
 local function changed()
-  return cur.vrev ~= orig.vrev or cur.hrev ~= orig.hrev or cur.inv ~= orig.inv
+  return cur.vrev ~= orig.vrev or cur.hrev ~= orig.hrev or cur.inv ~= orig.inv or cur.auto ~= orig.auto
 end
 
 ------------------------------------------------------------
@@ -186,7 +193,7 @@ local function frame()
     end
     ImGui.Dummy(ctx, 0, 4)
 
-    local before = { vrev = cur.vrev, hrev = cur.hrev, inv = cur.inv }
+    local before = { vrev = cur.vrev, hrev = cur.hrev, inv = cur.inv, auto = cur.auto }
 
     -- REAPER vertical
     bold("REAPER vertical scrolling")
@@ -205,24 +212,30 @@ local function frame()
 
     -- ReaTooled wheel scripts
     bold("ReaTooled wheel scripts")
-    cur.inv = choice("i", cur.inv, suggested_inv(cur), true)
+    if ImGui.RadioButton(ctx, "Automatic (suggested)##a", cur.auto) then cur.auto = true end
+    ImGui.SameLine(ctx, 0, 18)
+    if ImGui.RadioButton(ctx, "Standard##ms", not cur.auto and not cur.inv) then cur.auto = false; cur.inv = false end
+    ImGui.SameLine(ctx, 0, 18)
+    if ImGui.RadioButton(ctx, "Reversed##mr", not cur.auto and cur.inv) then cur.auto = false; cur.inv = true end
     result(MOD .. " + two fingers up or wheel up: " .. (zooms_in(cur) and "zooms in." or "zooms out.") ..
-      " The same choice also sets take volume, pitch and peaks gain.")
-    ImGui.Dummy(ctx, 0, 6)
-
-    note("Note: Pro Tools zooms in with two fingers up on a trackpad, and out with the mouse wheel up. Pick whichever you prefer.")
+      " The same choice also sets clip gain, pitch, peaks gain, track heights and MIDI note zoom.")
+    if cur.auto then
+      note("Automatic follows your scrolling settings as they change, so these always go up with wheel up or two fingers up, as in Pro Tools.")
+    else
+      note("Choose Standard or Reversed if your mouse's own software (such as Logi Options+) reverses its wheel.")
+    end
     ImGui.Dummy(ctx, 0, 2)
     note("Open this again any time: Actions > ReaTooled_Scrolling settings")
     ImGui.Separator(ctx)
 
-    if cur.vrev ~= before.vrev or cur.hrev ~= before.hrev or cur.inv ~= before.inv then apply(cur) end
+    if cur.vrev ~= before.vrev or cur.hrev ~= before.hrev or cur.inv ~= before.inv or cur.auto ~= before.auto then apply(cur) end
 
     -- Buttons, right-aligned
     local w1, w2 = 150, 86
     ImGui.SetCursorPosX(ctx, ImGui.GetCursorPosX(ctx) + math.max(0, WRAP - w1 - w2 - 8))
     ImGui.BeginDisabled(ctx, not changed())
     if ImGui.Button(ctx, "Undo changes", w1, 0) then
-      cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv }
+      cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv, auto = orig.auto }
       apply(cur)
     end
     ImGui.EndDisabled(ctx)
