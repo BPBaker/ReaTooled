@@ -32,10 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1211.28" author="Brendan Baker" time="2026-12-11T05:28:28Z">
-        <changelog><![CDATA[v3.08 - in progress
-+ Control-click an item with the Move Tool (or the Multi tool's lower half) to move it to the start of the selection: the razor area if there is one, else the time selection, or the edit cursor when there's none. With Link Timeline and Edit Selection off, the edit cursor is used instead of the time selection, and the loop points stay where they are. Command+Control-click puts the item's end there instead, and Control+Shift-click its snap offset. Add Option to place a copy and leave the original where it is. Selected items move together, grouped items go along, and automation follows when "Move envelope points with media items" is on. On Windows, use the Windows key for Control, Ctrl for Command and Alt for Option
-# The take marker clicks (Control-click and Control+Shift-click) are now on the Multi tool's top half and the Selector only
+      <version name="3.2026.1211.1205" author="Brendan Baker" time="2026-12-11T17:06:09Z">
+        <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Data/ReaTooled/Config/keymap.ini</source>
@@ -167,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1211.28" author="Brendan Baker" time="2026-12-11T05:28:28Z">
+      <version name="3.2026.1211.1205" author="Brendan Baker" time="2026-12-11T17:06:09Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
