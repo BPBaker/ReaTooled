@@ -1,4 +1,7 @@
-# ReaTooled Starter
+# ReaTooled extension
+
+(Called "ReaTooled Starter" before 2.1. The file and package names stay `reaper_reatooled`, so
+ReaPack updates it in place.)
 
 A tiny REAPER extension, installed by ReaBoot/ReaPack like SWS or ReaImGui.
 On the first start after installing, it starts **Set up ReaTooled** by itself,
@@ -20,6 +23,23 @@ so buyers don't need to import anything. After setup it does nothing.
   is written to the user's menu file. And after "Uninstall ReaTooled" has restored the
   settings and REAPER restarted (`Data/ReaTooled/uninstall_pending.txt`), it starts the
   Uninstall script again for its last step (removing ReaTooled in ReaPack).
+
+- Since 2.0, on Windows: Win+click (Win+drag, Win+wheel) in REAPER no longer opens the
+  Start menu when the Windows key is let go. While REAPER is in front, it sends one press of an
+  unused key code (0xE8) just before the Windows key is let go (a low-level keyboard hook on its own thread), the way AutoHotkey does it. REAPER
+  still gets the Windows key. Off with the ExtState `ReaTooled/WinKeyStartMenu` = `on`.
+
+- Since 2.1, on Windows: REAPER's own Windows-key shortcuts that Windows would take first
+  (Win+1-5, Ctrl+Win+arrows ...) reach REAPER. While REAPER is in front, a key pressed with the
+  Windows key held that is a shortcut in `reaper-kb.ini` (read again when it changes) is kept
+  from Windows and handed to REAPER. Other Windows-key combinations still go to Windows. Off
+  (with the Start menu fix) with `ReaTooled/WinKeyStartMenu` = `on`.
+
+- Since 2.2: while one of REAPER's shortcut windows ("Keyboard/MIDI/OSC input", or the
+  find-a-shortcut window, since 2.2.1) is in front, every
+  Windows key combination goes to it, so new Windows key shortcuts can be made the usual way.
+  `ReaTooled/WinKeyAll` = `1`: REAPER gets every Windows key combination while it's in front
+  (off by default).
 
 ## Changing it
 
