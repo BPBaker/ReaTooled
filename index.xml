@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1212.14" author="Brendan Baker" time="2026-12-12T05:14:33Z">
+      <version name="3.2026.1212.29" author="Brendan Baker" time="2026-12-12T05:29:19Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1212.14" author="Brendan Baker" time="2026-12-12T05:14:33Z">
+      <version name="3.2026.1212.29" author="Brendan Baker" time="2026-12-12T05:29:19Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1375,7 +1375,7 @@ ReaTooled_Click to copy item snap offset to selection start: Uses the time selec
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's own REAPER extension (formerly "ReaTooled Starter"). It adds the Extensions > ReaTooled menu and starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand. On Windows, it also keeps the Start menu closed after Windows key + click in REAPER, and makes sure REAPER's Windows key shortcuts reach REAPER instead of Windows.\par}
 }]]></description>
       </metadata>
-      <version name="2.2" author="Brendan Baker" time="2026-12-12T05:14:33Z">
+      <version name="2.2.1" author="Brendan Baker" time="2026-12-12T05:29:19Z">
         <source platform="darwin" file="reaper_reatooled.dylib">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled.dylib</source>
         <source platform="win64" file="reaper_reatooled-x64.dll">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x64.dll</source>
         <source platform="linux64" file="reaper_reatooled-x86_64.so">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x86_64.so</source>
@@ -1908,8 +1908,8 @@ ReaTooled_Hide and make selected tracks inactive: Initial version]]></changelog>
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.5" author="Brendan Baker" time="2026-12-12T05:14:33Z">
-        <changelog><![CDATA[Windows: "Windows key" choice: REAPER gets only its own Windows key shortcuts (suggested), or every Windows key combination while it's in front (the ReaTooled extension does this)]]></changelog>
+      <version name="1.6" author="Brendan Baker" time="2026-12-12T05:29:19Z">
+        <changelog><![CDATA[The Windows key choice (1.5) moved to Shortcut conflicts]]></changelog>
         <source file="ReaTooled_Scrolling settings.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Utilities/ReaTooled_Scrolling%20settings.lua</source>
       </version>
     </reapack>
@@ -1919,12 +1919,12 @@ ReaTooled_Hide and make selected tracks inactive: Initial version]]></changelog>
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 {\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Change your answers in the shortcut clash window\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 When ReaTooled's shortcuts use keys you already use for something else, Set up asks which to keep, and updates remember what you chose (so you aren't asked again). This opens the same window with every key you were asked about, so you can change your mind either way: give a key you kept to ReaTooled, or give a key ReaTooled has back to your own action. Your settings are backed up first and REAPER restarts to finish, like an update.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 When ReaTooled's shortcuts use keys you already use for something else, Set up asks which to keep, and updates remember what you chose (so you aren't asked again). This opens the same window with every key you were asked about, so you can change your mind either way: give a key you kept to ReaTooled, or give a key ReaTooled has back to your own action. Your settings are backed up first and REAPER restarts to finish, like an update. On Windows, a small window comes first with the Windows key choice (what the ReaTooled extension does with Windows key combinations while REAPER is in front), which takes effect right away, and a button for the shortcut clash window.\par}
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.1" author="Brendan Baker" time="2026-12-03T18:17:30Z">
-        <changelog><![CDATA[Called "Shortcut conflicts" (also in Extensions > ReaTooled)]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T05:29:19Z">
+        <changelog><![CDATA[Windows: the Windows key choice: only REAPER's own Windows key shortcuts reach REAPER instead of Windows (suggested), or every Windows key combination]]></changelog>
         <source file="ReaTooled_Shortcut choices.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Utilities/ReaTooled_Shortcut%20choices.lua</source>
       </version>
     </reapack>
