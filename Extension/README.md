@@ -21,6 +21,11 @@ so buyers don't need to import anything. After setup it does nothing.
   settings and REAPER restarted (`Data/ReaTooled/uninstall_pending.txt`), it starts the
   Uninstall script again for its last step (removing ReaTooled in ReaPack).
 
+- Since 2.0, on Windows: Win+click (Win+drag, Win+wheel) in REAPER no longer opens the
+  Start menu when the Windows key is let go. While REAPER is in front, it sends one press of an
+  unused key code (0xE8) as the Windows key goes down, the way AutoHotkey users do it. REAPER
+  still gets the Windows key. Off with the ExtState `ReaTooled/WinKeyStartMenu` = `on`.
+
 ## Changing it
 
 1. Edit `reatooled_starter.cpp` and raise the number in `VERSION`.

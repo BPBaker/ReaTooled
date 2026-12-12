@@ -25,6 +25,17 @@
 // settings and REAPER restarted (Data/ReaTooled/uninstall_pending.txt), it starts the Uninstall
 // script again for its last step (removing ReaTooled in ReaPack).
 //
+// Since 2.0, on Windows: Win+click (and Win+drag, Win+wheel) in REAPER no longer opens the
+// Start menu when the Windows key is let go. ReaTooled's mouse modifiers use the Windows key
+// for the Mac's Control key, and Windows opens the Start menu after a Windows key press that
+// had no other key with it (a mouse click doesn't count). While REAPER is in front, the moment
+// the Windows key goes down this sends one press of an unused key code (0xE8, as AutoHotkey's
+// "menu mask key"), so Windows sees a combination and leaves the Start menu closed. REAPER
+// still gets the Windows key as a modifier; that extra key never reaches REAPER's shortcuts.
+// Only REAPER's own keyboard input is seen (REAPER's accelerator hook, not a system-wide
+// hook). Turn it off with the ExtState ReaTooled/WinKeyStartMenu = "on" (the Windows key
+// opens the Start menu again, as before).
+//
 // No REAPER SDK needed: the few declarations it uses are below.
 
 #include <cstdio>
@@ -303,6 +314,42 @@ static void open_url(const char *url) {
 }
 #endif
 
+// ---- Windows: keep the Start menu closed after Win+click in REAPER (see the top) ----
+#ifdef _WIN32
+struct accelerator_register_t {
+  int (*translateAccel)(MSG *msg, accelerator_register_t *ctx);
+  bool isLocal;
+  void *user;
+};
+static const WORD MASK_VK = 0xE8;   // unassigned virtual-key code
+static int g_masks = 0;             // (counted in ExtState ReaTooled/WinKeyMasks, for testing)
+
+static int win_key_accel(MSG *msg, accelerator_register_t *ctx) {
+  (void)ctx;
+  if (!msg) return 0;
+  UINT m = msg->message;
+  bool down = (m == WM_KEYDOWN || m == WM_SYSKEYDOWN), up = (m == WM_KEYUP || m == WM_SYSKEYUP);
+  if (!down && !up) return 0;
+  if (msg->wParam == MASK_VK) return 1;                          // our own key: REAPER never sees it
+  if (!down || (msg->wParam != VK_LWIN && msg->wParam != VK_RWIN)) return 0;
+  if (msg->lParam & (1 << 30)) return 0;                         // (held down: only the first press)
+  const char *opt = GetExtState ? GetExtState(SECTION, "WinKeyStartMenu") : nullptr;
+  if (opt && !strcmp(opt, "on")) return 0;
+  INPUT in[2] = {};
+  in[0].type = in[1].type = INPUT_KEYBOARD;
+  in[0].ki.wVk = in[1].ki.wVk = MASK_VK;
+  in[1].ki.dwFlags = KEYEVENTF_KEYUP;
+  SendInput(2, in, sizeof(INPUT));
+  if (SetExtState) {
+    char buf[32];
+    snprintf(buf, sizeof buf, "%d", ++g_masks);
+    SetExtState(SECTION, "WinKeyMasks", buf, true);   // (saved: shows in reaper-extstate.ini after quitting)
+  }
+  return 0;                                                      // the Windows key goes on to REAPER
+}
+static accelerator_register_t g_win_accel = { win_key_accel, true, nullptr };
+#endif
+
 // The menu's items
 static bool on_command(int command, int flag) {
   (void)flag;
@@ -423,6 +470,12 @@ RT_EXPORT int ReaperPluginEntry(void *hInstance, reaper_plugin_info_t *rec) {
     rec->Register("hookcustommenu", (void *)on_menu);
     if (get(AddExtensionsMainMenu, "AddExtensionsMainMenu")) AddExtensionsMainMenu();
   }
+
+#ifdef _WIN32
+  // Win+click without the Start menu (first in line, so other extensions' shortcuts don't
+  // take the Windows key before it)
+  if (!rec->Register("<accelerator", (void *)&g_win_accel)) rec->Register("accelerator", (void *)&g_win_accel);
+#endif
 
   // An uninstall waiting for its last step: that, and nothing else
   if (file_exists(res_path(UNINSTALL_PENDING_REL).c_str())) {
