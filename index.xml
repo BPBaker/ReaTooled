@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1211.2059" author="Brendan Baker" time="2026-12-12T02:00:02Z">
+      <version name="3.2026.1211.2331" author="Brendan Baker" time="2026-12-12T04:31:17Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1211.2059" author="Brendan Baker" time="2026-12-12T02:00:02Z">
+      <version name="3.2026.1211.2331" author="Brendan Baker" time="2026-12-12T04:31:17Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1367,15 +1367,15 @@ ReaTooled_Click to copy item snap offset to selection start: Uses the time selec
     </reapack>
   </category>
   <category name="Startup">
-    <reapack name="reaper_reatooled.ext" type="extension" desc="ReaTooled Starter (starts Set up ReaTooled on the first launch)">
+    <reapack name="reaper_reatooled.ext" type="extension" desc="ReaTooled extension (Extensions &gt; ReaTooled menu, setup on the first launch, Windows key fixes)">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
-{\pard \ql \f0 \sa180 \li0 \fi0 Starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's own REAPER extension (formerly "ReaTooled Starter"). It adds the Extensions > ReaTooled menu and starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand. On Windows, it also keeps the Start menu closed after Windows key + click in REAPER, and makes sure REAPER's Windows key shortcuts reach REAPER instead of Windows.\par}
 }]]></description>
       </metadata>
-      <version name="2.0" author="Brendan Baker" time="2026-12-12T00:38:34Z">
+      <version name="2.1" author="Brendan Baker" time="2026-12-12T04:31:17Z">
         <source platform="darwin" file="reaper_reatooled.dylib">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled.dylib</source>
         <source platform="win64" file="reaper_reatooled-x64.dll">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x64.dll</source>
         <source platform="linux64" file="reaper_reatooled-x86_64.so">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x86_64.so</source>
