@@ -1,7 +1,7 @@
 --[[
 -- @description ReaTooled - Ripple edit when editing media item left edges
--- @version 1.50
--- @date 2026.11.19
+-- @version 1.52
+-- @date 2026.12.07
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -22,13 +22,15 @@
       - Trim Tool: in a ripple mode it hands left-edge trims (and left-side body drags) to
         this script; the trim then ends as the Trim Tool's own (selection, cursor, outline).
     Which items are trimmed: the grabbed one; if it's selected, the overlapping selected item on
-    each other track; item groups; on grouped tracks (media editing), an item starting at the same
-    time. In ripple all, as REAPER's own ripple, nothing more (select or group items to trim them
-    together). Locked items are never trimmed or moved.
-    What follows, as REAPER's own right-edge ripple: what reaches past the trimmed item's right
-    edge (items after it, butted or crossfaded into it), on its track, on grouped tracks (per
-    track) and every track (ripple all). Items inside it, and items that started earlier and
-    run across, stay put. With auto-crossfade on, overlaps the drag makes get crossfades, live
+    each other track; item groups; on grouped tracks (media editing), and on every track in ripple
+    all, an item starting at the same time (each only as far as it can go). Locked items are never
+    trimmed or moved.
+    What follows keeps in sync with the trimmed audio: the trim cuts out the front of the item
+    and everything after closes up, so every item starting after the trimmed item's start moves
+    (under it too, on any lane), on its track, on grouped tracks (per track) and every track
+    (ripple all; measured from the grabbed item's start on tracks without a trimmed item). Items
+    that started earlier and run across stay put (they can't move without being cut). With
+    auto-crossfade on, overlaps the drag makes get crossfades, live
     (content behind is never trimmed, as REAPER's own ripple); markers
     with "Ripple edit all affects regions/markers"; automation with "Move envelope points with
     media items". Take envelopes, stretch markers and snap offsets stay with the audio.
@@ -36,6 +38,18 @@
     ReaTooled Button States; on its own, without the rest of ReaTooled, add it to REAPER's
     startup actions). Works on its own too: it needs only the js_ReaScriptAPI extension. The rules: "Left edge ripple - design rules.md".
 -- CHANGELOG
+-- v1.52 New setting ANCHOR, "end" by default: the left edge follows the mouse (the item's audio
+--       and everything after it stay put on the timeline) and what's before it slides right to
+--       close up. "start": as 1.51 (the item's start stays put, what's after it slides left, the
+--       view following the drag)
+-- v1.51 Keeps tracks in sync: a left-edge trim cuts out the front of the item and its audio slides
+--       left, so everything after its start now closes up with it (1.35-1.50 copied REAPER's
+--       right-edge rule, where only what reaches past the item's end moves, and things under the
+--       item were left behind out of sync). Items starting after the cut point move, under the
+--       trimmed item too; items running across it stay. Ripple all also trims, on every other
+--       track, an item starting where the grabbed one does (a multitrack take stays together),
+--       each only as far as it can go. Automation: the cut-out stretch goes and what's after it
+--       closes up (under the trimmed item too); markers and automation items after the cut move
 -- v1.50 Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so it
 --       looks as it does on a Mac
 -- v1.49 Works without ReaTooled being set up (installed on its own from ReaPack): it only
@@ -161,6 +175,12 @@ local DEBUG       = false        -- print what happens to the ReaScript console
 -- mouse and the audio after it stays put on screen (the item's start still stays put on the
 -- timeline: only the view moves). false = the view stays put (1.21 and before)
 local VIEW_FOLLOWS = true
+-- Which side stays put on the timeline:
+--   "end"   = the trimmed item's audio and everything after it stay put; the left edge follows the
+--             mouse, and what's before the item slides right to close up (left: slides left)
+--   "start" = the item's start and everything before it stay put; the audio slides left under the
+--             edge and what's after the item closes up (VIEW_FOLLOWS applies only to this one)
+local ANCHOR = "end"
 
 -- REAPER actions read or used
 local RIPPLE_EDGES = 43475 -- Options: Ripple edit when editing media item edges
@@ -664,7 +684,7 @@ local function add_nearest(drivers, gtr, s, e, ok)
 end
 
 -- The items to trim (one per track), the tracks that ripple without one
-local function plan(grabbed)
+local function plan(grabbed, all_tracks)
   local gtr = reaper.GetMediaItem_Track(grabbed)
   local s, e = item_start(grabbed), item_start(grabbed) + item_len(grabbed)
   local drivers = { [gtr] = grabbed }
@@ -689,7 +709,24 @@ local function plan(grabbed)
       end
     end
   end
-  return drivers, grouped, s, e
+  -- ripple all: on every other track, an item starting where the grabbed one does is trimmed with
+  -- it, so a multitrack take stays in sync (soft: each only as far as it can go, a short one
+  -- doesn't hold the drag back)
+  local soft = {}
+  if all_tracks then
+    for t = 0, reaper.CountTracks(0) - 1 do
+      local tr = reaper.GetTrack(0, t)
+      if not drivers[tr] then
+        for i = 0, reaper.CountTrackMediaItems(tr) - 1 do
+          local it = reaper.GetTrackMediaItem(tr, i)
+          local p = item_start(it)
+          if p > s + ALL_START_TOL then break end
+          if not is_locked(it) and math.abs(p - s) <= ALL_START_TOL then drivers[tr] = it; soft[it] = true; break end
+        end
+      end
+    end
+  end
+  return drivers, grouped, s, e, soft
 end
 
 ------------------------------------------------------------
@@ -763,18 +800,15 @@ local function value_at(all, t)
   return prev and prev.v or nil
 end
 
--- Automation sticks with item placement (v1.37), on every track that ripples: it moves exactly
--- where items move. On each track, m is where the moving starts (the trimmed item's right edge,
--- or the grabbed item's on tracks without one, or the start of the earliest item that moves
--- there if that's sooner, e.g. one crossfaded into it), and holds are the items there that stay
--- put (not trimmed, not moved). For a trim of d:
---   - points from m on move by -d, except under an item that stays put: those stay
---   - a moved point that lands on an item that stays put goes (that item keeps its own)
---   - points in the stretch that closes up [m - d, m) go, except under an item that stays put
---   - points before that stay
---   - where what moved shows from, the value on each side stays what it was (two points); a
---     stretch that opens (d < 0) holds the value across it
--- Everything from en.at (the furthest anything can reach) is rebuilt each frame from the press
+-- Automation is cut as the audio is (v1.51): on each track, m is the cut point (the trimmed
+-- item's start, or the grabbed item's on tracks without one), and holds are the items there that
+-- stay put (running across the cut, or locked). For a trim of d:
+--   - points before m stay, and so do points under an item that stays put
+--   - points in the stretch cut out [m, m + d) go
+--   - points after it move by -d; one that lands on an item that stays put goes
+--   - at the cut, and where what moved shows again after an item that stays put, the value on
+--     each side stays what it was (two points); a stretch that opens (d < 0) holds the value
+-- Everything from en.at is rebuilt each frame from the press
 local function in_closed(spans, t)
   for _, h in ipairs(spans) do if t >= h[1] - TOL and t <= h[2] + TOL then return h end end
 end
@@ -783,7 +817,6 @@ local function in_open(spans, t)
 end
 local function apply_env_items(en, d)
   local m, lo, holds = en.m, en.at, en.holds
-  local j = (d > 0) and (m - d) or m
   -- (points are gathered, then put in in order: at a join, the value before it, then after it,
   -- a microsecond apart, so the order never depends on how REAPER sorts points at one time)
   local pend = {}
@@ -792,40 +825,39 @@ local function apply_env_items(en, d)
   end
   local function ins(t, v) add(t, v, 1) end
   reaper.DeleteEnvelopePointRange(en.env, lo - 1e-6, 1e12)
+  local moved = math.abs(d) > EPS
   for _, p in ipairs(en.all) do
     if p.t >= lo - 1e-6 then
       local t = p.t
-      if p.t >= m - TOL and not in_closed(holds, p.t) then
-        t = p.t - d                                         -- (moves with the items)
+      if in_closed(holds, p.t) or p.t < m - TOL or not moved then
+        -- (stays)
+      elseif d > 0 and p.t < m + d - TOL then
+        t = nil                                             -- (in the stretch cut out)
+      else
+        t = p.t - d                                         -- (closes up with the audio)
         if in_closed(holds, t) then t = nil end             -- (lands on an item that stays put)
-      elseif d > 0 and p.t >= j - EPS and p.t < m - TOL and not in_closed(holds, p.t) then
-        t = nil                                             -- (in the stretch that closes up)
       end
       if t then add(t, p.v, 1, p.shape, p.tens, p.sel) end
     end
   end
-  if math.abs(d) > EPS and #en.all > 0 then
-    -- (the joins: where what moved meets what stays, the value on each side stays what it was)
+  if moved and #en.all > 0 then
     local function hold_at(t) for _, h in ipairs(holds) do if t >= h[1] - TOL and t < h[2] - TOL then return h end end end
     local function va(t) return value_at(en.all, t) end
     local function two(t, l, r) if l then add(t, l, 0) end; if r then add(t, r, 2) end end
     if d > 0 then
-      if not hold_at(j) then two(j, va(j), va(m)) end           -- (the stretch that closed up)
+      if not hold_at(m) then two(m, va(m), va(m + d)) end      -- (the cut)
       for _, h in ipairs(holds) do
-        if h[2] > j + TOL then
+        if h[2] > m + TOL then
           if h[1] >= m - TOL then
-            -- (an item after m that stays put: what moved before it ends d before it)
+            -- (an item after the cut that stays put: what moved ends d before it)
             local v = va(h[1])
             if v then
-              if not hold_at(h[1] - d) then ins(h[1] - d, v) end
+              if h[1] - d > m + TOL and not hold_at(h[1] - d) then ins(h[1] - d, v) end
               ins(h[1], v)   -- (its own automation starts where it did)
             end
-          elseif h[1] > j + TOL then
-            -- (one in the stretch that closes up: what moved meets it at its start)
-            two(h[1], va(h[1] + d), va(h[1]))
           end
           -- (what moved shows again from its end)
-          if h[2] + d >= m - TOL and not in_closed(holds, h[2] + d) then two(h[2], va(h[2]), va(h[2] + d)) end
+          if not in_closed(holds, h[2] + d) then two(h[2], va(h[2]), va(h[2] + d)) end
         end
       end
     else
@@ -849,8 +881,87 @@ local function apply_env_items(en, d)
   reaper.Envelope_SortPoints(en.env)
   for _, ai in ipairs(en.ais) do
     local p = ai.p
-    -- (an automation item is a block, as an item: from m on it moves, before that it stays put)
-    if p >= m - TOL and not in_closed(holds, p) then p = p - d end
+    -- (an automation item is a block, as an item: one starting after the cut moves, the rest stay)
+    if p > m + TOL and not in_closed(holds, p) then p = p - d end
+    reaper.GetSetAutomationItemInfo(en.env, ai.i, "D_POSITION", p, true)
+  end
+end
+
+-- ANCHOR "end": automation is cut as the audio is, mirrored. On each track, m is the cut point
+-- (the trimmed item's start, or the grabbed item's) and holds are the items that stay put
+-- (running across, locked, and those after the cut). For a trim of d:
+--   - points before m move by +d; one landing on an item that stays put goes
+--   - points in the stretch cut out [m, m + d) go
+--   - points from m + d on stay, and so do points under an item that stays put
+--   - at the cut, and where what moved meets an item that stays put, the value on each side
+--     stays what it was (two points); a stretch that opens (d < 0) holds the value across it
+-- Everything up to en.hi is rebuilt each frame from the press
+local function apply_env_end(en, d)
+  local m, hi, holds = en.m, en.hi, en.holds
+  local pend = {}
+  local function add(t, v, ord, shape, tens, sel)
+    pend[#pend + 1] = { t = t, v = v, ord = ord, n = #pend, shape = shape or 0, tens = tens or 0, sel = sel or false }
+  end
+  local function ins(t, v) add(t, v, 1) end
+  reaper.DeleteEnvelopePointRange(en.env, -1e12, hi + 1e-6)
+  local moved = math.abs(d) > EPS
+  for _, p in ipairs(en.all) do
+    if p.t <= hi + 1e-6 then
+      local t = p.t
+      if in_closed(holds, p.t) or not moved then
+        -- (stays)
+      elseif p.t < m - TOL then
+        t = p.t + d                                         -- (closes up with what's before)
+        if in_closed(holds, t) then t = nil end             -- (lands on an item that stays put)
+      elseif d > 0 and p.t < m + d - TOL then
+        t = nil                                             -- (in the stretch cut out)
+      end
+      if t then add(t, p.v, 1, p.shape, p.tens, p.sel) end
+    end
+  end
+  if moved and #en.all > 0 then
+    local function hold_at(t) for _, h in ipairs(holds) do if t > h[1] + TOL and t <= h[2] + TOL then return h end end end
+    local function va(t) return value_at(en.all, t) end
+    local function two(t, l, r) if l then add(t, l, 0) end; if r then add(t, r, 2) end end
+    if d > 0 then
+      if not hold_at(m + d) then two(m + d, va(m), va(m + d)) end   -- (the cut)
+      for _, h in ipairs(holds) do
+        if h[1] < m + d - TOL then
+          if h[2] <= m + TOL then
+            -- (an item before the cut that stays put: what moved starts d after its end)
+            local v = va(h[2])
+            if v then
+              ins(h[2], v)   -- (its own automation ends where it did)
+              if h[2] + d < m + d - TOL and not hold_at(h[2] + d) then ins(h[2] + d, v) end
+            end
+          end
+          -- (what moved shows up to its start)
+          if h[1] - d < m - TOL and not in_closed(holds, h[1] - d) then two(h[1], va(h[1] - d), va(h[1])) end
+        end
+      end
+    else
+      if not hold_at(m) then local v = va(m); if v then ins(m + d, v); ins(m, v) end end   -- (the stretch that opens)
+      for _, h in ipairs(holds) do
+        if h[2] < m - TOL then two(h[2], va(h[2]), va(h[2] - d)) end
+        if h[1] < m - TOL then local v1 = va(h[1]); if v1 then ins(h[1] + d, v1); ins(h[1], v1) end end
+      end
+    end
+  end
+  table.sort(pend, function(a, b)
+    if math.abs(a.t - b.t) > 1e-9 then return a.t < b.t end
+    if a.ord ~= b.ord then return a.ord < b.ord end
+    return a.n < b.n
+  end)
+  local last_t, k = nil, 0
+  for _, q in ipairs(pend) do
+    if last_t and math.abs(q.t - last_t) <= 1e-9 then k = k + 1 else last_t, k = q.t, 0 end
+    reaper.InsertEnvelopePoint(en.env, q.t + k * 1e-6, q.v, q.shape, q.tens, q.sel, true)
+  end
+  reaper.Envelope_SortPoints(en.env)
+  for _, ai in ipairs(en.ais) do
+    local p = ai.p
+    -- (an automation item is a block, as an item: one starting before the cut moves)
+    if p < m - TOL and not in_closed(holds, p) then p = p + d end
     reaper.GetSetAutomationItemInfo(en.env, ai.i, "D_POSITION", p, true)
   end
 end
@@ -926,14 +1037,17 @@ end
 -- plain: ripple off (from a mode change during the drag): the left edge is trimmed as REAPER
 -- does without ripple (the item's start moves, nothing else does)
 local function trim_begin(grabbed, mx, plain)
-  if VIEW_FOLLOWS and not plain then vscroll_free() end   -- (the view can follow past 0:00)
-  local drivers, grouped, gs, ge = plan(grabbed)
+  local endmode = (ANCHOR == "end") and not plain
+  local follows = VIEW_FOLLOWS and not plain and not endmode
+  if follows then vscroll_free() end   -- (the view can follow past 0:00)
   local all = ripple_all()
-  if plain then grouped, all = {}, false end
+  if plain then all = false end
+  local drivers, grouped, gs, ge, soft = plan(grabbed, all)
+  if plain then grouped = {} end
   local vs, ve = reaper.GetSet_ArrangeView2(0, false, 0, 0)
-  if VIEW_FOLLOWS and not plain then mx = arrange_sides(mx) end   -- (a part begun past a side: from it)
+  if follows then mx = arrange_sides(mx) end   -- (a part begun past a side: from it)
   local s_ = { d = 0, t0 = mouse_time(mx), x0 = mx, fv_s = vs, fv_e = ve, auto_d = 0, auto_past = 0,
-               follow = VIEW_FOLLOWS and not plain,
+               follow = follows, endmode = endmode, dir = endmode and 1 or -1, minp = math.huge,
                trims = {}, movers = {}, markers = {}, envs = {},
                mode = ripple_mode(), plain = plain,
                gP = item_start(grabbed), started = reaper.time_precise(),
@@ -941,7 +1055,11 @@ local function trim_begin(grabbed, mx, plain)
                -- (REAPER's snap settings, read once: they can't change during a drag)
                flags = cfg_int("projshowgrid"), itemsnap = cfg_int("itemsnap"), relsnap = cfg_int("relsnap") == 1 }
   local moving = {}
-  for _, it in pairs(drivers) do s_.trims[#s_.trims + 1] = capture_trim(it); moving[it] = true end
+  for _, it in pairs(drivers) do
+    local c = capture_trim(it)
+    c.soft = soft[it]
+    s_.trims[#s_.trims + 1] = c; moving[it] = true
+  end
 
   -- the tracks that ripple: those with a trimmed item (from its start), grouped tracks, and in
   -- ripple all every track (from the grabbed item's start: what's after it follows its audio)
@@ -959,43 +1077,54 @@ local function trim_begin(grabbed, mx, plain)
   local maxL = 0   -- (the most anything can be trimmed: how far back the join can reach)
   for _, c in ipairs(s_.trims) do maxL = math.max(maxL, c.L) end
   for tr, own in pairs(scope) do
-    -- What moves, as REAPER's own right-edge ripple: what reaches past the trimmed item's right
-    -- edge (items after it, butted or crossfaded into it). Items inside it stay put, on any lane,
-    -- and so does anything that started before it and runs across. On tracks without a trimmed
-    -- item, the same measured against the grabbed item
-    local after = own and (item_start(own) + EPS) or (gs + TOL)
-    local past = own and (item_start(own) + item_len(own)) or ge
-    local m, here = past, {}   -- (m: where the moving starts on this track)
+    -- What moves keeps in sync with the trimmed audio: the trim cuts out [c, c + d) at the cut
+    -- point c (the trimmed item's start, or the grabbed item's on tracks without one) and what's
+    -- after it closes up, so every item starting after c moves (under the trimmed item too, on
+    -- any lane). Items that start before c and run across it stay put (they can't move without
+    -- being cut), and so do locked items
+    -- ANCHOR "end": the mirror. The trimmed audio and what's after it stay; what's before the
+    -- cut moves right: items starting before c that don't reach past the trimmed (or grabbed)
+    -- item's end (items before it, butted or crossfaded into its start). Items running across
+    -- the whole item stay put
+    local c = own and item_start(own) or gs
+    local after = own and (c + EPS) or (c + TOL)
+    local E = own and (c + item_len(own)) or ge
+    local here = {}
     local is_grabbed_track = (tr == reaper.GetMediaItem_Track(grabbed))
     for i = 0, reaper.CountTrackMediaItems(tr) - 1 do
       local it = reaper.GetTrackMediaItem(tr, i)
       if not moving[it] and not is_locked(it) then
         local p = item_start(it)
-        if p > after and p + item_len(it) > past + TOL then
+        local go
+        if endmode then go = p < c - EPS and p + item_len(it) <= E + TOL
+        else go = p > after end
+        if go then
           s_.movers[#s_.movers + 1] = { it = it, p = p }
           here[it] = true
-          m = math.min(m, p)
+          s_.minp = math.min(s_.minp, p)
         end
       end
     end
-    if is_grabbed_track then s_.mark_m = m end
+    if is_grabbed_track then s_.mark_m = c end
+    local m = c
     if env_follow then
-      -- (automation sticks with item placement: it moves where the items move, and stays under
-      -- every item that stays put)
-      local lo = m - maxL - TOL
+      -- (automation is cut and closes up as the audio does, and stays under every item that
+      -- stays put)
+      local lo = endmode and -1e12 or (c - TOL)
+      local hi = c + maxL + TOL   -- (ANCHOR "end": rebuilt up to here, from the start)
       local holds = {}
       for i = 0, reaper.CountTrackMediaItems(tr) - 1 do
         local it = reaper.GetTrackMediaItem(tr, i)
         if not moving[it] and not here[it] then
           local p = item_start(it)
           local e = p + item_len(it)
-          if e > lo then holds[#holds + 1] = { p, e } end
+          if (not endmode and e > lo) or (endmode and p < hi) then holds[#holds + 1] = { p, e } end
         end
       end
       table.sort(holds, function(a, b) return a[1] < b[1] end)
       local n = #s_.envs
       capture_env(tr, lo, s_.envs)
-      for k = n + 1, #s_.envs do s_.envs[k].m, s_.envs[k].holds = m, holds end
+      for k = n + 1, #s_.envs do s_.envs[k].m, s_.envs[k].holds, s_.envs[k].hi = m, holds, hi end
     end
   end
   for _, m in ipairs(s_.movers) do moving[m.it] = true end
@@ -1066,14 +1195,17 @@ local function trim_begin(grabbed, mx, plain)
       if ok == 0 then break end
       -- (markers stick with placement, as the items and the automation: from where the moving
       -- starts on the grabbed item's track; a region's start and end each go by that)
-      local lo = (s_.mark_m or ge) - maxL - TOL
+      local lo = endmode and -1e12 or ((s_.mark_m or ge) - maxL - TOL)
       if pos >= lo or (isrgn and rend >= lo) then
         s_.markers[#s_.markers + 1] = { isrgn = isrgn, pos = pos, rend = rend, name = name, num = num, color = color }
       end
       i = i + 1
     end
   end
-  s_.snaps = snap_targets(grabbed, moving, s_.flags, (not plain) and s_ or nil)
+  -- (ANCHOR "end": the edge moves, as REAPER's own drag, so REAPER's targets; markers that ripple
+  -- move along with the edge and aren't targets)
+  s_.snaps = snap_targets(grabbed, moving, s_.flags, (not plain and not endmode) and s_ or nil,
+    endmode and all and tg(MARKERS_FOLLOW) and s_.mark_m or nil)
   -- (the Trim Tool's yellow outline, on the trimmed items)
   if RTcore and reaper.GetExtState("ReaTooled", "CurrentTool") == "trim" then
     s_.outline = {}
@@ -1108,25 +1240,36 @@ local function shift_take_contents(take, dt)
 end
 
 -- The limits: every trimmed item keeps MIN_LEN, unlooped audio can't go before its start
-local function clamp(d)
-  for _, c in ipairs(sh.trims) do
-    d = math.min(d, c.L - MIN_LEN)
-    if sh.plain then d = math.max(d, -c.P) end   -- (ripple off: the start can't go before 0)
-    if not c.loop then
-      for _, t in ipairs(c.takes) do
-        -- (MIDI can go back past its start: there's just empty space, as REAPER's own drag)
-        if not t.midi and t.rate > 0 and t.off + d * t.rate < 0 then d = math.max(d, -t.off / t.rate) end
-      end
+local function item_limit(c, d)
+  d = math.min(d, c.L - MIN_LEN)
+  if sh.plain or sh.endmode then d = math.max(d, -c.P) end   -- (the start can't go before 0)
+  if not c.loop then
+    for _, t in ipairs(c.takes) do
+      -- (MIDI can go back past its start: there's just empty space, as REAPER's own drag)
+      if not t.midi and t.rate > 0 and t.off + d * t.rate < 0 then d = math.max(d, -t.off / t.rate) end
     end
   end
   return d
 end
+-- (soft trims, ripple all's same-start items on other tracks, don't hold the drag back: each
+-- goes only as far as it can, in apply)
+local function clamp(d)
+  for _, c in ipairs(sh.trims) do
+    if not c.soft then d = item_limit(c, d) end
+  end
+  -- (ANCHOR "end", the edge going left: what's before it can't go before 0)
+  if sh.endmode and sh.minp < math.huge then d = math.max(d, -sh.minp) end
+  return d
+end
 
--- Where a marker (or a region's start or end) goes for a trim of d: as the items, from where the
--- moving starts (M) on it moves by -d; before that it stays put, inside the grabbed item too
--- (1.39 sent the ones in the stretch that closes up to the join, so they piled up there)
+-- Where a marker (or a region's start or end) goes for a trim of d: as the items, after the cut
+-- point (the grabbed item's start) it moves by -d; at it or before it, it stays put
 mark_place = function(t, d)
-  if t >= sh.mark_m - TOL then return t - d end
+  if sh.endmode then
+    if t < sh.mark_m - TOL then return t + d end   -- (ANCHOR "end": before the cut, they move)
+    return t
+  end
+  if t > sh.mark_m + TOL then return t - d end
   return t
 end
 
@@ -1137,9 +1280,9 @@ end
 -- the drag took away goes; everything else is back as it was at the press
 local function xspan(e, d)
   if e.kind == "trim" then
-    if sh.plain then return e.p + d, e.p + e.len end
-    return e.p, e.p + e.len - d
-  elseif e.kind == "move" then return e.p - d, e.p - d + e.len end
+    if sh.plain or sh.endmode then return e.p + d, e.p + e.len end
+    return e.p, e.p + math.max(e.len - d, MIN_LEN)   -- (a soft trim stops short)
+  elseif e.kind == "move" then return e.p + sh.dir * d, e.p + sh.dir * d + e.len end
   return e.p, e.p + e.len
 end
 live_xfades = function(d)
@@ -1191,9 +1334,11 @@ local function apply(d, no_redraw)
   if math.abs(d - sh.d) < EPS then return false end
   sh.d = d
   reaper.PreventUIRefresh(1)
+  local all_d = d
   for _, c in ipairs(sh.trims) do
+    local d = c.soft and item_limit(c, all_d) or all_d
     reaper.SetMediaItemInfo_Value(c.it, "D_LENGTH", c.L - d)
-    if sh.plain then reaper.SetMediaItemInfo_Value(c.it, "D_POSITION", c.P + d) end
+    if sh.plain or sh.endmode then reaper.SetMediaItemInfo_Value(c.it, "D_POSITION", c.P + d) end
     for _, t in ipairs(c.takes) do
       local set = t.off + d * t.rate                       -- (the start in source moves with the trim)
       if c.loop and t.srclen > 0 then set = set % t.srclen end
@@ -1205,8 +1350,10 @@ local function apply(d, no_redraw)
     -- (no snap offset set: it stays at the left edge; one you set stays on its spot in the audio)
     if c.snapoff > EPS then reaper.SetMediaItemInfo_Value(c.it, "D_SNAPOFFSET", math.max(0, c.snapoff - d)) end
   end
-  for _, m in ipairs(sh.movers) do reaper.SetMediaItemInfo_Value(m.it, "D_POSITION", m.p - d) end
-  for _, en in ipairs(sh.envs) do apply_env_items(en, d) end
+  for _, m in ipairs(sh.movers) do reaper.SetMediaItemInfo_Value(m.it, "D_POSITION", m.p + sh.dir * d) end
+  for _, en in ipairs(sh.envs) do
+    if sh.endmode then apply_env_end(en, d) else apply_env_items(en, d) end
+  end
   for _, m in ipairs(sh.markers) do
     local a, b = mark_place(m.pos, d), m.isrgn and mark_place(m.rend, d) or 0
     if m.isrgn and b < a then b = a end
@@ -1235,14 +1382,14 @@ end
 -- closer to the edge, so it isn't a target. Without ripple (plain: the edge moves, as REAPER's
 -- own drag): markers, region edges, time selection, edit cursor, other items' edges and snap
 -- offsets nearby, as REAPER's
-function snap_targets(grabbed, moving, flags, rip)
+function snap_targets(grabbed, moving, flags, rip, skip_before)
   local list = {}
   if rip then
     if flags & 16 ~= 0 then
       local M = rip.mark_m or 0
       for _, mk in ipairs(rip.markers) do
-        if mk.pos >= M - TOL then list[#list + 1] = mk.pos end
-        if mk.isrgn and mk.rend >= M - TOL then list[#list + 1] = mk.rend end
+        if mk.pos > M + TOL then list[#list + 1] = mk.pos end
+        if mk.isrgn and mk.rend > M + TOL then list[#list + 1] = mk.rend end
       end
     end
     if flags & 128 ~= 0 then
@@ -1265,8 +1412,8 @@ function snap_targets(grabbed, moving, flags, rip)
     while true do
       local ok, isrgn, pos, rend = reaper.EnumProjectMarkers3(0, i)
       if ok == 0 then break end
-      list[#list + 1] = pos
-      if isrgn then list[#list + 1] = rend end
+      if not skip_before or pos >= skip_before - TOL then list[#list + 1] = pos end
+      if isrgn and (not skip_before or rend >= skip_before - TOL) then list[#list + 1] = rend end
       i = i + 1
     end
     local ts, te = reaper.GetSet_LoopTimeRange(false, false, 0, 0, false)
@@ -1468,7 +1615,7 @@ local function trim_update(mx)
       guide(snapped and sh.gP or nil)   -- (the line at the edge, which the view keeps under the mouse)
     else
       apply(clamp(d))
-      guide(snapped and (sh.plain and s_ or sh.gP) or nil)   -- (in a ripple: at the edge, where the target arrived)
+      guide(snapped and ((sh.plain or sh.endmode) and s_ or sh.gP) or nil)   -- (in a ripple: at the edge, where the target arrived)
     end
   end
   if sh.outline then RTcore.outline("leftedge", sh.outline) end   -- (drawn right as the edge moves)

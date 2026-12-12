@@ -32,8 +32,8 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1204.1318" author="Brendan Baker" time="2026-12-04T18:19:01Z">
-        <changelog><![CDATA[v3.07 - December 4, 2026
+      <version name="3.2026.1212.1418" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
         <source file="ReaTooled/Config/keymap.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Data/ReaTooled/Config/keymap.ini</source>
@@ -44,7 +44,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
         <source file="ReaTooled/Config/themeconfig.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Data/ReaTooled/Config/themeconfig.ini</source>
         <source file="ReaTooled/Config/theme.txt">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Data/ReaTooled/Config/theme.txt</source>
         <source file="ReaTooled/Config/extstate.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Data/ReaTooled/Config/extstate.ini</source>
-        <source file="ReaTooled/Config/version.txt">https://github.com/BPBaker/ReaTooled/releases/download/v3.2026.1204.1318/installs.txt</source>
+        <source file="ReaTooled/Config/version.txt">https://github.com/BPBaker/ReaTooled/releases/download/v3.2026.1212.1418/installs.txt</source>
         <source file="ReaTooled/Config/reaper_sections.ini">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Data/ReaTooled/Config/reaper_sections.ini</source>
         <source file="ReaTooled/Config/reaper_sections_rules.txt">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Data/ReaTooled/Config/reaper_sections_rules.txt</source>
         <source file="ReaTooled/Config/update_rules.txt">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Data/ReaTooled/Config/update_rules.txt</source>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1204.1318" author="Brendan Baker" time="2026-12-04T18:19:01Z">
+      <version name="3.2026.1212.1418" author="Brendan Baker" time="2026-12-12T19:18:44Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -175,6 +175,38 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
     </reapack>
   </category>
   <category name="Edit">
+    <reapack name="ReaTooled Click to Move Items" type="script" desc="ReaTooled Click to Move Items">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 Includes:\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Click to move item start to selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Click to move item end to selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Click to move item snap offset to selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Click to copy item start to selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Click to copy item end to selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Click to copy item snap offset to selection start\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.14" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[ReaTooled_Click to move item lib: With the Link toggle off, the loop points and time selection are kept as they were
+ReaTooled_Click to move item start to selection start: Uses the time selection by default; SELECTION = "loop" uses the loop points
+ReaTooled_Click to move item end to selection start: The item's end goes to the selection START, as Pro Tools does (END_TO = "end": the selection end)
+ReaTooled_Click to move item snap offset to selection start: Uses the time selection by default; SELECTION = "loop" uses the loop points
+ReaTooled_Click to copy item start to selection start: Uses the time selection by default; SELECTION = "loop" uses the loop points
+ReaTooled_Click to copy item end to selection start: The item's end goes to the selection START, as Pro Tools does (END_TO = "end": the selection end)
+ReaTooled_Click to copy item snap offset to selection start: Uses the time selection by default; SELECTION = "loop" uses the loop points]]></changelog>
+        <source file="ReaTooled_Click to move item lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Click%20to%20move%20item%20lib.lua</source>
+        <source file="ReaTooled_Click to move item start to selection start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Click%20to%20move%20item%20start%20to%20selection%20start.lua</source>
+        <source file="ReaTooled_Click to move item end to selection start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Click%20to%20move%20item%20end%20to%20selection%20start.lua</source>
+        <source file="ReaTooled_Click to move item snap offset to selection start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Click%20to%20move%20item%20snap%20offset%20to%20selection%20start.lua</source>
+        <source file="ReaTooled_Click to copy item start to selection start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Click%20to%20copy%20item%20start%20to%20selection%20start.lua</source>
+        <source file="ReaTooled_Click to copy item end to selection start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Click%20to%20copy%20item%20end%20to%20selection%20start.lua</source>
+        <source file="ReaTooled_Click to copy item snap offset to selection start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Click%20to%20copy%20item%20snap%20offset%20to%20selection%20start.lua</source>
+      </version>
+    </reapack>
     <reapack name="ReaTooled Smart Nudge" type="script" desc="ReaTooled Smart Nudge">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
@@ -736,8 +768,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.0" author="Brendan Baker" time="2026-11-05T20:03:31Z">
-        <changelog><![CDATA[First version]]></changelog>
+      <version name="1.1" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Without ReaTooled Smart Nudge installed: says so (it needs its core) instead of an error]]></changelog>
         <source file="ReaTooled_Nudge left by next larger setting.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Nudge%20left%20by%20next%20larger%20setting.lua</source>
       </version>
     </reapack>
@@ -763,8 +795,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.0" author="Brendan Baker" time="2026-11-05T20:03:31Z">
-        <changelog><![CDATA[First version]]></changelog>
+      <version name="1.1" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Without ReaTooled Smart Nudge installed: says so (it needs its core) instead of an error]]></changelog>
         <source file="ReaTooled_Nudge right by next larger setting.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Edit/ReaTooled_Nudge%20right%20by%20next%20larger%20setting.lua</source>
       </version>
     </reapack>
@@ -1261,6 +1293,36 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
     </reapack>
   </category>
   <category name="Mouse Actions">
+    <reapack name="ReaTooled_MIDI editor note zoom (mousewheel).lua" type="script" desc="ReaTooled - MIDI editor: zoom notes (vertically) by mousewheel">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Zoom the MIDI editor's notes with the mousewheel, as Pro Tools does\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 For a MIDI editor mousewheel shortcut (ReaTooled: Cmd+Option+Shift+wheel, Windows: Ctrl+Alt+Shift+wheel). Wheel up zooms the notes out, down zooms them in, as in Pro Tools. Its direction doesn't flip with natural scrolling (automatic, as ReaTooled's other wheel scripts).\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.3" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Smoother: wheel movement adds up and each step comes when enough has built up, so a slow swipe zooms slowly and a fast one quickly (1.2 dropped events to slow it down)]]></changelog>
+        <source file="ReaTooled_MIDI editor note zoom (mousewheel).lua" main="midi_editor">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Mouse%20Actions/ReaTooled_MIDI%20editor%20note%20zoom%20%28mousewheel%29.lua</source>
+      </version>
+    </reapack>
+    <reapack name="ReaTooled_MIDI editor zoom horizontally (mousewheel).lua" type="script" desc="ReaTooled - MIDI editor: zoom horizontally by mousewheel">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Zoom the MIDI editor in and out horizontally with the mousewheel\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 For a MIDI editor mousewheel shortcut (ReaTooled: Option+wheel, Windows: Alt+wheel). Wheel up zooms in, down zooms out, as ReaTooled's timeline zoom. Its direction doesn't flip with natural scrolling (automatic, as ReaTooled's other wheel scripts).\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.0" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[First version (wheel movement adds up, as note zoom 1.3)]]></changelog>
+        <source file="ReaTooled_MIDI editor zoom horizontally (mousewheel).lua" main="midi_editor">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Mouse%20Actions/ReaTooled_MIDI%20editor%20zoom%20horizontally%20%28mousewheel%29.lua</source>
+      </version>
+    </reapack>
     <reapack name="ReaTooled_Mousewheel adjust pitch of item under cursor.lua" type="script" desc="Adjust Item Pitch by Mousewheel (ReaTooled Compatible)">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
@@ -1270,12 +1332,12 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.1" author="Brendan Baker">
-        <changelog><![CDATA[Added support for ReaTooled inversion ExtState]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Automatic direction (follows macOS natural scrolling as it changes); one gesture, one action]]></changelog>
         <source file="ReaTooled_Mousewheel adjust pitch of item under cursor.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Mouse%20Actions/ReaTooled_Mousewheel%20adjust%20pitch%20of%20item%20under%20cursor.lua</source>
       </version>
     </reapack>
-    <reapack name="ReaTooled_Mousewheel to change take volume for selected items.lua" type="script" desc="@description Adjust Take Volume by Mousewheel">
+    <reapack name="ReaTooled_Mousewheel to change take volume for selected items.lua" type="script" desc="Adjust Take Volume by Mousewheel">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
@@ -1284,8 +1346,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.1" author="Brendan Baker">
-        <changelog><![CDATA[Made mousewheel direction invertable via Script: ReaTooled_Invert mousewheel direction (for natural scrolling).lua]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Automatic direction (follows macOS natural scrolling as it changes: wheel up always raises the volume, as Pro Tools' clip gain); one gesture, one action]]></changelog>
         <source file="ReaTooled_Mousewheel to change take volume for selected items.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Mouse%20Actions/ReaTooled_Mousewheel%20to%20change%20take%20volume%20for%20selected%20items.lua</source>
       </version>
     </reapack>
@@ -1298,19 +1360,19 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.1" author="Brendan Baker">
-        <changelog><![CDATA[Added ReaTooled mousewheel inversion support]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Automatic direction (follows macOS natural scrolling as it changes); one gesture, one action]]></changelog>
         <source file="ReaTooled_Mousewheel to zoom items peaks view gain.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Mouse%20Actions/ReaTooled_Mousewheel%20to%20zoom%20items%20peaks%20view%20gain.lua</source>
       </version>
     </reapack>
   </category>
   <category name="Startup">
-    <reapack name="reaper_reatooled.ext" type="extension" desc="ReaTooled Starter (starts Set up ReaTooled on the first launch)">
+    <reapack name="reaper_reatooled.ext" type="extension" desc="ReaTooled extension (Extensions &gt; ReaTooled menu, setup on the first launch, Windows key fixes)">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
-{\pard \ql \f0 \sa180 \li0 \fi0 Starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's own REAPER extension (formerly "ReaTooled Starter"). It adds the Extensions > ReaTooled menu and starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand. On Windows, it also keeps the Start menu closed after Windows key + click in REAPER, and makes sure REAPER's Windows key shortcuts reach REAPER instead of Windows.\par}
 }]]></description>
       </metadata>
       <version name="1.9" author="Brendan Baker" time="2026-12-04T01:02:21Z">
@@ -1336,7 +1398,9 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.71" author="Brendan Baker" time="2026-12-04T17:50:01Z">
+      <version name="2.4.72" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[ReaTooled_Dependencies lib: M.restart_reaper(): quits REAPER (it asks about unsaved work first) and opens the same copy again, with a small helper that waits for it to quit (found the way Set up's helper finds it). If REAPER doesn't quit, the helper stops and nothing reopens
+ReaTooled_Set up ReaTooled: Script settings: the Windows key choices (WinKeyAll, WinKeyStartMenu) are never taken from the configuration either (each person's own)]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>
@@ -1413,8 +1477,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
       </version>
     </reapack>
     <reapack name="ReaTooled_Invert mousewheel direction (for natural scrolling).lua" type="script" desc="Toggle ReaTooled Mousewheel Inversion">
-      <version name="1.1" author="Brendan Baker">
-        <changelog><![CDATA[Message uses the same words as "Scrolling and zooming" (Standard / Reversed)]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Switches the wheel scripts from Automatic to the chosen direction (Standard / Reversed)]]></changelog>
         <source file="ReaTooled_Invert mousewheel direction (for natural scrolling).lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Toggles/ReaTooled_Invert%20mousewheel%20direction%20%28for%20natural%20scrolling%29.lua</source>
       </version>
     </reapack>
@@ -1445,8 +1509,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.10" author="Brendan Baker" time="2026-11-24T03:08:03Z">
-        <changelog><![CDATA[Layered Editing: REAPER keeps the option itself ("Trim content behind media items when editing"), so the recall no longer changes it; it only starts the button's sync. (It used to toggle the option when a check of its own disagreed, so after a restart the button could take two clicks to match)]]></changelog>
+      <version name="1.12" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[If the Actions list was open when REAPER started, it's closed and opened again once ReaTooled Shortcuts are back on, so it shows "Main (ReaTooled)" instead of "Main"]]></changelog>
         <source file="ReaTooled_Recall ReaTooled Button States.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Toggles/ReaTooled_Recall%20ReaTooled%20Button%20States.lua</source>
       </version>
     </reapack>
@@ -1563,8 +1627,8 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.2" author="Brendan Baker">
-        <changelog><![CDATA[Replace marker-lock actions with native toggle 43690; robust toolbar sync]]></changelog>
+      <version name="1.3" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Read REAPER's option from the main section, so the toggle is right when run from any section]]></changelog>
         <source file="ReaTooled_Toggle Markers Follow Ripple All vs Locked.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Toggles/ReaTooled_Toggle%20Markers%20Follow%20Ripple%20All%20vs%20Locked.lua</source>
       </version>
     </reapack>
@@ -1607,12 +1671,12 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab Cmd+drag (Ctrl+drag on Windows) a left edge: the same, rippling all tracks (REAPER switches to ripple all while Cmd is held on the edge, and back after).\par}
 {\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab Butt joints, right edges, other modifier keys and plain clicks: as usual.\par}
 {\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab The view follows the drag (VIEW_FOLLOWS, on): the edge stays where it is on the timeline, and the view scrolls with the mouse so the edge stays under it and the audio after it stays put on screen, as in a plain trim. Past the arrange's left or right side the edge stays in sight there and the trim carries on by itself, faster the further past the mouse is (as REAPER's own edge drag scrolls). Off: the view stays put.\par}
-{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab Trim Tool: in a ripple mode it hands left-edge trims (and left-side body drags) to this script; the trim then ends as the Trim Tool's own (selection, cursor, outline). Which items are trimmed: the grabbed one; if it's selected, the overlapping selected item on each other track; item groups; on grouped tracks (media editing), an item starting at the same time. In ripple all, as REAPER's own ripple, nothing more (select or group items to trim them together). Locked items are never trimmed or moved. What follows, as REAPER's own right-edge ripple: what reaches past the trimmed item's right edge (items after it, butted or crossfaded into it), on its track, on grouped tracks (per track) and every track (ripple all). Items inside it, and items that started earlier and run across, stay put. With auto-crossfade on, overlaps the drag makes get crossfades, live (content behind is never trimmed, as REAPER's own ripple); markers with "Ripple edit all affects regions/markers"; automation with "Move envelope points with media items". Take envelopes, stretch markers and snap offsets stay with the audio. Snaps as REAPER's own edge drag (a line shows what it snapped to). Esc cancels; one undo step ("Resize media items"). Remembered when REAPER restarts (Recall ReaTooled Button States; on its own, without the rest of ReaTooled, add it to REAPER's startup actions). Works on its own too: it needs only the js_ReaScriptAPI extension. The rules: "Left edge ripple - design rules.md".\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab Trim Tool: in a ripple mode it hands left-edge trims (and left-side body drags) to this script; the trim then ends as the Trim Tool's own (selection, cursor, outline). Which items are trimmed: the grabbed one; if it's selected, the overlapping selected item on each other track; item groups; on grouped tracks (media editing), and on every track in ripple all, an item starting at the same time (each only as far as it can go). Locked items are never trimmed or moved. What follows keeps in sync with the trimmed audio: the trim cuts out the front of the item and everything after closes up, so every item starting after the trimmed item's start moves (under it too, on any lane), on its track, on grouped tracks (per track) and every track (ripple all; measured from the grabbed item's start on tracks without a trimmed item). Items that started earlier and run across stay put (they can't move without being cut). With auto-crossfade on, overlaps the drag makes get crossfades, live (content behind is never trimmed, as REAPER's own ripple); markers with "Ripple edit all affects regions/markers"; automation with "Move envelope points with media items". Take envelopes, stretch markers and snap offsets stay with the audio. Snaps as REAPER's own edge drag (a line shows what it snapped to). Esc cancels; one undo step ("Resize media items"). Remembered when REAPER restarts (Recall ReaTooled Button States; on its own, without the rest of ReaTooled, add it to REAPER's startup actions). Works on its own too: it needs only the js_ReaScriptAPI extension. The rules: "Left edge ripple - design rules.md".\par}
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.50" author="Brendan Baker" time="2026-12-04T05:28:26Z">
-        <changelog><![CDATA[Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so it looks as it does on a Mac]]></changelog>
+      <version name="1.52" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[New setting ANCHOR, "end" by default: the left edge follows the mouse (the item's audio and everything after it stay put on the timeline) and what's before it slides right to close up. "start": as 1.51 (the item's start stays put, what's after it slides left, the view following the drag)]]></changelog>
         <source file="ReaTooled_Toggle Ripple edit when editing media item left edges.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Toggles/ReaTooled_Toggle%20Ripple%20edit%20when%20editing%20media%20item%20left%20edges.lua</source>
       </version>
     </reapack>
@@ -1679,8 +1743,9 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="7.16.12" author="Brendan Baker" time="2026-12-04T05:28:26Z">
-        <changelog><![CDATA[ReaTooled_Tools lib: Windows and Linux: the yellow outline is thicker on a scaled screen (150%, 200%), so it looks as it does on a Mac (macOS doubles it on Retina by itself)]]></changelog>
+      <version name="7.16.13" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Default Multi Tool (Smart)_ReaTooled: Pro Tools' Control-click family on an item's lower half: Control moves the item's start to the selection start (the loop, or the edit cursor), Cmd+Control its end to the selection end, Control+Shift its snap offset (sync point) to the selection start; with Option, a copy. The top half keeps its take marker clicks
+Move Tool (Grabber)_ReaTooled: Pro Tools' Control-click family on items (both halves): Control moves the item's start to the selection start (the loop, or the edit cursor), Cmd+Control its end to the selection end, Control+Shift its snap offset (sync point) to the selection start; with Option, a copy. They replace the take marker clicks here (still on the Multi tool's top half and the Selector)]]></changelog>
         <source file="Default Multi Tool (Smart)_ReaTooled.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tools/Default%20Multi%20Tool%20%28Smart%29_ReaTooled.lua</source>
         <source file="Move Tool (Grabber)_ReaTooled.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tools/Move%20Tool%20%28Grabber%29_ReaTooled.lua</source>
         <source file="Pencil Tool_ReaTooled.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tools/Pencil%20Tool_ReaTooled.lua</source>
@@ -1704,6 +1769,26 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
     </reapack>
   </category>
   <category name="Tracks">
+    <reapack name="ReaTooled Track Inactive" type="script" desc="ReaTooled Track Inactive">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 Includes:\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Toggle selected tracks inactive (like Pro Tools "Make Inactive")\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Hide and make selected tracks inactive\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.1" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[ReaTooled_Track inactive lib: From "Toggle selected tracks inactive" 1.1, plus hiding
+ReaTooled_Toggle selected tracks inactive: Also bypasses the track's FX chain, and puts the bypass back when made active. The work is now in "Track inactive lib", shared with "Hide and make selected tracks inactive"
+ReaTooled_Hide and make selected tracks inactive: Initial version]]></changelog>
+        <source file="ReaTooled_Track inactive lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tracks/ReaTooled_Track%20inactive%20lib.lua</source>
+        <source file="ReaTooled_Toggle selected tracks inactive.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tracks/ReaTooled_Toggle%20selected%20tracks%20inactive.lua</source>
+        <source file="ReaTooled_Hide and make selected tracks inactive.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tracks/ReaTooled_Hide%20and%20make%20selected%20tracks%20inactive.lua</source>
+      </version>
+    </reapack>
     <reapack name="ReaTooled_Decrease selected track heights.lua" type="script" desc="ReaTooled - Decrease selected track heights">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
@@ -1718,6 +1803,21 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
       <version name="1.1" author="Brendan Baker" time="2026-11-20T18:36:37Z">
         <changelog><![CDATA[First version: uses the track's own height (not counting envelope lanes), gives folder tracks their own minimum correctly, and works without a track selection.]]></changelog>
         <source file="ReaTooled_Decrease selected track heights.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tracks/ReaTooled_Decrease%20selected%20track%20heights.lua</source>
+      </version>
+    </reapack>
+    <reapack name="ReaTooled_Hide selected tracks.lua" type="script" desc="ReaTooled - Hide selected tracks">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Hide tracks, like Pro Tools' "Hide"\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Works on the selected tracks, or the track under the mouse if none are selected. Hides them in the arrange view and the mixer, and deselects them so later edits don't reach tracks you can't see. To show them again: Track Manager, or "Show all tracks".\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.0" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Initial version]]></changelog>
+        <source file="ReaTooled_Hide selected tracks.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tracks/ReaTooled_Hide%20selected%20tracks.lua</source>
       </version>
     </reapack>
     <reapack name="ReaTooled_Increase selected track heights.lua" type="script" desc="ReaTooled - Increase selected track heights">
@@ -1736,23 +1836,34 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
         <source file="ReaTooled_Increase selected track heights.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tracks/ReaTooled_Increase%20selected%20track%20heights.lua</source>
       </version>
     </reapack>
-    <reapack name="ReaTooled_Toggle selected tracks inactive.lua" type="script" desc="ReaTooled - Toggle selected tracks inactive (like Pro Tools &quot;Make Inactive&quot;)">
+  </category>
+  <category name="Transport">
+    <reapack name="ReaTooled Play Around Edit Selection" type="script" desc="ReaTooled Play Around Edit Selection">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
-{\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Make tracks inactive and active again, like Pro Tools\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 Works on the selected tracks, or the track under the mouse if none are selected. Making a track inactive sets all its FX offline (track FX and input FX, which frees their CPU and memory), mutes it (which silences its sends too), disarms recording and turns the track grey. Running it again puts everything back exactly as it was: FX that were already offline stay offline, and the track's mute, record arm and colour come back. Only REAPER's own track settings are used, so the project stays a normal REAPER project. Without ReaTooled, an inactive track simply looks muted and grey with its FX offline. If some of the tracks are inactive and some aren't, all of them are made active. The track stays visible; hide it as usual if you want.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 Includes:\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play to the edit selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play from the edit selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play to the edit selection end\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play from the edit selection end\par}
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.0" author="Brendan Baker">
-        <changelog><![CDATA[Initial version]]></changelog>
-        <source file="ReaTooled_Toggle selected tracks inactive.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Tracks/ReaTooled_Toggle%20selected%20tracks%20inactive.lua</source>
+      <version name="1.0" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[ReaTooled_Play around edit selection lib: Initial version
+ReaTooled_Play to edit start: Initial version
+ReaTooled_Play from edit start: Initial version
+ReaTooled_Play to edit end: Initial version
+ReaTooled_Play from edit end: Initial version]]></changelog>
+        <source file="ReaTooled_Play around edit selection lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Transport/ReaTooled_Play%20around%20edit%20selection%20lib.lua</source>
+        <source file="ReaTooled_Play to edit start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Transport/ReaTooled_Play%20to%20edit%20start.lua</source>
+        <source file="ReaTooled_Play from edit start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Transport/ReaTooled_Play%20from%20edit%20start.lua</source>
+        <source file="ReaTooled_Play to edit end.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Transport/ReaTooled_Play%20to%20edit%20end.lua</source>
+        <source file="ReaTooled_Play from edit end.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Transport/ReaTooled_Play%20from%20edit%20end.lua</source>
       </version>
     </reapack>
-  </category>
-  <category name="Transport">
     <reapack name="ReaTooled_Go to marker by number (keypad . number .).lua" type="script" desc="ReaTooled - Go to marker by number (keypad . number .)">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
@@ -1794,8 +1905,8 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.1" author="Brendan Baker" time="2026-11-30T23:29:46Z">
-        <changelog><![CDATA[First version: Yes installs it, then smandrap's donation page opens]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Works without ReaTooled too (only ReaPack needed): it adds smandrap's repository and opens ReaPack's package browser on it, to install from there]]></changelog>
         <source file="ReaTooled_Open AAF file.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Utilities/ReaTooled_Open%20AAF%20file.lua</source>
       </version>
     </reapack>
@@ -1809,8 +1920,8 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.1" author="Brendan Baker" time="2026-11-30T23:29:46Z">
-        <changelog><![CDATA[First version: Yes installs it, then Daniel's donation page opens]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Without ReaTooled: ReaPack's package browser shows just Daniel's two packages (the extension and its plug-in placeholder), not all of his repository]]></changelog>
         <source file="ReaTooled_Open Pro Tools session.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Utilities/ReaTooled_Open%20Pro%20Tools%20session.lua</source>
       </version>
     </reapack>
@@ -1824,8 +1935,8 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.3.1" author="Brendan Baker" time="2026-11-29T01:14:52Z">
-        <changelog><![CDATA[The button that undoes your changes in this window says "Undo changes"]]></changelog>
+      <version name="1.6" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[The Windows key choice (1.5) moved to Shortcut conflicts]]></changelog>
         <source file="ReaTooled_Scrolling settings.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Utilities/ReaTooled_Scrolling%20settings.lua</source>
       </version>
     </reapack>
@@ -1835,12 +1946,12 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
 {\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
 \widowctrl\hyphauto
 {\pard \ql \f0 \sa180 \li0 \fi0 \b \fs28 Change your answers in the shortcut clash window\par}
-{\pard \ql \f0 \sa180 \li0 \fi0 When ReaTooled's shortcuts use keys you already use for something else, Set up asks which to keep, and updates remember what you chose (so you aren't asked again). This opens the same window with every key you were asked about, so you can change your mind either way: give a key you kept to ReaTooled, or give a key ReaTooled has back to your own action. Your settings are backed up first and REAPER restarts to finish, like an update.\par}
+{\pard \ql \f0 \sa180 \li0 \fi0 When ReaTooled's shortcuts use keys you already use for something else, Set up asks which to keep, and updates remember what you chose (so you aren't asked again). This opens the same window with every key you were asked about, so you can change your mind either way: give a key you kept to ReaTooled, or give a key ReaTooled has back to your own action. Your settings are backed up first and REAPER restarts to finish, like an update. On Windows, a small window comes first with the Windows key choice (what the ReaTooled extension does with Windows key combinations while REAPER is in front), which takes effect right away, and a button for the shortcut clash window.\par}
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.1" author="Brendan Baker" time="2026-12-03T18:17:30Z">
-        <changelog><![CDATA[Called "Shortcut conflicts" (also in Extensions > ReaTooled)]]></changelog>
+      <version name="1.2" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Windows: the Windows key choice: only REAPER's own Windows key shortcuts reach REAPER instead of Windows (suggested), or every Windows key combination]]></changelog>
         <source file="ReaTooled_Shortcut choices.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Utilities/ReaTooled_Shortcut%20choices.lua</source>
       </version>
     </reapack>
@@ -1890,8 +2001,8 @@ ReaTooled_Shuffle move (background): On its own (only the "ReaTooled Shuffle" pa
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.2" author="Brendan Baker">
-        <changelog><![CDATA[Switched to Command ID 1012/1011 for proper zoom control]]></changelog>
+      <version name="1.3" author="Brendan Baker" time="2026-12-12T19:18:44Z">
+        <changelog><![CDATA[Automatic direction (follows macOS natural scrolling as it changes: wheel up always zooms in, as Pro Tools); one gesture, one action (see the wheel direction block)]]></changelog>
         <source file="ReaTooled_Zoom Horizontally (Mousewheel).lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/main/Scripts/Zoom/ReaTooled_Zoom%20Horizontally%20%28Mousewheel%29.lua</source>
       </version>
     </reapack>

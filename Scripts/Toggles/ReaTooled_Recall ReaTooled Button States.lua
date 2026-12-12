@@ -1,12 +1,16 @@
 --[[
 -- @description ReaTooled - Recall ReaTooled Button States
--- @version 1.10
--- @date 2026.11.23
+-- @version 1.12
+-- @date 2026.12.12
 -- @author Brendan Baker
 -- @link http://brendanpatrickbaker.com/reatooled/
 -- @about
     # Recalls various ReaTooled Button States
 -- CHANGELOG
+-- v1.12 If the Actions list was open when REAPER started, it's closed and opened again once
+--      ReaTooled Shortcuts are back on, so it shows "Main (ReaTooled)" instead of "Main"
+-- v1.11 ReaTooled Shortcuts: turned on only if they aren't on already. (If the recall ran twice
+--      at startup, e.g. also from an SWS startup action, the second run turned them off again)
 -- v1.10 Layered Editing: REAPER keeps the option itself ("Trim content behind media items when
 --      editing"), so the recall no longer changes it; it only starts the button's sync. (It
 --      used to toggle the option when a check of its own disagreed, so after a restart the
@@ -112,8 +116,17 @@ if tonumber(reaper.GetExtState("ReaTooled", "HoverModeState")) == 1 then
 end
 
 -- REATOOLED SHORTCUTS (keymap on/off)
-if tonumber(reaper.GetExtState("ReaTooled", "ReaTooledKeymapOn")) == 1 then
+-- (only if they aren't on already: the toggle would turn them off)
+if tonumber(reaper.GetExtState("ReaTooled", "ReaTooledKeymapOn")) == 1
+   and REATOOLED_SHORTCUTS ~= 0 and reaper.GetToggleCommandStateEx(0, REATOOLED_SHORTCUTS) ~= 1 then
   run(REATOOLED_SHORTCUTS)
+  -- The Actions list, if REAPER opened it at startup, opened before the shortcuts were back on, so
+  -- it shows "Main". Opened again now, it shows "Main (ReaTooled)".
+  local SHOW_ACTIONS = 40605   -- Show action list
+  if reaper.GetToggleCommandState(SHOW_ACTIONS) == 1 then
+    run(SHOW_ACTIONS)                                   -- close
+    reaper.defer(function() run(SHOW_ACTIONS) end)      -- and open again
+  end
 end
 
 -- LAYERED EDITING: REAPER saves the option itself (41117, "Trim content behind media items

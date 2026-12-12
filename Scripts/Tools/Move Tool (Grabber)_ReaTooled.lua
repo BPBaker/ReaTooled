@@ -1,11 +1,15 @@
 -- @description ReaTooled - Move Tool
--- @version 1.10
+-- @version 1.11
 -- @date 2026.10.30
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
 --   # This script loads a set of mouse modifiers focusing on moving items, which gives similar functionality to ProTools' "Grabber Tool."
 -- CHANGELOG
+-- # v1.11 Pro Tools' Control-click family on items (both halves): Control moves the item's start to the
+--         selection start (the loop, or the edit cursor), Cmd+Control its end to the selection end,
+--         Control+Shift its snap offset (sync point) to the selection start; with Option, a copy.
+--         They replace the take marker clicks here (still on the Multi tool's top half and the Selector)
 -- # v1.10 A plain click on empty track space runs ReaTooled's "Empty track left click": it also clears razor areas, the time selection and track selection, and the loop points with Link Timeline and Edit Selection on
 -- # v1.9 Pressed together with another tool key (F6+F7, F7+F8, F6+F8), the Smart Tool is chosen, as in Pro Tools (ReaTooled_Tools lib.lua)
 -- # v1.8 Cmd+click or Option+click on the toolbar button shows a menu of the tool's options (Separation, Swap left and right drag) instead of choosing the tool
@@ -115,6 +119,32 @@ local function empty_track_click()
   return '1 m'
 end
 mouseMods.MM_CTX_TRACK_CLK[0] = empty_track_click()
+
+-- Pro Tools' Control-click family with the Grabber: ReaTooled's "Click to move/copy item"
+-- scripts, found by their files (a missing one leaves that click as it was). Mac Control =
+-- the Windows key, as Pro Tools' Start key
+local function edit_script(name)
+  local path = reaper.GetResourcePath():gsub("\\", "/") .. "/Scripts/ReaTooled/Edit/" .. name
+  if reaper.file_exists(path) then
+    local cmd = reaper.AddRemoveReaScript(true, 0, path, true) or 0
+    if cmd ~= 0 then return "_" .. reaper.ReverseNamedCommandLookup(cmd) end
+  end
+end
+local CLICK_TO = {
+  [8]  = "ReaTooled_Click to move item start to selection start.lua",         -- Control
+  [10] = "ReaTooled_Click to move item end to selection start.lua",             -- Cmd+Control
+  [9]  = "ReaTooled_Click to move item snap offset to selection start.lua",   -- Control+Shift
+  [12] = "ReaTooled_Click to copy item start to selection start.lua",         -- Control+Option
+  [14] = "ReaTooled_Click to copy item end to selection start.lua",             -- Cmd+Control+Option
+  [13] = "ReaTooled_Click to copy item snap offset to selection start.lua",   -- Control+Shift+Option
+}
+for mod, name in pairs(CLICK_TO) do
+  local action = edit_script(name)
+  if action then
+    mouseMods.MM_CTX_ITEM_CLK[mod] = action
+    mouseMods.MM_CTX_ITEMLOWER_CLK[mod] = action
+  end
+end
 
 for context, mods in pairs(mouseMods) do
   setModifiers(context, mods)
