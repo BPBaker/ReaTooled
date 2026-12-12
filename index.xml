@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1212.29" author="Brendan Baker" time="2026-12-12T05:29:19Z">
+      <version name="3.2026.1212.1203" author="Brendan Baker" time="2026-12-12T17:03:31Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1212.29" author="Brendan Baker" time="2026-12-12T05:29:19Z">
+      <version name="3.2026.1212.1203" author="Brendan Baker" time="2026-12-12T17:03:31Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1508,8 +1508,8 @@ ReaTooled_Click to copy item snap offset to selection start: Uses the time selec
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.11" author="Brendan Baker" time="2026-12-11T22:11:44Z">
-        <changelog><![CDATA[ReaTooled Shortcuts: turned on only if they aren't on already. (If the recall ran twice at startup, e.g. also from an SWS startup action, the second run turned them off again)]]></changelog>
+      <version name="1.12" author="Brendan Baker" time="2026-12-12T16:47:37Z">
+        <changelog><![CDATA[If the Actions list was open when REAPER started, it's closed and opened again once ReaTooled Shortcuts are back on, so it shows "Main (ReaTooled)" instead of "Main"]]></changelog>
         <source file="ReaTooled_Recall ReaTooled Button States.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Toggles/ReaTooled_Recall%20ReaTooled%20Button%20States.lua</source>
       </version>
     </reapack>
@@ -1837,6 +1837,32 @@ ReaTooled_Hide and make selected tracks inactive: Initial version]]></changelog>
     </reapack>
   </category>
   <category name="Transport">
+    <reapack name="ReaTooled Play Around Edit Selection" type="script" desc="ReaTooled Play Around Edit Selection">
+      <metadata>
+        <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}
+{\colortbl;\red255\green0\blue0;\red0\green0\blue255;}
+\widowctrl\hyphauto
+{\pard \ql \f0 \sa180 \li0 \fi0 Includes:\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play to the edit selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play from the edit selection start\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play to the edit selection end\par}
+{\pard \ql \f0 \sa60 \li360 \fi-360 \bullet \tx360\tab ReaTooled - Play from the edit selection end\par}
+}]]></description>
+        <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
+      </metadata>
+      <version name="1.0" author="Brendan Baker" time="2026-12-12T16:47:37Z">
+        <changelog><![CDATA[ReaTooled_Play around edit selection lib: Initial version
+ReaTooled_Play to edit start: Initial version
+ReaTooled_Play from edit start: Initial version
+ReaTooled_Play to edit end: Initial version
+ReaTooled_Play from edit end: Initial version]]></changelog>
+        <source file="ReaTooled_Play around edit selection lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Transport/ReaTooled_Play%20around%20edit%20selection%20lib.lua</source>
+        <source file="ReaTooled_Play to edit start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Transport/ReaTooled_Play%20to%20edit%20start.lua</source>
+        <source file="ReaTooled_Play from edit start.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Transport/ReaTooled_Play%20from%20edit%20start.lua</source>
+        <source file="ReaTooled_Play to edit end.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Transport/ReaTooled_Play%20to%20edit%20end.lua</source>
+        <source file="ReaTooled_Play from edit end.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Transport/ReaTooled_Play%20from%20edit%20end.lua</source>
+      </version>
+    </reapack>
     <reapack name="ReaTooled_Go to marker by number (keypad . number .).lua" type="script" desc="ReaTooled - Go to marker by number (keypad . number .)">
       <metadata>
         <description><![CDATA[{\rtf1\ansi\deff0{\fonttbl{\f0 \fswiss Helvetica;}{\f1 \fmodern Courier;}}

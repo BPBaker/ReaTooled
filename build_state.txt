@@ -83,7 +83,7 @@ Toggles/ReaTooled_Hover Edit Mode.lua	1.1	8bbf1827
 Toggles/ReaTooled_Invert mousewheel direction (for natural scrolling).lua	1.2	10da6853
 Toggles/ReaTooled_Link Track and Item and Razor Selection.lua	2.26	06a231ce
 Toggles/ReaTooled_Loudness normalize new items.lua	1.0	4f7959cd
-Toggles/ReaTooled_Recall ReaTooled Button States.lua	1.11	b2966a1b
+Toggles/ReaTooled_Recall ReaTooled Button States.lua	1.12	0252687f
 Toggles/ReaTooled_Recall ReaTooled Keymap State.lua	1.0	8f4e193a
 Toggles/ReaTooled_Synch razor areas on grouped items.lua	1.1	1a049470
 Toggles/ReaTooled_Toggle Edit Cursor follows Playback on Stop.lua	1.1	3b1cf1aa
@@ -103,6 +103,7 @@ Tracks/ReaTooled Track Inactive	1.1	f34611da
 Tracks/ReaTooled_Decrease selected track heights.lua	1.1	e3eed735
 Tracks/ReaTooled_Hide selected tracks.lua	1.0	5eabca8d
 Tracks/ReaTooled_Increase selected track heights.lua	1.1	f447135b
+Transport/ReaTooled Play Around Edit Selection	1.0	05ad07fb
 Transport/ReaTooled_Go to marker by number (keypad . number .).lua	1.1	c4a952d2
 Transport/ReaTooled_Play-Stop (with memory, edit-play toggles, and no undo).lua	2.7.8	706563b1
 Utilities/ReaTooled_Open AAF file.lua	1.2	b93f899d

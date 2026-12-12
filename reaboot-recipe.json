@@ -112,6 +112,7 @@
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Tracks/ReaTooled_Decrease%20selected%20track%20heights.lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Tracks/ReaTooled_Hide%20selected%20tracks.lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Tracks/ReaTooled_Increase%20selected%20track%20heights.lua",
+    "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Transport/ReaTooled%20Play%20Around%20Edit%20Selection",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Transport/ReaTooled_Go%20to%20marker%20by%20number%20(keypad%20.%20number%20.).lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Transport/ReaTooled_Play-Stop%20(with%20memory,%20edit-play%20toggles,%20and%20no%20undo).lua",
     "https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/index.xml#p=Utilities/ReaTooled_Open%20AAF%20file.lua",
