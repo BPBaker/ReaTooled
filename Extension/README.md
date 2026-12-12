@@ -1,4 +1,7 @@
-# ReaTooled Starter
+# ReaTooled extension
+
+(Called "ReaTooled Starter" before 2.1. The file and package names stay `reaper_reatooled`, so
+ReaPack updates it in place.)
 
 A tiny REAPER extension, installed by ReaBoot/ReaPack like SWS or ReaImGui.
 On the first start after installing, it starts **Set up ReaTooled** by itself,
@@ -25,6 +28,12 @@ so buyers don't need to import anything. After setup it does nothing.
   Start menu when the Windows key is let go. While REAPER is in front, it sends one press of an
   unused key code (0xE8) just before the Windows key is let go (a low-level keyboard hook on its own thread), the way AutoHotkey does it. REAPER
   still gets the Windows key. Off with the ExtState `ReaTooled/WinKeyStartMenu` = `on`.
+
+- Since 2.1, on Windows: REAPER's own Windows-key shortcuts that Windows would take first
+  (Win+1-5, Ctrl+Win+arrows ...) reach REAPER. While REAPER is in front, a key pressed with the
+  Windows key held that is a shortcut in `reaper-kb.ini` (read again when it changes) is kept
+  from Windows and handed to REAPER. Other Windows-key combinations still go to Windows. Off
+  (with the Start menu fix) with `ReaTooled/WinKeyStartMenu` = `on`.
 
 ## Changing it
 

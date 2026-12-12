@@ -1,4 +1,5 @@
-// ReaTooled Starter - a tiny REAPER extension that ReaBoot / ReaPack installs.
+// ReaTooled extension (called "ReaTooled Starter" before 2.1) - a small REAPER extension that
+// ReaBoot / ReaPack installs. (File and package names stay reaper_reatooled.)
 //
 // When REAPER starts and ReaTooled hasn't been set up yet, it starts
 // "Set up ReaTooled" (Scripts/ReaTooled/Startup/ReaTooled_Set up ReaTooled.lua),
@@ -34,8 +35,15 @@
 // code (0xE8, AutoHotkey's "menu mask key") and then the release, so Windows sees a combination
 // and leaves the Start menu closed. REAPER still gets the Windows key as a modifier; the extra
 // key is dropped before REAPER's shortcuts see it (REAPER's accelerator hook). Outside REAPER
-// nothing changes. Turn it off with the ExtState ReaTooled/WinKeyStartMenu = "on" (read when
-// REAPER starts).
+// nothing changes.
+// Since 2.1, the same hook also gets REAPER its Windows-key shortcuts that Windows would take
+// first (Win+1-5 for the taskbar, Ctrl+Win+arrows for virtual desktops ...): while a REAPER
+// window is in front, a key pressed with the Windows key held that is a shortcut in REAPER's
+// key map (reaper-kb.ini, read again whenever it changes) is kept from Windows and handed to
+// the REAPER window that has the keyboard, which runs its shortcut as usual. Windows key
+// combinations that aren't REAPER shortcuts still go to Windows. (Win+L and Ctrl+Alt+Del can't
+// be caught by any program.) Turn both off with the ExtState ReaTooled/WinKeyStartMenu = "on"
+// (read when REAPER starts).
 //
 // No REAPER SDK needed: the few declarations it uses are below.
 
@@ -327,7 +335,6 @@ static const ULONG_PTR RT_MARK = 0x52544B31;         // ("RTK1") marks the keys 
 static HANDLE g_hook_thread = nullptr;
 static DWORD g_hook_tid = 0;
 static HINSTANCE g_hinst = nullptr;
-static volatile LONG g_masks = 0;                    // (testing: ExtState ReaTooled/WinKeyMasks)
 
 static bool reaper_in_front() {
   HWND w = GetForegroundWindow();
@@ -337,25 +344,117 @@ static bool reaper_in_front() {
   return pid == GetCurrentProcessId();
 }
 
+// REAPER's Windows-key shortcuts: [modifiers][virtual key], modifiers = Shift 1, Ctrl 2, Alt 4
+// (the Windows key itself is always part of it). Filled on REAPER's thread from reaper-kb.ini.
+static volatile unsigned char g_win_short[8][256];
+static bool g_passed[256];             // keys handed to REAPER whose release goes there too
+
+static bool is_modifier(DWORD vk) {
+  switch (vk) {
+    case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT: case VK_CONTROL: case VK_LCONTROL:
+    case VK_RCONTROL: case VK_MENU: case VK_LMENU: case VK_RMENU: case VK_LWIN: case VK_RWIN:
+      return true;
+  }
+  return false;
+}
+static bool held(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
+
+// hand a key to the REAPER window that has the keyboard (REAPER still sees the Windows key
+// and the other modifiers held, so its key map finds the shortcut)
+static void pass_to_reaper(const KBDLLHOOKSTRUCT *k, bool up, bool alt) {
+  HWND fg = GetForegroundWindow();
+  if (!fg) return;
+  GUITHREADINFO gti = {};
+  gti.cbSize = sizeof gti;
+  HWND target = fg;
+  if (GetGUIThreadInfo(GetWindowThreadProcessId(fg, nullptr), &gti)) {
+    if (gti.hwndFocus) target = gti.hwndFocus;
+    else if (gti.hwndActive) target = gti.hwndActive;
+  }
+  LPARAM lp = 1 | ((LPARAM)(k->scanCode & 0xFF) << 16);
+  if (k->flags & LLKHF_EXTENDED) lp |= (LPARAM)1 << 24;
+  if (alt) lp |= (LPARAM)1 << 29;
+  if (up) lp |= ((LPARAM)1 << 30) | ((LPARAM)1 << 31);
+  UINT msg = up ? (alt ? WM_SYSKEYUP : WM_KEYUP) : (alt ? WM_SYSKEYDOWN : WM_KEYDOWN);
+  PostMessageW(target, msg, (WPARAM)k->vkCode, lp);
+}
+
 static LRESULT CALLBACK win_key_hook(int code, WPARAM wp, LPARAM lp) {
   if (code == HC_ACTION) {
     const KBDLLHOOKSTRUCT *k = (const KBDLLHOOKSTRUCT *)lp;
     bool up = (wp == WM_KEYUP || wp == WM_SYSKEYUP);
-    if (up && (k->vkCode == VK_LWIN || k->vkCode == VK_RWIN) && k->dwExtraInfo != RT_MARK &&
-        reaper_in_front()) {
-      // hold back this release: the unused key, then the release itself
-      INPUT in[3] = {};
-      for (int i = 0; i < 3; ++i) { in[i].type = INPUT_KEYBOARD; in[i].ki.dwExtraInfo = RT_MARK; }
-      in[0].ki.wVk = MASK_VK;
-      in[1].ki.wVk = MASK_VK; in[1].ki.dwFlags = KEYEVENTF_KEYUP;
-      in[2].ki.wVk = (WORD)k->vkCode; in[2].ki.dwFlags = KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY;
-      if (SendInput(3, in, sizeof(INPUT)) == 3) {
-        InterlockedIncrement(&g_masks);
+    DWORD vk = k->vkCode;
+    if (k->dwExtraInfo != RT_MARK && vk < 256) {
+      // a key handed to REAPER: its release goes there too
+      if (up && g_passed[vk]) {
+        g_passed[vk] = false;
+        pass_to_reaper(k, true, held(VK_MENU));
         return 1;
+      }
+      // Windows key + a REAPER shortcut key, with REAPER in front: to REAPER, not Windows
+      if (!up && !is_modifier(vk) && (held(VK_LWIN) || held(VK_RWIN))) {
+        bool alt = held(VK_MENU);
+        int mods = (held(VK_SHIFT) ? 1 : 0) | (held(VK_CONTROL) ? 2 : 0) | (alt ? 4 : 0);
+        if (g_win_short[mods][vk] && reaper_in_front()) {
+          g_passed[vk] = true;
+          pass_to_reaper(k, false, alt);
+          return 1;
+        }
+      }
+      // the Windows key let go with REAPER in front: no Start menu
+      if (up && (vk == VK_LWIN || vk == VK_RWIN) && reaper_in_front()) {
+        // hold back this release: the unused key, then the release itself
+        INPUT in[3] = {};
+        for (int i = 0; i < 3; ++i) { in[i].type = INPUT_KEYBOARD; in[i].ki.dwExtraInfo = RT_MARK; }
+        in[0].ki.wVk = MASK_VK;
+        in[1].ki.wVk = MASK_VK; in[1].ki.dwFlags = KEYEVENTF_KEYUP;
+        in[2].ki.wVk = (WORD)vk; in[2].ki.dwFlags = KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY;
+        if (SendInput(3, in, sizeof(INPUT)) == 3) return 1;
       }
     }
   }
   return CallNextHookEx(nullptr, code, wp, lp);
+}
+
+// Read REAPER's Windows-key shortcuts from reaper-kb.ini (on REAPER's thread, about once a
+// second, only when the file has changed). KEY lines: KEY <flags> <key> <command> <section>;
+// flags: 1 virtual key, 4 Shift, 8 Ctrl, 16 Alt, 32 Windows key (255 = mousewheel). A
+// command of 0 is a shortcut switched off.
+static FILETIME g_kb_time = {};
+static int g_kb_ticks = 0;
+static void read_win_shortcuts() {
+  if (!GetResourcePath) return;
+  std::string path = std::string(GetResourcePath()) + "\\reaper-kb.ini";
+  int n = MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, nullptr, 0);
+  if (n <= 0) return;
+  std::wstring w(n, L'\0');
+  MultiByteToWideChar(CP_UTF8, 0, path.c_str(), -1, &w[0], n);
+  WIN32_FILE_ATTRIBUTE_DATA fa;
+  if (!GetFileAttributesExW(w.c_str(), GetFileExInfoStandard, &fa)) return;
+  if (CompareFileTime(&fa.ftLastWriteTime, &g_kb_time) == 0) return;
+  FILE *f = _wfopen(w.c_str(), L"rb");
+  if (!f) return;
+  g_kb_time = fa.ftLastWriteTime;
+  static unsigned char table[8][256];
+  memset(table, 0, sizeof table);
+  char line[1024];
+  while (fgets(line, sizeof line, f)) {
+    if (strncmp(line, "KEY ", 4)) continue;
+    int flags = 0, key = 0;
+    char cmd[256] = "";
+    if (sscanf(line + 4, "%d %d %255s", &flags, &key, cmd) != 3) continue;
+    if (flags == 255 || !(flags & 1) || !(flags & 32) || key <= 0 || key > 255) continue;
+    if (!strcmp(cmd, "0")) continue;
+    int mods = ((flags & 4) ? 1 : 0) | ((flags & 8) ? 2 : 0) | ((flags & 16) ? 4 : 0);
+    table[mods][key] = 1;
+  }
+  fclose(f);
+  for (int m = 0; m < 8; ++m)
+    for (int v = 0; v < 256; ++v) g_win_short[m][v] = table[m][v];
+}
+static void win_key_timer() {
+  if (g_kb_ticks++ % 30) return;
+  read_win_shortcuts();
 }
 
 static DWORD WINAPI win_key_thread(LPVOID) {
@@ -376,24 +475,14 @@ static int win_key_accel(MSG *msg, accelerator_register_t *ctx) {
 }
 static accelerator_register_t g_win_accel = { win_key_accel, true, nullptr };
 
-// (testing) the count, written now and then on REAPER's own thread
-static LONG g_masks_written = 0;
-static void win_key_timer() {
-  LONG n = g_masks;
-  if (n == g_masks_written || !SetExtState) return;
-  g_masks_written = n;
-  char buf[32];
-  snprintf(buf, sizeof buf, "%ld", n);
-  SetExtState(SECTION, "WinKeyMasks", buf, true);
-}
-
 static void win_key_start(reaper_plugin_info_t *rec, void *hinst) {
   const char *opt = GetExtState ? GetExtState(SECTION, "WinKeyStartMenu") : nullptr;
   if (opt && !strcmp(opt, "on")) return;
   g_hinst = (HINSTANCE)hinst;
   if (!rec->Register("<accelerator", (void *)&g_win_accel)) rec->Register("accelerator", (void *)&g_win_accel);
-  g_hook_thread = CreateThread(nullptr, 0, win_key_thread, nullptr, 0, &g_hook_tid);
+  read_win_shortcuts();
   rec->Register("timer", (void *)win_key_timer);
+  g_hook_thread = CreateThread(nullptr, 0, win_key_thread, nullptr, 0, &g_hook_tid);
 }
 
 static void win_key_stop() {
