@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Open Pro Tools session
--- @version 1.1
+-- @version 1.2
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -12,6 +12,8 @@
 --   is installed. Once it's installed, this opens REAPER's "Open project" window, where
 --   Pro Tools sessions can be chosen.
 -- @changelog
+--   v1.2 Without ReaTooled: ReaPack's package browser shows just Daniel's two packages (the
+--        extension and its plug-in placeholder), not all of his repository
 --   v1.1 Works without ReaTooled too (only ReaPack needed): it adds Daniel's repository and
 --        opens ReaPack's package browser on it, to install from there
 --   v1.1 After installing: "Restart REAPER now?" Yes quits REAPER (it asks about unsaved work
@@ -95,10 +97,11 @@ local function install_with_reapack()
     end
     reaper.ReaPack_ProcessQueue(true)
   end
-  msg("ReaPack's package browser opens next, showing Open Pro Tools Session.\n\n" ..
+  msg("ReaPack's package browser opens next, showing Open Pro Tools Session and its plug-in placeholder.\n\n" ..
     "Right-click \"Open Pro Tools session\" and \"Pro Tools plug-in placeholder\" (the JSFX that keeps plug-in slots), choose Install, then click Apply.\n\n" ..
     "Then restart REAPER to start using it. Daniel's donation page opens in your browser too: please consider supporting his work!")
-  reaper.ReaPack_BrowsePackages("Daniel_")
+  -- (ReaPack's filter: just these two of Daniel's packages)
+  reaper.ReaPack_BrowsePackages("( Daniel_Open Pro Tools session ) OR ( Daniel_Pro Tools plug-in placeholder )")
   open_url(DONATE_URL)
 end
 

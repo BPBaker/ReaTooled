@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1212.1203" author="Brendan Baker" time="2026-12-12T17:03:31Z">
+      <version name="3.2026.1212.1255" author="Brendan Baker" time="2026-12-12T17:55:17Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1212.1203" author="Brendan Baker" time="2026-12-12T17:03:31Z">
+      <version name="3.2026.1212.1255" author="Brendan Baker" time="2026-12-12T17:55:17Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1919,8 +1919,8 @@ ReaTooled_Play from edit end: Initial version]]></changelog>
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.2" author="Brendan Baker" time="2026-12-11T05:28:28Z">
-        <changelog><![CDATA[Works without ReaTooled too (only ReaPack needed): it adds Daniel's repository and opens ReaPack's package browser on it, to install from there]]></changelog>
+      <version name="1.3" author="Brendan Baker" time="2026-12-12T17:55:17Z">
+        <changelog><![CDATA[Without ReaTooled: ReaPack's package browser shows just Daniel's two packages (the extension and its plug-in placeholder), not all of his repository]]></changelog>
         <source file="ReaTooled_Open Pro Tools session.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Utilities/ReaTooled_Open%20Pro%20Tools%20session.lua</source>
       </version>
     </reapack>
