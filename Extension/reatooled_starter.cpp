@@ -42,8 +42,8 @@
 // key map (reaper-kb.ini, read again whenever it changes) is kept from Windows and handed to
 // the REAPER window that has the keyboard, which runs its shortcut as usual. Windows key
 // combinations that aren't REAPER shortcuts still go to Windows. (Win+L and Ctrl+Alt+Del can't
-// be caught by any program.) While REAPER's shortcut window ("Keyboard/MIDI/OSC input", from
-// Add... in the Actions list) is in front, every Windows key combination goes to it, so new
+// be caught by any program.) While one of REAPER's shortcut windows ("Keyboard/MIDI/OSC input"
+// from Add... in the Actions list, or its find-a-shortcut window) is in front, every Windows key combination goes to it, so new
 // Windows key shortcuts can be made the usual way. ExtState ReaTooled/WinKeyAll = "1": REAPER
 // gets every Windows key combination while it's in front (off by default). Turn all of this
 // off with the ExtState ReaTooled/WinKeyStartMenu = "on" (read when REAPER starts).
@@ -54,6 +54,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <cwctype>
 #ifdef __APPLE__
   #include <dlfcn.h>
 #endif
@@ -393,7 +394,9 @@ static bool shortcut_window_in_front() {
   if (!w || !igwt) return false;
   wchar_t t[128] = L"";
   igwt(w, t, 128);
-  return wcsstr(t, L"Keyboard/MIDI") != nullptr;
+  for (wchar_t *c = t; *c; ++c) *c = (wchar_t)towlower(*c);
+  // the Add... window ("Keyboard/MIDI/OSC input") and the find-a-shortcut window
+  return wcsstr(t, L"keyboard/midi") || wcsstr(t, L"find shortcut") || wcsstr(t, L"find key");
 }
 
 static LRESULT CALLBACK win_key_hook(int code, WPARAM wp, LPARAM lp) {
