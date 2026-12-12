@@ -35,6 +35,11 @@ so buyers don't need to import anything. After setup it does nothing.
   from Windows and handed to REAPER. Other Windows-key combinations still go to Windows. Off
   (with the Start menu fix) with `ReaTooled/WinKeyStartMenu` = `on`.
 
+- Since 2.2: while REAPER's shortcut window ("Keyboard/MIDI/OSC input") is in front, every
+  Windows key combination goes to it, so new Windows key shortcuts can be made the usual way.
+  `ReaTooled/WinKeyAll` = `1`: REAPER gets every Windows key combination while it's in front
+  (off by default).
+
 ## Changing it
 
 1. Edit `reatooled_starter.cpp` and raise the number in `VERSION`.

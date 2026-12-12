@@ -42,8 +42,11 @@
 // key map (reaper-kb.ini, read again whenever it changes) is kept from Windows and handed to
 // the REAPER window that has the keyboard, which runs its shortcut as usual. Windows key
 // combinations that aren't REAPER shortcuts still go to Windows. (Win+L and Ctrl+Alt+Del can't
-// be caught by any program.) Turn both off with the ExtState ReaTooled/WinKeyStartMenu = "on"
-// (read when REAPER starts).
+// be caught by any program.) While REAPER's shortcut window ("Keyboard/MIDI/OSC input", from
+// Add... in the Actions list) is in front, every Windows key combination goes to it, so new
+// Windows key shortcuts can be made the usual way. ExtState ReaTooled/WinKeyAll = "1": REAPER
+// gets every Windows key combination while it's in front (off by default). Turn all of this
+// off with the ExtState ReaTooled/WinKeyStartMenu = "on" (read when REAPER starts).
 //
 // No REAPER SDK needed: the few declarations it uses are below.
 
@@ -379,6 +382,20 @@ static void pass_to_reaper(const KBDLLHOOKSTRUCT *k, bool up, bool alt) {
   PostMessageW(target, msg, (WPARAM)k->vkCode, lp);
 }
 
+static volatile bool g_win_all = false;   // ExtState ReaTooled/WinKeyAll = "1"
+
+// REAPER's shortcut window in front? (read without sending it a message, so a busy REAPER
+// can't hold up the keyboard)
+static bool shortcut_window_in_front() {
+  typedef int (WINAPI *IGWT)(HWND, LPWSTR, int);
+  static IGWT igwt = (IGWT)GetProcAddress(GetModuleHandleW(L"user32.dll"), "InternalGetWindowText");
+  HWND w = GetForegroundWindow();
+  if (!w || !igwt) return false;
+  wchar_t t[128] = L"";
+  igwt(w, t, 128);
+  return wcsstr(t, L"Keyboard/MIDI") != nullptr;
+}
+
 static LRESULT CALLBACK win_key_hook(int code, WPARAM wp, LPARAM lp) {
   if (code == HC_ACTION) {
     const KBDLLHOOKSTRUCT *k = (const KBDLLHOOKSTRUCT *)lp;
@@ -395,7 +412,7 @@ static LRESULT CALLBACK win_key_hook(int code, WPARAM wp, LPARAM lp) {
       if (!up && !is_modifier(vk) && (held(VK_LWIN) || held(VK_RWIN))) {
         bool alt = held(VK_MENU);
         int mods = (held(VK_SHIFT) ? 1 : 0) | (held(VK_CONTROL) ? 2 : 0) | (alt ? 4 : 0);
-        if (g_win_short[mods][vk] && reaper_in_front()) {
+        if ((g_win_short[mods][vk] || g_win_all || shortcut_window_in_front()) && reaper_in_front()) {
           g_passed[vk] = true;
           pass_to_reaper(k, false, alt);
           return 1;
@@ -455,6 +472,8 @@ static void read_win_shortcuts() {
 static void win_key_timer() {
   if (g_kb_ticks++ % 30) return;
   read_win_shortcuts();
+  const char *all = GetExtState ? GetExtState(SECTION, "WinKeyAll") : nullptr;
+  g_win_all = (all && !strcmp(all, "1"));
 }
 
 static DWORD WINAPI win_key_thread(LPVOID) {
