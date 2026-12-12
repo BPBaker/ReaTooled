@@ -1,3 +1,21 @@
-v3.08 - in progress
+v3.08 - December 12, 2026
+ # On Windows, the keys below are the Windows key for Control, Ctrl for Command and Alt for Option
  + Control-click an item with the Move Tool (or the Multi tool's lower half) to move it to the start of the selection: the razor area if there is one, else the time selection, or the edit cursor when there's none. With Link Timeline and Edit Selection off, the edit cursor is used instead of the time selection, and the loop points stay where they are. Command+Control-click puts the item's end there instead, and Control+Shift-click its snap offset. Add Option to place a copy and leave the original where it is. Selected items move together, grouped items go along, and automation follows when "Move envelope points with media items" is on. On Windows, use the Windows key for Control, Ctrl for Command and Alt for Option
  # The take marker clicks (Control-click and Control+Shift-click) are now on the Multi tool's top half and the Selector only
+ + New "Hide tracks" and "Hide tracks and make inactive" in the track menus, above "Make tracks inactive/active"
+ + Making tracks inactive now also bypasses their effects. Making them active again turns the effects back on as they were
+ + New key commands: Option+1-4 switch edit modes (Shuffle, Slip, Spot, Grid, as F1-F4). 6, 7, 8 and 9 play up to or on from the start or end of the edit selection (as long as REAPER's pre-roll). Command+Return adds a marker without a window. Command+0 quantizes items to the grid. Command+Control+] zooms to the selection, and Control+E toggles zoom to the selected items. Shift+Y toggles markers following edits. Option+C clears the peak indicators. Option+Shift+C freezes tracks. Control+Shift+S opens Find. Control+I and Shift+W add a stretch marker
+ + Zoom presets can also be recalled with Command+Control+1-5
+ + MIDI editor: Command+wheel and Command+Option+Shift+wheel zoom the notes, Option+wheel zooms in and out horizontally, and Command+Option+Control+wheel scrolls the notes
+ + Command+Option+wheel zooms the timeline
+ + Scrolling and zooming has a new "Automatic" direction, now the default. On a Mac it follows your natural scrolling setting: wheel up always zooms in or turns things up, and scrolling goes the way you're used to. Choose Standard or Reversed if your mouse's own software flips the wheel (Logi Options+, for example)
+ + The .ptx session and AAF file openers can restart REAPER for you after installing what they need. They also work without the rest of ReaTooled: ReaPack opens showing just the packages to install
+ + Windows: ReaTooled's extension (formerly "ReaTooled Starter") keeps the Start menu closed after Windows key + click in REAPER, and gets REAPER's own Windows key shortcuts (such as Windows key + 1-5 for the zoom presets) past Windows. Windows key shortcuts can be made and found in the Actions list as usual. Extensions > ReaTooled > Shortcut conflicts now has a Windows key choice: only REAPER's shortcuts reach REAPER (the default), or every Windows key combination while REAPER is in front
+ # Ripple editing an item's left edge: the item's audio now stays where it is and what's before it moves to close the gap. Other tracks in Ripple all, and grouped tracks, move the same way, so everything stays in sync
+ # Option+wheel on a trackpad no longer zooms the waveform and the timeline at the same time
+ # If the Actions list was open when REAPER quit, it now opens on "Main (ReaTooled)" again
+ # Nudge by next larger setting says clearly what's missing if its nudge script isn't installed
+ # The shortcuts that saved and loaded track views are gone (Command+Control+1-5 now recall zoom presets)
+ # Fixed: ReaTooled Shortcuts could turn themselves off after a restart
+ # Fixed: the "Ripple all affects regions/markers" button could show the wrong state
+ # Fixed (Windows): Set up ReaTooled never wrote its log file
