@@ -23,7 +23,7 @@ so buyers don't need to import anything. After setup it does nothing.
 
 - Since 2.0, on Windows: Win+click (Win+drag, Win+wheel) in REAPER no longer opens the
   Start menu when the Windows key is let go. While REAPER is in front, it sends one press of an
-  unused key code (0xE8) as the Windows key goes down, the way AutoHotkey users do it. REAPER
+  unused key code (0xE8) just before the Windows key is let go (a low-level keyboard hook on its own thread), the way AutoHotkey does it. REAPER
   still gets the Windows key. Off with the ExtState `ReaTooled/WinKeyStartMenu` = `on`.
 
 ## Changing it

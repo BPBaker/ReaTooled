@@ -28,13 +28,14 @@
 // Since 2.0, on Windows: Win+click (and Win+drag, Win+wheel) in REAPER no longer opens the
 // Start menu when the Windows key is let go. ReaTooled's mouse modifiers use the Windows key
 // for the Mac's Control key, and Windows opens the Start menu after a Windows key press that
-// had no other key with it (a mouse click doesn't count). While REAPER is in front, the moment
-// the Windows key goes down this sends one press of an unused key code (0xE8, as AutoHotkey's
-// "menu mask key"), so Windows sees a combination and leaves the Start menu closed. REAPER
-// still gets the Windows key as a modifier; that extra key never reaches REAPER's shortcuts.
-// Only REAPER's own keyboard input is seen (REAPER's accelerator hook, not a system-wide
-// hook). Turn it off with the ExtState ReaTooled/WinKeyStartMenu = "on" (the Windows key
-// opens the Start menu again, as before).
+// had no other key with it (a mouse click doesn't count). As AutoHotkey does it: a low-level
+// keyboard hook, on its own thread (so a busy REAPER never slows the keyboard), holds back the
+// Windows key's release while a REAPER window is in front, sends one press of an unused key
+// code (0xE8, AutoHotkey's "menu mask key") and then the release, so Windows sees a combination
+// and leaves the Start menu closed. REAPER still gets the Windows key as a modifier; the extra
+// key is dropped before REAPER's shortcuts see it (REAPER's accelerator hook). Outside REAPER
+// nothing changes. Turn it off with the ExtState ReaTooled/WinKeyStartMenu = "on" (read when
+// REAPER starts).
 //
 // No REAPER SDK needed: the few declarations it uses are below.
 
@@ -321,33 +322,87 @@ struct accelerator_register_t {
   bool isLocal;
   void *user;
 };
-static const WORD MASK_VK = 0xE8;   // unassigned virtual-key code
-static int g_masks = 0;             // (counted in ExtState ReaTooled/WinKeyMasks, for testing)
+static const WORD MASK_VK = 0xE8;                    // unassigned virtual-key code
+static const ULONG_PTR RT_MARK = 0x52544B31;         // ("RTK1") marks the keys we send ourselves
+static HANDLE g_hook_thread = nullptr;
+static DWORD g_hook_tid = 0;
+static HINSTANCE g_hinst = nullptr;
+static volatile LONG g_masks = 0;                    // (testing: ExtState ReaTooled/WinKeyMasks)
 
+static bool reaper_in_front() {
+  HWND w = GetForegroundWindow();
+  if (!w) return false;
+  DWORD pid = 0;
+  GetWindowThreadProcessId(w, &pid);
+  return pid == GetCurrentProcessId();
+}
+
+static LRESULT CALLBACK win_key_hook(int code, WPARAM wp, LPARAM lp) {
+  if (code == HC_ACTION) {
+    const KBDLLHOOKSTRUCT *k = (const KBDLLHOOKSTRUCT *)lp;
+    bool up = (wp == WM_KEYUP || wp == WM_SYSKEYUP);
+    if (up && (k->vkCode == VK_LWIN || k->vkCode == VK_RWIN) && k->dwExtraInfo != RT_MARK &&
+        reaper_in_front()) {
+      // hold back this release: the unused key, then the release itself
+      INPUT in[3] = {};
+      for (int i = 0; i < 3; ++i) { in[i].type = INPUT_KEYBOARD; in[i].ki.dwExtraInfo = RT_MARK; }
+      in[0].ki.wVk = MASK_VK;
+      in[1].ki.wVk = MASK_VK; in[1].ki.dwFlags = KEYEVENTF_KEYUP;
+      in[2].ki.wVk = (WORD)k->vkCode; in[2].ki.dwFlags = KEYEVENTF_KEYUP | KEYEVENTF_EXTENDEDKEY;
+      if (SendInput(3, in, sizeof(INPUT)) == 3) {
+        InterlockedIncrement(&g_masks);
+        return 1;
+      }
+    }
+  }
+  return CallNextHookEx(nullptr, code, wp, lp);
+}
+
+static DWORD WINAPI win_key_thread(LPVOID) {
+  HHOOK h = SetWindowsHookExW(WH_KEYBOARD_LL, win_key_hook, g_hinst, 0);
+  MSG m;
+  while (GetMessageW(&m, nullptr, 0, 0) > 0) {}      // (the hook runs on this thread's messages)
+  if (h) UnhookWindowsHookEx(h);
+  return 0;
+}
+
+// the unused key never reaches REAPER's shortcuts
 static int win_key_accel(MSG *msg, accelerator_register_t *ctx) {
   (void)ctx;
-  if (!msg) return 0;
-  UINT m = msg->message;
-  bool down = (m == WM_KEYDOWN || m == WM_SYSKEYDOWN), up = (m == WM_KEYUP || m == WM_SYSKEYUP);
-  if (!down && !up) return 0;
-  if (msg->wParam == MASK_VK) return 1;                          // our own key: REAPER never sees it
-  if (!down || (msg->wParam != VK_LWIN && msg->wParam != VK_RWIN)) return 0;
-  if (msg->lParam & (1 << 30)) return 0;                         // (held down: only the first press)
-  const char *opt = GetExtState ? GetExtState(SECTION, "WinKeyStartMenu") : nullptr;
-  if (opt && !strcmp(opt, "on")) return 0;
-  INPUT in[2] = {};
-  in[0].type = in[1].type = INPUT_KEYBOARD;
-  in[0].ki.wVk = in[1].ki.wVk = MASK_VK;
-  in[1].ki.dwFlags = KEYEVENTF_KEYUP;
-  SendInput(2, in, sizeof(INPUT));
-  if (SetExtState) {
-    char buf[32];
-    snprintf(buf, sizeof buf, "%d", ++g_masks);
-    SetExtState(SECTION, "WinKeyMasks", buf, true);   // (saved: shows in reaper-extstate.ini after quitting)
-  }
-  return 0;                                                      // the Windows key goes on to REAPER
+  if (msg && msg->wParam == MASK_VK &&
+      (msg->message == WM_KEYDOWN || msg->message == WM_KEYUP ||
+       msg->message == WM_SYSKEYDOWN || msg->message == WM_SYSKEYUP)) return 1;
+  return 0;
 }
 static accelerator_register_t g_win_accel = { win_key_accel, true, nullptr };
+
+// (testing) the count, written now and then on REAPER's own thread
+static LONG g_masks_written = 0;
+static void win_key_timer() {
+  LONG n = g_masks;
+  if (n == g_masks_written || !SetExtState) return;
+  g_masks_written = n;
+  char buf[32];
+  snprintf(buf, sizeof buf, "%ld", n);
+  SetExtState(SECTION, "WinKeyMasks", buf, true);
+}
+
+static void win_key_start(reaper_plugin_info_t *rec, void *hinst) {
+  const char *opt = GetExtState ? GetExtState(SECTION, "WinKeyStartMenu") : nullptr;
+  if (opt && !strcmp(opt, "on")) return;
+  g_hinst = (HINSTANCE)hinst;
+  if (!rec->Register("<accelerator", (void *)&g_win_accel)) rec->Register("accelerator", (void *)&g_win_accel);
+  g_hook_thread = CreateThread(nullptr, 0, win_key_thread, nullptr, 0, &g_hook_tid);
+  rec->Register("timer", (void *)win_key_timer);
+}
+
+static void win_key_stop() {
+  if (!g_hook_thread) return;
+  PostThreadMessageW(g_hook_tid, WM_QUIT, 0, 0);
+  WaitForSingleObject(g_hook_thread, 1000);
+  CloseHandle(g_hook_thread);
+  g_hook_thread = nullptr;
+}
 #endif
 
 // The menu's items
@@ -442,6 +497,9 @@ template <typename T> static bool get(T &fn, const char *name) {
 RT_EXPORT int ReaperPluginEntry(void *hInstance, reaper_plugin_info_t *rec) {
   (void)hInstance;
   if (!rec) {                       // REAPER is unloading the extension
+#ifdef _WIN32
+    win_key_stop();
+#endif
     finish();
     return 0;
   }
@@ -472,9 +530,7 @@ RT_EXPORT int ReaperPluginEntry(void *hInstance, reaper_plugin_info_t *rec) {
   }
 
 #ifdef _WIN32
-  // Win+click without the Start menu (first in line, so other extensions' shortcuts don't
-  // take the Windows key before it)
-  if (!rec->Register("<accelerator", (void *)&g_win_accel)) rec->Register("accelerator", (void *)&g_win_accel);
+  win_key_start(rec, hInstance);   // Win+click without the Start menu
 #endif
 
   // An uninstall waiting for its last step: that, and nothing else
