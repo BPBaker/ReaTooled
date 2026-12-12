@@ -1,6 +1,6 @@
 -- @description ReaTooled - Scrolling settings
--- @version 1.4
--- @date 2026.10.26
+-- @version 1.5
+-- @date 2026.12.12
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -14,6 +14,8 @@
 --   never changed. Opens once after "Set up ReaTooled"; run it any time from
 --   the Actions list. Needs ReaImGui and SWS (both installed with ReaTooled).
 -- @changelog
+--   v1.5 Windows: "Windows key" choice: REAPER gets only its own Windows key shortcuts (suggested),
+--        or every Windows key combination while it's in front (the ReaTooled extension does this)
 --   v1.4 ReaTooled wheel scripts: "Automatic" (new, suggested): they follow macOS natural scrolling
 --        as it changes, so zooming, gain and pitch always go up with wheel up (as Pro Tools).
 --        Standard and Reversed are still there, for a mouse whose own software reverses it
@@ -40,6 +42,7 @@ local ImGui = require "imgui" "0.9"
 
 local IS_MAC = reaper.GetOS():match("^OSX") or reaper.GetOS():match("^macOS")
 local MOD = IS_MAC and "Option" or "Alt"
+local IS_WIN = reaper.GetOS():match("^Win") ~= nil
 
 -- macOS natural scrolling (com.apple.swipescrolldirection; missing = macOS default, on)
 local function mac_natural()
@@ -71,7 +74,8 @@ local function read_state()
   local mt = get_multitouch()
   return { vrev = (mt & REV_V) ~= 0, hrev = (mt & REV_H) ~= 0,
            inv = reaper.GetExtState("ReaTooled", "WheelInvert") == "1",
-           auto = reaper.GetExtState("ReaTooled", "WheelMode") ~= "manual" }
+           auto = reaper.GetExtState("ReaTooled", "WheelMode") ~= "manual",
+           winall = reaper.GetExtState("ReaTooled", "WinKeyAll") == "1" }
 end
 
 local function apply(st)
@@ -82,11 +86,12 @@ local function apply(st)
   if want ~= mt then set_multitouch(want) end
   reaper.SetExtState("ReaTooled", "WheelInvert", st.inv and "1" or "0", true)
   reaper.SetExtState("ReaTooled", "WheelMode", st.auto and "auto" or "manual", true)
+  if IS_WIN then reaper.SetExtState("ReaTooled", "WinKeyAll", st.winall and "1" or "0", true) end
 end
 
 local natural = mac_natural()
 local orig = read_state()
-local cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv, auto = orig.auto }
+local cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv, auto = orig.auto, winall = orig.winall }
 
 -- Opened by Startup after Set up: only once
 reaper.DeleteExtState("ReaTooled", "ScrollingWindowOnce", true)
@@ -103,7 +108,8 @@ local function eff_inv(st) if st.auto then return suggested_inv(st) end return s
 local function zooms_in(st) return not ((natural ~= st.vrev) ~= eff_inv(st)) end
 
 local function changed()
-  return cur.vrev ~= orig.vrev or cur.hrev ~= orig.hrev or cur.inv ~= orig.inv or cur.auto ~= orig.auto
+  return cur.vrev ~= orig.vrev or cur.hrev ~= orig.hrev or cur.inv ~= orig.inv or cur.auto ~= orig.auto or
+         cur.winall ~= orig.winall
 end
 
 ------------------------------------------------------------
@@ -193,7 +199,7 @@ local function frame()
     end
     ImGui.Dummy(ctx, 0, 4)
 
-    local before = { vrev = cur.vrev, hrev = cur.hrev, inv = cur.inv, auto = cur.auto }
+    local before = { vrev = cur.vrev, hrev = cur.hrev, inv = cur.inv, auto = cur.auto, winall = cur.winall }
 
     -- REAPER vertical
     bold("REAPER vertical scrolling")
@@ -224,18 +230,32 @@ local function frame()
     else
       note("Choose Standard or Reversed if your mouse's own software (such as Logi Options+) reverses its wheel.")
     end
+    if IS_WIN then
+      ImGui.Dummy(ctx, 0, 4)
+      bold("Windows key")
+      if ImGui.RadioButton(ctx, "Only REAPER's shortcuts (suggested)##wk0", not cur.winall) then cur.winall = false end
+      ImGui.SameLine(ctx, 0, 18)
+      if ImGui.RadioButton(ctx, "Every combination##wk1", cur.winall) then cur.winall = true end
+      if cur.winall then
+        result("While REAPER is in front, it gets every Windows key combination. Windows' own Windows key shortcuts (screenshot, clipboard history, snapping windows ...) don't work in REAPER.")
+      else
+        result("While REAPER is in front, its own Windows key shortcuts (such as the zoom presets) reach REAPER instead of Windows. Windows' other Windows key shortcuts still work.")
+      end
+      note("Either way: to make your own Windows key shortcut, press it in REAPER's shortcut window (Add... in the Actions list). Windows key + L always locks the computer.")
+    end
     ImGui.Dummy(ctx, 0, 2)
     note("Open this again any time: Actions > ReaTooled_Scrolling settings")
     ImGui.Separator(ctx)
 
-    if cur.vrev ~= before.vrev or cur.hrev ~= before.hrev or cur.inv ~= before.inv or cur.auto ~= before.auto then apply(cur) end
+    if cur.vrev ~= before.vrev or cur.hrev ~= before.hrev or cur.inv ~= before.inv or cur.auto ~= before.auto or
+       cur.winall ~= before.winall then apply(cur) end
 
     -- Buttons, right-aligned
     local w1, w2 = 150, 86
     ImGui.SetCursorPosX(ctx, ImGui.GetCursorPosX(ctx) + math.max(0, WRAP - w1 - w2 - 8))
     ImGui.BeginDisabled(ctx, not changed())
     if ImGui.Button(ctx, "Undo changes", w1, 0) then
-      cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv, auto = orig.auto }
+      cur = { vrev = orig.vrev, hrev = orig.hrev, inv = orig.inv, auto = orig.auto, winall = orig.winall }
       apply(cur)
     end
     ImGui.EndDisabled(ctx)

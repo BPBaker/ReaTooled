@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.23
+-- @version 2.4.24
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,8 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.24 Script settings: the Windows key choices (WinKeyAll, WinKeyStartMenu) are never taken from
+--         the configuration either (each person's own)
 -- v2.4.23 Windows: the helper that finishes setup after REAPER quits now writes its log
 --         (Data/ReaTooled/setup_log.txt). PowerShell names ignore letter case, so its list of log
 --         lines ($log) replaced the log file's path ($Log; now $logLines), and writing the log failed with an
@@ -3016,7 +3018,7 @@ finish_setup_body = function()
         if k then
           if section == "ReaTooled" and k == "WheelInvert" then v = wheel_invert end
           -- (the wheel scripts' Automatic/manual choice is each person's own: never the config's)
-          if section == "ReaTooled" and k == "WheelMode" then
+          if section == "ReaTooled" and (k == "WheelMode" or k == "WinKeyAll" or k == "WinKeyStartMenu") then
             -- (not applied)
           elseif not UPDATE or not reaper.HasExtState(section, k) then   -- (an update only adds new ones)
             reaper.SetExtState(section, k, v, true)

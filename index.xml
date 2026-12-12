@@ -32,7 +32,7 @@
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="3.2026.1211.2331" author="Brendan Baker" time="2026-12-12T04:31:17Z">
+      <version name="3.2026.1212.14" author="Brendan Baker" time="2026-12-12T05:14:33Z">
         <changelog><![CDATA[Configuration updated (no new entries in the release notes).
 
 To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or run "Update ReaTooled").]]></changelog>
@@ -165,7 +165,7 @@ To apply the new settings, restart REAPER and click Yes when ReaTooled asks (or 
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's themes, installed into REAPER's ColorThemes folder. "Default_7.0 ReaTooled v3 Dark" is the default.\par}
 }]]></description>
       </metadata>
-      <version name="3.2026.1211.2331" author="Brendan Baker" time="2026-12-12T04:31:17Z">
+      <version name="3.2026.1212.14" author="Brendan Baker" time="2026-12-12T05:14:33Z">
         <source file="Assembled_ReaTooled v1.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Assembled_ReaTooled%20v1.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v2 Light.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v2%20Light.ReaperThemeZip</source>
         <source file="Default_7.0 ReaTooled v3 Dark.ReaperThemeZip">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/ColorThemes/Default_7.0%20ReaTooled%20v3%20Dark.ReaperThemeZip</source>
@@ -1375,7 +1375,7 @@ ReaTooled_Click to copy item snap offset to selection start: Uses the time selec
 {\pard \ql \f0 \sa180 \li0 \fi0 ReaTooled's own REAPER extension (formerly "ReaTooled Starter"). It adds the Extensions > ReaTooled menu and starts "Set up ReaTooled" the first time REAPER opens after ReaTooled is installed, so there's nothing to import or run by hand. On Windows, it also keeps the Start menu closed after Windows key + click in REAPER, and makes sure REAPER's Windows key shortcuts reach REAPER instead of Windows.\par}
 }]]></description>
       </metadata>
-      <version name="2.1" author="Brendan Baker" time="2026-12-12T04:31:17Z">
+      <version name="2.2" author="Brendan Baker" time="2026-12-12T05:14:33Z">
         <source platform="darwin" file="reaper_reatooled.dylib">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled.dylib</source>
         <source platform="win64" file="reaper_reatooled-x64.dll">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x64.dll</source>
         <source platform="linux64" file="reaper_reatooled-x86_64.so">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/UserPlugins/reaper_reatooled-x86_64.so</source>
@@ -1398,9 +1398,8 @@ ReaTooled_Click to copy item snap offset to selection start: Uses the time selec
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="2.4.72" author="Brendan Baker" time="2026-12-11T05:28:28Z">
-        <changelog><![CDATA[ReaTooled_Dependencies lib: M.restart_reaper(): quits REAPER (it asks about unsaved work first) and opens the same copy again, with a small helper that waits for it to quit (found the way Set up's helper finds it). If REAPER doesn't quit, the helper stops and nothing reopens
-ReaTooled_Set up ReaTooled: Windows: the helper that finishes setup after REAPER quits now writes its log (Data/ReaTooled/setup_log.txt). PowerShell names ignore letter case, so its list of log lines ($log) replaced the log file's path ($Log; now $logLines), and writing the log failed with an error at the very end: no Windows setup ever left a log. It also writes a first line as soon as it starts Script settings: the wheel scripts' Automatic/manual choice (WheelMode) is never taken from the configuration (it's each person's own; missing = Automatic)]]></changelog>
+      <version name="2.4.73" author="Brendan Baker" time="2026-12-12T05:14:33Z">
+        <changelog><![CDATA[ReaTooled_Set up ReaTooled: Script settings: the Windows key choices (WinKeyAll, WinKeyStartMenu) are never taken from the configuration either (each person's own)]]></changelog>
         <source file="ReaTooled_Dependencies lib.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Dependencies%20lib.lua</source>
         <source file="ReaTooled_Earlier settings.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20settings.lua</source>
         <source file="ReaTooled_Earlier shortcuts.lua">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Startup/ReaTooled_Earlier%20shortcuts.lua</source>
@@ -1909,8 +1908,8 @@ ReaTooled_Hide and make selected tracks inactive: Initial version]]></changelog>
 }]]></description>
         <link rel="website" href="https://brendanpatrickbaker.com/reatooled/">ReaTooled</link>
       </metadata>
-      <version name="1.4" author="Brendan Baker" time="2026-12-11T05:28:28Z">
-        <changelog><![CDATA[ReaTooled wheel scripts: "Automatic" (new, suggested): they follow macOS natural scrolling as it changes, so zooming, gain and pitch always go up with wheel up (as Pro Tools). Standard and Reversed are still there, for a mouse whose own software reverses it]]></changelog>
+      <version name="1.5" author="Brendan Baker" time="2026-12-12T05:14:33Z">
+        <changelog><![CDATA[Windows: "Windows key" choice: REAPER gets only its own Windows key shortcuts (suggested), or every Windows key combination while it's in front (the ReaTooled extension does this)]]></changelog>
         <source file="ReaTooled_Scrolling settings.lua" main="main">https://raw.githubusercontent.com/BPBaker/ReaTooled/dev/Scripts/Utilities/ReaTooled_Scrolling%20settings.lua</source>
       </version>
     </reapack>
