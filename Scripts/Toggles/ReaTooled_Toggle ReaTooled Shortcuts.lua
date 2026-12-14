@@ -18,8 +18,8 @@
            not this button's: "on" never switches the override off, whatever REAPER restored or
            however often it runs. Recall Button States asks for "on" (ExtState ShortcutsRecall),
            which never turns them off. On a click the button and the tool buttons change at once
-           and the switch follows right after (it took a moment on Windows); a second quick
-           click is ignored
+           and the switch follows right after (it took a moment on Windows): the keys first, then
+           the mouse modifiers and tool; a second quick click is ignored
     v1.2.1 The note shown the first time shortcuts go off says they switch in REAPER's main
            window, and that the MIDI editor keeps ReaTooled's keys either way
     v1.2 Cmd/Option+click on the button: "Switch mouse modifiers too" (on by default).
@@ -85,57 +85,65 @@ end
 -- What this click asks for
 local turn_on = recall or not is_on()
 
--- The switch itself (keys, then mouse modifiers and tool)
-local function switch_on()
-  reaper.SetExtState(NS, "ReaTooledKeymapOn", tonumber(1), true)
-  if tools then tools.mouse_setup_on() end   -- (nothing to do when already on, e.g. at startup)
-  if override_state() ~= 1 then reaper.Main_OnCommand(OVERRIDE_ON, 0) end  -- (only if not active yet)
-end
-
-local function switch_off()
-  local mouse = tools and switch_mouse() and tools.mouse_setup_off()
-  reaper.Main_OnCommand(OVERRIDE_CLEAR, 0)  -- Clear Keymap Override
-  reaper.SetExtState(NS, "ReaTooledKeymapOn", tonumber(0), true)
-  if reaper.GetExtState(NS, NOTICE_KEY) ~= "1" then
-    reaper.SetExtState(NS, NOTICE_KEY, "1", true)
-    reaper.ShowMessageBox("ReaTooled Shortcuts are off: in REAPER's main window, your own keyboard shortcuts" ..
-      (mouse and " and your own mouse modifiers (as you had them before ReaTooled), with no tool chosen." or ".") ..
-      "\n\nThe MIDI editor keeps ReaTooled's keys either way." ..
-      "\n\nTurn them back on and ReaTooled is exactly as you left it" ..
-      (mouse and ", with the same tool." or ".") ..
-      "\n\nTo choose whether the mouse modifiers switch too, Cmd+click or Option+click the button" ..
-      " (Ctrl+click or Alt+click on Windows).\n\n(This note is shown once.)", "ReaTooled", 0)
-  end
-end
-
+-- The switch, in two steps: the keys first (quick), then the mouse modifiers and tool (slow on
+-- Windows, where REAPER writes reaper-mouse.ini for every modifier), so the keys answer at once
 local function set_button(state)
   reaper.SetToggleCommandState(section, cmd_id, state)
   reaper.RefreshToolbar2(section, cmd_id)
 end
 
-local done = false
-local function switch()
-  if done then return end
-  done = true
-  if turn_on then switch_on() else switch_off() end
-  -- The button shows what REAPER ended up with (the switch may not have gone through),
-  -- and so do the tool buttons (lit at the click for the tool that was coming back)
+local function switch_keys()
+  if turn_on then
+    reaper.SetExtState(NS, "ReaTooledKeymapOn", tonumber(1), true)
+    if override_state() ~= 1 then reaper.Main_OnCommand(OVERRIDE_ON, 0) end  -- (only if not active yet)
+  else
+    reaper.Main_OnCommand(OVERRIDE_CLEAR, 0)  -- Clear Keymap Override
+    reaper.SetExtState(NS, "ReaTooledKeymapOn", tonumber(0), true)
+  end
+  -- The button shows what REAPER ended up with (the switch may not have gone through)
   local s = override_state()
   set_button(s == -1 and (turn_on and 1 or 0) or s)
+end
+
+local function switch_mouse_setup()
+  if turn_on then
+    if tools then tools.mouse_setup_on() end   -- (nothing to do when already on, e.g. at startup)
+  else
+    local mouse = tools and switch_mouse() and tools.mouse_setup_off()
+    if reaper.GetExtState(NS, NOTICE_KEY) ~= "1" then
+      reaper.SetExtState(NS, NOTICE_KEY, "1", true)
+      reaper.ShowMessageBox("ReaTooled Shortcuts are off: in REAPER's main window, your own keyboard shortcuts" ..
+        (mouse and " and your own mouse modifiers (as you had them before ReaTooled), with no tool chosen." or ".") ..
+        "\n\nThe MIDI editor keeps ReaTooled's keys either way." ..
+        "\n\nTurn them back on and ReaTooled is exactly as you left it" ..
+        (mouse and ", with the same tool." or ".") ..
+        "\n\nTo choose whether the mouse modifiers switch too, Cmd+click or Option+click the button" ..
+        " (Ctrl+click or Alt+click on Windows).\n\n(This note is shown once.)", "ReaTooled", 0)
+    end
+  end
+  -- The tool buttons show the tool actually active (lit at the click for the one coming back)
   if not recall and tools and tools.light and switch_mouse() then
     tools.light(reaper.GetExtState(NS, "CurrentTool"))
   end
 end
 
+-- Whatever is still to do (both steps at startup; on the way out if a second click ends this run)
+local stage = 0
+local function finish()
+  if stage < 1 then stage = 1; switch_keys() end
+  if stage < 2 then stage = 2; switch_mouse_setup() end
+end
+
 if recall then
   -- At startup: switch right away (Recall Button States reopens the Actions list next,
   -- and it must find the ReaTooled key map already on)
-  switch()
+  finish()
   reaper.defer(function() end) --this prevents undo
   return
 end
 
--- A click: light the button first so it answers at once, then switch on the next cycle.
+-- A click: light the button first so it answers at once, then switch the keys on the next cycle
+-- and the mouse modifiers on the one after.
 -- A second click meanwhile ends this run (it doesn't start another), and the switch still
 -- happens on the way out, so the button and REAPER never disagree.
 set_button(turn_on and 1 or 0)
@@ -149,5 +157,8 @@ if tools and tools.light and tools.mouse_setup_is_off and switch_mouse() then
   end
 end
 if reaper.set_action_options then reaper.set_action_options(1) end
-reaper.atexit(switch)
-reaper.defer(switch)
+reaper.atexit(finish)
+reaper.defer(function()
+  if stage < 1 then stage = 1; switch_keys() end
+  reaper.defer(finish)   -- (the mouse a moment later, once the keys are in)
+end)

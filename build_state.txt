@@ -91,7 +91,7 @@ Toggles/ReaTooled_Toggle Layered Editing.lua	1.2	5c806fe8
 Toggles/ReaTooled_Toggle Link Play Cursor to Edit Cursor.lua	1.5	a8a7ee82
 Toggles/ReaTooled_Toggle Link Track and Item and Razor Selection.lua	1.0	014536c9
 Toggles/ReaTooled_Toggle Markers Follow Ripple All vs Locked.lua	1.3	53dcd909
-Toggles/ReaTooled_Toggle ReaTooled Shortcuts.lua	1.4	b67969af
+Toggles/ReaTooled_Toggle ReaTooled Shortcuts.lua	1.5	ac5812be
 Toggles/ReaTooled_Toggle Ripple edit when editing media item left edges.lua	1.52	23ea1251
 Toggles/ReaTooled_Toggle Tab to Transient.lua	1.1	7ce36103
 Toggles/ReaTooled_Toggle envelope lanes visible or in lane.lua	1.0	8075ba1e
