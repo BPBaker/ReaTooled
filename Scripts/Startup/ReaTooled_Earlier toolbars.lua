@@ -17,7 +17,7 @@ return {
   ["Floating toolbar 3"] = { "e4a877dd" },
   ["Floating toolbar 30"] = { "359f97d3" },
   ["Floating toolbar 31"] = { "c5c13a54" },
-  ["Floating toolbar 32"] = { "20cb9730", "3a963e35", "403f35cb", "bdfe62e5", "d4789b5a" },
+  ["Floating toolbar 32"] = { "20cb9730", "3a963e35", "403f35cb", "bdfe62e5", "d4789b5a", "f9450df2" },
   ["Floating toolbar 4"] = { "c5c13a54", "e73bc536" },
   ["Main edit"] = { "2e7180a5", "cdd00a1a" },
   ["Main file"] = { "00e8cb22", "1ba672d7" },

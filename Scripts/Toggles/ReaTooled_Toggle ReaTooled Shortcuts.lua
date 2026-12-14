@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Toggle ReaTooled Shortcuts
--- @version 1.3
+-- @version 1.6
 -- @date 2026.12.14
 -- @author Brendan Baker
 -- @link http://brendanpatrickbaker.com/reatooled/
@@ -14,7 +14,7 @@
     Cmd+click or Option+click (Ctrl/Alt+click on Windows) the toolbar button for the
     option to switch only the shortcuts, and keep ReaTooled's mouse modifiers.
 -- @changelog
-    v1.3   Goes by REAPER's own key map state (the ReaTooled override actually active or not),
+    v1.6   Goes by REAPER's own key map state (the ReaTooled override actually active or not),
            not this button's: "on" never switches the override off, whatever REAPER restored or
            however often it runs. Recall Button States asks for "on" (ExtState ShortcutsRecall),
            which never turns them off. On a click the button and the tool buttons change at once
