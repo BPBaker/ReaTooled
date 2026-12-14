@@ -1,12 +1,15 @@
 --[[
 -- @description ReaTooled - Recall ReaTooled Button States
--- @version 1.12
--- @date 2026.12.12
+-- @version 1.13
+-- @date 2026.12.13
 -- @author Brendan Baker
 -- @link http://brendanpatrickbaker.com/reatooled/
 -- @about
     # Recalls various ReaTooled Button States
 -- CHANGELOG
+-- v1.13 ReaTooled Shortcuts: asks the toggle for "on" (it checks REAPER's own key map state, so
+--      it can't switch them off). Tab to Transient and Hover Edit Mode: started only if their
+--      button isn't on already (a second recall can't switch them off)
 -- v1.12 If the Actions list was open when REAPER started, it's closed and opened again once
 --      ReaTooled Shortcuts are back on, so it shows "Main (ReaTooled)" instead of "Main"
 -- v1.11 ReaTooled Shortcuts: turned on only if they aren't on already. (If the recall ran twice
@@ -61,7 +64,7 @@ local LINK_PLAY_EDIT_BG    = cmd("Startup/ReaTooled_Enable Link Edit Cursor and 
 local LINK_TRACK_ITEM_BTN  = cmd("Toggles/ReaTooled_Toggle Link Track and Item and Razor Selection.lua")
 local LINK_TRACK_ITEM_BG   = cmd("Toggles/ReaTooled_Link Track and Item and Razor Selection.lua")
 local EDIT_FOLLOWS_PLAY    = cmd("Toggles/ReaTooled_Toggle Edit Cursor follows Playback on Stop.lua")
-local RECALL_HOVER_MODE    = cmd("Startup/ReaTooled_Recall Hover Mode State.lua")
+local HOVER_MODE           = cmd("Toggles/ReaTooled_Hover Edit Mode.lua")
 local REATOOLED_SHORTCUTS  = cmd("Toggles/ReaTooled_Toggle ReaTooled Shortcuts.lua")
 local LAYERED_EDITING      = cmd("Toggles/ReaTooled_Toggle Layered Editing.lua")
 local SLIP_INDICATOR       = cmd("Toggles/ReaTooled - Ripple Off (Slip).lua")
@@ -73,7 +76,8 @@ local RIPPLE_LEFT_EDGES    = cmd("Toggles/ReaTooled_Toggle Ripple edit when edit
 
 
 -- TAB TO TRANSIENT
-if tonumber(reaper.GetExtState("ReaTooled", "TabToTransientState")) == 1 then
+if tonumber(reaper.GetExtState("ReaTooled", "TabToTransientState")) == 1
+   and reaper.GetToggleCommandStateEx(0, TAB_TO_TRANSIENT) ~= 1 then
   run(TAB_TO_TRANSIENT)
 end
 
@@ -111,14 +115,16 @@ do
 end
 
 -- HOVER MODE
-if tonumber(reaper.GetExtState("ReaTooled", "HoverModeState")) == 1 then
-  run(RECALL_HOVER_MODE)
+-- (its toggle, only if its button isn't on already: a second run would switch it off)
+if tonumber(reaper.GetExtState("ReaTooled", "HoverModeState")) == 1
+   and reaper.GetToggleCommandStateEx(0, HOVER_MODE) ~= 1 then
+  run(HOVER_MODE)
 end
 
 -- REATOOLED SHORTCUTS (keymap on/off)
--- (only if they aren't on already: the toggle would turn them off)
-if tonumber(reaper.GetExtState("ReaTooled", "ReaTooledKeymapOn")) == 1
-   and REATOOLED_SHORTCUTS ~= 0 and reaper.GetToggleCommandStateEx(0, REATOOLED_SHORTCUTS) ~= 1 then
+-- (asks the toggle for "on": it checks REAPER's own key map state, so it never switches them off)
+if tonumber(reaper.GetExtState("ReaTooled", "ReaTooledKeymapOn")) == 1 and REATOOLED_SHORTCUTS ~= 0 then
+  reaper.SetExtState("ReaTooled", "ShortcutsRecall", "1", false)
   run(REATOOLED_SHORTCUTS)
   -- The Actions list, if REAPER opened it at startup, opened before the shortcuts were back on, so
   -- it shows "Main". Opened again now, it shows "Main (ReaTooled)".

@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Update ReaTooled
--- @version 1.0.11
+-- @version 1.0.12
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -13,6 +13,8 @@
     Also run by ReaTooled's startup once a day (quietly): if a newer release is out, it
     asks whether to update now.
     CHANGELOG
+    v1.0.12 "Up to date" also names the release ("ReaTooled 3.08 is up to date (v3.2026...)"),
+            from the ReaTooled Shortcuts button label in the installed configuration
     v1.0.11 ReaTooled not set up (never, or removed with Uninstall or a restore to "Before ReaTooled"):
             "Check for updates" opens Set up instead, which asks "Set up ReaTooled vX now?"; the
             background checks say nothing
@@ -82,6 +84,15 @@ local QUIET = _G.REATOOLED_UPDATE_CHECK == true or LOCAL_ONLY
 _G.REATOOLED_UPDATE_CHECK = nil
 
 local function msg(text, buttons) return reaper.ShowMessageBox(text, TITLE, buttons or 0) end
+
+-- The installed release's name ("3.08"), from the ReaTooled Shortcuts button label in the installed
+-- configuration ("ReaTooled Shortcuts v3.08"); nil if it isn't there
+local function release_name()
+  local f = io.open(RES .. "/Data/ReaTooled/Config/menus.ini", "r")
+  if not f then return nil end
+  local text = f:read("*a"); f:close()
+  return text:match("_RS7e9fb26fe2faa9088b9d1aadabdbdfc97d417337%s+ReaTooled Shortcuts v([%d%.]+)")
+end
 -- A question window: the question is its title (bold on macOS, so not repeated in the text there;
 -- on Windows and Linux the title is only in the title bar, so it's the text's first line too)
 local IS_MAC_OS = reaper.GetOS():find("OSX") ~= nil or reaper.GetOS():find("mac") ~= nil
@@ -308,7 +319,8 @@ local function decide(remote)
     if yes then apply_when_reapack_done() else reaper.SetExtState("ReaTooled", "UpdateDeclined", have, true) end
   elseif not QUIET then
     if remote then
-      msg("ReaTooled is up to date (v" .. current .. ").")
+      local name = release_name()
+      msg("ReaTooled " .. (name and (name .. " ") or "") .. "is up to date (v" .. current .. ").")
     else
       msg("Couldn't reach GitHub to check for a newer ReaTooled (no internet connection?).\n\n" ..
           "You have v" .. current .. "." .. (last_error and ("\n\n(" .. last_error .. ")") or ""))

@@ -1,7 +1,7 @@
 --[[
 -- @description ReaTooled - Toggle ReaTooled Shortcuts
--- @version 1.2.1
--- @date 2026.11.15
+-- @version 1.3
+-- @date 2026.12.14
 -- @author Brendan Baker
 -- @link http://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -14,6 +14,11 @@
     Cmd+click or Option+click (Ctrl/Alt+click on Windows) the toolbar button for the
     option to switch only the shortcuts, and keep ReaTooled's mouse modifiers.
 -- @changelog
+    v1.3   Goes by REAPER's own key map state (the ReaTooled override actually active or not),
+           not this button's: "on" never switches the override off, whatever REAPER restored or
+           however often it runs. Recall Button States asks for "on" (ExtState ShortcutsRecall),
+           which never turns them off. On a click the button lights at once and the switch
+           follows right after (it took a moment on Windows); a second quick click is ignored
     v1.2.1 The note shown the first time shortcuts go off says they switch in REAPER's main
            window, and that the MIDI editor keeps ReaTooled's keys either way
     v1.2 Cmd/Option+click on the button: "Switch mouse modifiers too" (on by default).
@@ -28,6 +33,19 @@ local NOTICE_KEY = "ShortcutsOffNoticeShown" -- the note has been shown (kept)
 local _, _, section, cmd_id = reaper.get_action_context()
 local toggleState = reaper.GetToggleCommandStateEx(0, cmd_id)
 
+-- REAPER's own state: is the ReaTooled key map override active? (24818 switches it; if REAPER
+-- doesn't report a state for it, this button's state is used, as before 1.3)
+local OVERRIDE_ON, OVERRIDE_CLEAR = 24818, 24800
+local function override_state() return reaper.GetToggleCommandStateEx(0, OVERRIDE_ON) end
+local function is_on()
+  local s = override_state()
+  if s == -1 then return toggleState == 1 end
+  return s == 1
+end
+-- Asked by Recall Button States: on, never off
+local recall = reaper.GetExtState(NS, "ShortcutsRecall") == "1"
+if recall then reaper.DeleteExtState(NS, "ShortcutsRecall", false) end
+
 local function tools_lib()
   local path = reaper.GetResourcePath():gsub("\\", "/") .. "/Scripts/ReaTooled/Tools/ReaTooled_Tools lib.lua"
   if not reaper.file_exists(path) then return nil end
@@ -39,7 +57,7 @@ local tools = tools_lib()
 local function switch_mouse() return reaper.GetExtState(NS, SWITCH_KEY) ~= "0" end
 
 -- Cmd/Option+click on the button: the option, not a toggle
-if tools and tools.options_click and tools.options_click() then
+if not recall and tools and tools.options_click and tools.options_click() then
   local label = (switch_mouse() and "!" or "") ..
     "Switch mouse modifiers too (your own while shortcuts are off)"
   local title = "ReaTooled Shortcuts options"
@@ -63,15 +81,19 @@ if tools and tools.options_click and tools.options_click() then
   return
 end
 
-if toggleState ~= 1 then
-  toggleState = 1
+-- What this click asks for
+local turn_on = recall or not is_on()
+
+-- The switch itself (keys, then mouse modifiers and tool)
+local function switch_on()
   reaper.SetExtState(NS, "ReaTooledKeymapOn", tonumber(1), true)
   if tools then tools.mouse_setup_on() end   -- (nothing to do when already on, e.g. at startup)
-  reaper.Main_OnCommand(24818, 0)  -- Toggle ReaTooled Keymap Alt 16
-else
-  toggleState = 0
+  if override_state() ~= 1 then reaper.Main_OnCommand(OVERRIDE_ON, 0) end  -- (only if not active yet)
+end
+
+local function switch_off()
   local mouse = tools and switch_mouse() and tools.mouse_setup_off()
-  reaper.Main_OnCommand(24800, 0)  -- Clear Keymap Override
+  reaper.Main_OnCommand(OVERRIDE_CLEAR, 0)  -- Clear Keymap Override
   reaper.SetExtState(NS, "ReaTooledKeymapOn", tonumber(0), true)
   if reaper.GetExtState(NS, NOTICE_KEY) ~= "1" then
     reaper.SetExtState(NS, NOTICE_KEY, "1", true)
@@ -85,7 +107,33 @@ else
   end
 end
 
-reaper.SetToggleCommandState(section, cmd_id, toggleState)
-reaper.RefreshToolbar2(section, cmd_id)
+local function set_button(state)
+  reaper.SetToggleCommandState(section, cmd_id, state)
+  reaper.RefreshToolbar2(section, cmd_id)
+end
 
-reaper.defer(function() end) --this prevents undo
+local done = false
+local function switch()
+  if done then return end
+  done = true
+  if turn_on then switch_on() else switch_off() end
+  -- The button shows what REAPER ended up with (the switch may not have gone through)
+  local s = override_state()
+  set_button(s == -1 and (turn_on and 1 or 0) or s)
+end
+
+if recall then
+  -- At startup: switch right away (Recall Button States reopens the Actions list next,
+  -- and it must find the ReaTooled key map already on)
+  switch()
+  reaper.defer(function() end) --this prevents undo
+  return
+end
+
+-- A click: light the button first so it answers at once, then switch on the next cycle.
+-- A second click meanwhile ends this run (it doesn't start another), and the switch still
+-- happens on the way out, so the button and REAPER never disagree.
+set_button(turn_on and 1 or 0)
+if reaper.set_action_options then reaper.set_action_options(1) end
+reaper.atexit(switch)
+reaper.defer(switch)
