@@ -1,3 +1,10 @@
+v3.09 - December 14, 2026
+ # Fixed: ReaTooled Shortcuts could still be off after a restart. The button now follows REAPER's own state, so the button and the shortcuts always agree
+ # The ReaTooled Shortcuts button and the tool buttons answer the moment you click, and the shortcuts switch before the mouse settings (switching takes a moment on Windows)
+ # Fixed: Tab to Transient and Hover Edit Mode could turn themselves off after a restart
+ # Versions now show the release and its date, like "v3.09_2026.1214.1530", in Check for updates, updates and setup
+ # Saying No to an update no longer asks whether to read what's new first
+
 v3.08 - December 12, 2026
  # On Windows, the keys below are the Windows key for Control, Ctrl for Command and Alt for Option
  + Control-click an item with the Move Tool (or the Multi tool's lower half) to move it to the start of the selection: the razor area if there is one, else the time selection, or the edit cursor when there's none. With Link Timeline and Edit Selection off, the edit cursor is used instead of the time selection, and the loop points stay where they are. Command+Control-click puts the item's end there instead, and Control+Shift-click its snap offset. Add Option to place a copy and leave the original where it is. Selected items move together, grouped items go along, and automation follows when "Move envelope points with media items" is on. On Windows, use the Windows key for Control, Ctrl for Command and Alt for Option
