@@ -13,8 +13,9 @@
     Also run by ReaTooled's startup once a day (quietly): if a newer release is out, it
     asks whether to update now.
     CHANGELOG
-    v1.0.12 "Up to date" also names the release ("ReaTooled 3.08 is up to date (v3.2026...)"),
-            from the ReaTooled Shortcuts button label in the installed configuration
+    v1.0.12 Versions are shown as the release and its date ("v3.08_2026.1214.1004"), from the
+            configuration's release.txt (the version on GitHub: the repository's), where there is one.
+            No to "Update now?" is just no: it no longer offers to open what's new
     v1.0.11 ReaTooled not set up (never, or removed with Uninstall or a restore to "Before ReaTooled"):
             "Check for updates" opens Set up instead, which asks "Set up ReaTooled vX now?"; the
             background checks say nothing
@@ -85,13 +86,19 @@ _G.REATOOLED_UPDATE_CHECK = nil
 
 local function msg(text, buttons) return reaper.ShowMessageBox(text, TITLE, buttons or 0) end
 
--- The installed release's name ("3.08"), from the ReaTooled Shortcuts button label in the installed
--- configuration ("ReaTooled Shortcuts v3.08"); nil if it isn't there
-local function release_name()
-  local f = io.open(RES .. "/Data/ReaTooled/Config/menus.ini", "r")
-  if not f then return nil end
+-- What people see: "3.08_2026.1214.1004" (dev: "3.09_dev_2026.1214.1004"), from release.txt
+-- (its first line; the second is the version number it belongs to). ReaPack and the update
+-- check keep the number ("3.2026.1214.1004"); without a matching release.txt, the number is shown
+local function label_from(text, num)
+  local label, n = (text or ""):match("^%s*(%S+)%s+(%d[%d%.]*)")
+  if label and num and n == num then return label end
+  return num
+end
+local function installed_label(num)
+  local f = io.open(RES .. "/Data/ReaTooled/Config/release.txt", "r")
+  if not f then return num end
   local text = f:read("*a"); f:close()
-  return text:match("_RS7e9fb26fe2faa9088b9d1aadabdbdfc97d417337%s+ReaTooled Shortcuts v([%d%.]+)")
+  return label_from(text, num)
 end
 -- A question window: the question is its title (bold on macOS, so not repeated in the text there;
 -- on Windows and Linux the title is only in the title bar, so it's the text's first line too)
@@ -171,6 +178,13 @@ local function parse_remote(out)
   return (body or ""):match("^%s*(%d+%.[%d%.]+)%s*$")
 end
 
+-- The label of the version on GitHub (only asked for when an update is offered)
+local function remote_label(num)
+  local out = reaper.ExecProcess(curl_cmd((VERSION_URL:gsub("version%.txt$", "release.txt"))), 5000)
+  local code, body = (out or ""):match("^(%-?%d+)\n(.*)$")
+  return label_from(code == "0" and body or nil, num)
+end
+
 ------------------------------------------------------------
 -- Applying: Set up ReaTooled in update mode
 ------------------------------------------------------------
@@ -225,7 +239,7 @@ local function apply_when_reapack_done()
 end
 
 -- ReaPack downloads the new release; once its configuration has arrived, it's applied
-local function download_then_apply(remote)
+local function download_then_apply(remote, shown)
   if not reaper.APIExists("ReaPack_AddSetRepository") then
     msg("ReaPack isn't installed, so the update can't be downloaded.")
     return
@@ -250,7 +264,7 @@ local function download_then_apply(remote)
       end
       if settle and not told and reaper.time_precise() - arrived > 4 then
         told = true
-        msg("ReaTooled v" .. remote .. " has been downloaded.\n\n" ..
+        msg("ReaTooled v" .. (shown or remote) .. " has been downloaded.\n\n" ..
             "ReaPack is still finishing. The update will be applied by itself as soon as it's done: " ..
             "if ReaPack shows a message, just click OK.")
       end
@@ -258,7 +272,7 @@ local function download_then_apply(remote)
       return
     end
     if reaper.time_precise() - start > SYNC_WAIT then
-      msg("ReaPack hasn't finished downloading ReaTooled v" .. remote .. " yet.\n\n" ..
+      msg("ReaPack hasn't finished downloading ReaTooled v" .. (shown or remote) .. " yet.\n\n" ..
           "When it's done, run \"Update ReaTooled\" again to apply it.")
       return
     end
@@ -271,23 +285,9 @@ end
 -- Deciding
 ------------------------------------------------------------
 
--- The release notes, in the browser
-local WHATSNEW_URL = "https://github.com/BPBaker/ReaTooled/blob/" .. (ON_DEV and "dev" or "main") .. "/whatsnew.txt"
-local function open_url(url)
-  if reaper.CF_ShellExecute then reaper.CF_ShellExecute(url) return end
-  if IS_WIN then os.execute('start "" "' .. url .. '"')
-  elseif reaper.GetOS():find("OSX") or reaper.GetOS():find("mac") then os.execute('open "' .. url .. '"')
-  else os.execute('xdg-open "' .. url .. '" >/dev/null 2>&1 &') end
-end
-
--- Update now? Yes / No. After No: read what's new first? (then asked again)
+-- Update now? Yes / No (No: not now; the daily check asks again another day)
 local function ask_update(version, text)
-  local q = "Update ReaTooled to v" .. version .. "?"
-  if ask(q, text, 4) == 6 then return true end
-  if ask("Read what's new in v" .. version .. " first?", "It opens in your browser.\n\n" ..
-         "No: not now. ReaTooled asks again another day.", 4) ~= 6 then return false end
-  open_url(WHATSNEW_URL)
-  return ask(q, text, 4) == 6
+  return ask("Update ReaTooled to v" .. version .. "?", text, 4) == 6
 end
 
 local function decide(remote)
@@ -303,24 +303,25 @@ local function decide(remote)
     if not ok then msg("Set up ReaTooled couldn't start:\n\n" .. tostring(err)) end
     return
   end
-  local current = done or have or "?"
+  local current = installed_label(done or have) or "?"
   if remote and newer(remote, have or "0") then
-    local yes = ask_update(remote, "ReaTooled v" .. remote .. " is available (you have v" .. current .. "). " ..
+    local shown = remote_label(remote)
+    local yes = ask_update(shown, "ReaTooled v" .. shown .. " is available (you have v" .. current .. "). " ..
       "It's downloaded, your settings are backed up, your own changes and window layout are kept, " ..
       "and REAPER restarts at the end.")
-    if yes then download_then_apply(remote) end
+    if yes then download_then_apply(remote, shown) end
   elseif have and done and newer(have, done) then
     -- downloaded already (ReaPack synced) but not applied yet
     -- (at an ordinary start, a version the user said No to waits for the daily check)
     if LOCAL_ONLY and reaper.GetExtState("ReaTooled", "UpdateDeclined") == have then return end
-    local yes = ask_update(have, "ReaTooled v" .. have .. " has been downloaded but isn't applied yet (you have v" .. done .. "). " ..
+    local shown = installed_label(have)
+    local yes = ask_update(shown, "ReaTooled v" .. shown .. " has been downloaded but isn't applied yet (you have v" .. current .. "). " ..
       "Your settings are backed up, your own changes and window layout are kept, and REAPER " ..
       "restarts at the end.")
     if yes then apply_when_reapack_done() else reaper.SetExtState("ReaTooled", "UpdateDeclined", have, true) end
   elseif not QUIET then
     if remote then
-      local name = release_name()
-      msg("ReaTooled " .. (name and (name .. " ") or "") .. "is up to date (v" .. current .. ").")
+      msg("ReaTooled is up to date (v" .. current .. ").")
     else
       msg("Couldn't reach GitHub to check for a newer ReaTooled (no internet connection?).\n\n" ..
           "You have v" .. current .. "." .. (last_error and ("\n\n(" .. last_error .. ")") or ""))

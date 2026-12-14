@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.24
+-- @version 2.4.25
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,8 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.25 Versions are shown as the release and its date ("v3.08_2026.1214.1004", from the
+--         configuration's release.txt), in its questions, messages, logs and setup records
 -- v2.4.24 Script settings: the Windows key choices (WinKeyAll, WinKeyStartMenu) are never taken from
 --         the configuration either (each person's own)
 -- v2.4.23 Windows: the helper that finishes setup after REAPER quits now writes its log
@@ -931,6 +933,13 @@ if not exists(CONFIG .. "/keymap.ini") then
   return
 end
 local CONFIG_VER = (read_file(CONFIG .. "/version.txt") or ""):match("[%d%.]+") or ""
+-- What people see: "3.08_2026.1214.1004" (release.txt: the label, then the number it belongs to);
+-- the number where there's no matching release.txt
+local CONFIG_LABEL = CONFIG_VER
+do
+  local label, n = (read_file(CONFIG .. "/release.txt") or ""):match("^%s*(%S+)%s+(%d[%d%.]*)")
+  if label and n == CONFIG_VER then CONFIG_LABEL = label end
+end
 
 local keymap_text = read_file(CONFIG .. "/keymap.ini") or ""
 
@@ -1069,6 +1078,7 @@ local BASE_REC = latest_record()
 -- keep the backups and their records). Not set up: a first setup, with no baseline
 if BASE_REC and not reaper.HasExtState("ReaTooled", "SetupVersion") then BASE_REC = nil end
 local BASE_VER = BASE_REC and ((read_file(BASE_REC .. "/record.txt") or ""):match("\nConfig ([%d%.]+)") or "") or ""
+local BASE_LABEL = BASE_REC and (read_file(BASE_REC .. "/record.txt") or ""):match("\nRelease (%S+)") or BASE_VER
 
 local function ver_newer(a, b)   -- is version a newer than b?
   local x, y = {}, {}
@@ -1146,7 +1156,7 @@ if BASE_REC then
       "developers). After you click Yes, ReaPack downloads and installs them, then the reset carries " ..
       "on by itself. If ReaPack shows any messages, just click OK.") or ""
     if ask("Reset ReaTooled to its original settings?",
-      "ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " is already set up. This puts " ..
+      "ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_LABEL) or "") .. " is already set up. This puts " ..
       "ReaTooled's toolbars, shortcuts, mouse behavior and layout back the way ReaTooled ships them, as " ..
       "on a first setup. If any of your own key commands use the same keys, you choose which to keep.\n\n" ..
       "Your current setup is backed up first, so you can undo this later. REAPER restarts at the end." ..
@@ -1158,7 +1168,7 @@ end
 _G.REATOOLED_UPDATE = nil
 
 -- The first question: its title (intro_q) and its text (intro)
-local intro_q = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_VER) or "") .. " now?"
+local intro_q = "Set up ReaTooled" .. (CONFIG_VER ~= "" and (" v" .. CONFIG_LABEL) or "") .. " now?"
 local intro = "ReaTooled replaces REAPER's toolbars, menus, layout and theme with its own, and adds " ..
   "Pro Tools-style key commands, mouse behavior and some preferences.\n\n" ..
   "Your current setup is backed up first. To go back at any time, choose " ..
@@ -1178,7 +1188,7 @@ if UPDATE then
     "If any new ReaTooled shortcuts clash with yours, you choose which to keep, then REAPER restarts."
 end
 if UPDATE then
-  intro_q = "Update ReaTooled" .. (BASE_VER ~= "" and (" from v" .. BASE_VER) or "") .. " to v" .. CONFIG_VER .. "?"
+  intro_q = "Update ReaTooled" .. (BASE_VER ~= "" and (" from v" .. BASE_LABEL) or "") .. " to v" .. CONFIG_LABEL .. "?"
 end
 -- The tools by other developers still to install: installed first, after this OK
 if #DEPS_NEED > 0 then
@@ -1302,7 +1312,7 @@ end
 if #backup_failed == 0 then
   write_file(backup_dir .. "/backup_info.txt",
     "ReaTooled backup\nDate: " .. os.date("%Y-%m-%d %H:%M:%S") ..
-    "\nREAPER: " .. reaper.GetAppVersion() .. "\nReaTooled config: " .. CONFIG_VER .. "\n")
+    "\nREAPER: " .. reaper.GetAppVersion() .. "\nReaTooled config: " .. CONFIG_LABEL .. " (" .. CONFIG_VER .. ")\n")
 end
 if #backup_failed > 0 or not exists(backup_dir .. "/backup_info.txt") then
   msg("The backup did not finish, so nothing was changed.\n\nCould not copy:\n  " ..
@@ -3002,7 +3012,7 @@ finish_setup_body = function()
     write_file(PENDING .. "/screenset_window.txt", "Add the REAPER window size to screenset #1 after REAPER quits\n")
   end
   write_file(PENDING .. "/info.txt", "Prepared by Set up ReaTooled " .. SETUP_VER .. " on " ..
-    os.date("%Y-%m-%d %H:%M:%S") .. " (config " .. CONFIG_VER .. ")\n")
+    os.date("%Y-%m-%d %H:%M:%S") .. " (config " .. CONFIG_LABEL .. ")\n")
 
   ------------------------------------------------------------
   -- 5. Applied now, while REAPER runs
@@ -3165,7 +3175,7 @@ finish_setup_body = function()
       end
     end
     write_file(REC .. "/record.txt", "ReaTooled setup record 1\nSet up " .. SETUP_VER ..
-      "\nConfig " .. CONFIG_VER .. "\nDate: " .. os.date("%Y-%m-%d %H:%M:%S") ..
+      "\nConfig " .. CONFIG_VER .. "\nRelease " .. CONFIG_LABEL .. "\nDate: " .. os.date("%Y-%m-%d %H:%M:%S") ..
       "\nMode: " .. (UPDATE and ("update from " .. (BASE_VER ~= "" and BASE_VER or "?")) or "setup") .. "\n")
   end
 
@@ -3175,7 +3185,7 @@ finish_setup_body = function()
 
   -- The details go in a report file; the message only says what matters
   local details = {
-    "ReaTooled setup, " .. os.date("%Y-%m-%d %H:%M:%S") .. " (Set up " .. SETUP_VER .. ", config " .. CONFIG_VER .. ")",
+    "ReaTooled setup, " .. os.date("%Y-%m-%d %H:%M:%S") .. " (Set up " .. SETUP_VER .. ", config " .. CONFIG_LABEL .. ")",
     "Backup of your settings: " .. backup_dir,
     "Shortcuts: " .. #add_key .. " added" ..
       (legacy_updated > 0 and (", " .. legacy_updated .. " from an earlier ReaTooled updated") or "") ..
@@ -3210,7 +3220,7 @@ finish_setup_body = function()
     details[#details + 1] = "Renamed scripts: " .. n1 .. " (their shortcuts, buttons and mouse modifiers follow); removed scripts: " .. n2 .. " (their shortcuts removed)."
   end
   if UPDATE then
-    table.insert(details, 2, "Update from v" .. (BASE_VER ~= "" and BASE_VER or "?") .. " to v" .. CONFIG_VER ..
+    table.insert(details, 2, "Update from v" .. (BASE_VER ~= "" and BASE_LABEL or "?") .. " to v" .. CONFIG_LABEL ..
       " (baseline: " .. BASE_REC .. ")")
     details[#details + 1] = "Toolbars and menus updated: " .. (#upd.menus_updated > 0 and table.concat(upd.menus_updated, "; ") or "none")
     if #upd.menus_merged > 0 then
@@ -3275,7 +3285,7 @@ finish_setup_body = function()
   -- The last message: its title says what's done, and that REAPER restarts to finish
   local done_title = CHOICES_MODE and T_CHOICES or (UPDATE and "ReaTooled is updated" or "ReaTooled is installed")
   local done_text = (CHOICES_MODE and "Your choices for the shortcut conflicts are saved.")
-    or (UPDATE and ("ReaTooled is updated to v" .. CONFIG_VER .. "."))
+    or (UPDATE and ("ReaTooled is updated to v" .. CONFIG_LABEL .. "."))
     or ""   -- (a first setup: the title says "ReaTooled is installed" already)
   local lead = done_text ~= "" and (done_text .. "\n\n") or ""
   -- (kept short: what's done, the restart, where the backup is and how to undo)

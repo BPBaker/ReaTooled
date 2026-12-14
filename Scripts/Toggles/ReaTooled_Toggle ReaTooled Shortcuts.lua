@@ -17,8 +17,9 @@
     v1.3   Goes by REAPER's own key map state (the ReaTooled override actually active or not),
            not this button's: "on" never switches the override off, whatever REAPER restored or
            however often it runs. Recall Button States asks for "on" (ExtState ShortcutsRecall),
-           which never turns them off. On a click the button lights at once and the switch
-           follows right after (it took a moment on Windows); a second quick click is ignored
+           which never turns them off. On a click the button and the tool buttons change at once
+           and the switch follows right after (it took a moment on Windows); a second quick
+           click is ignored
     v1.2.1 The note shown the first time shortcuts go off says they switch in REAPER's main
            window, and that the MIDI editor keeps ReaTooled's keys either way
     v1.2 Cmd/Option+click on the button: "Switch mouse modifiers too" (on by default).
@@ -117,9 +118,13 @@ local function switch()
   if done then return end
   done = true
   if turn_on then switch_on() else switch_off() end
-  -- The button shows what REAPER ended up with (the switch may not have gone through)
+  -- The button shows what REAPER ended up with (the switch may not have gone through),
+  -- and so do the tool buttons (lit at the click for the tool that was coming back)
   local s = override_state()
   set_button(s == -1 and (turn_on and 1 or 0) or s)
+  if not recall and tools and tools.light and switch_mouse() then
+    tools.light(reaper.GetExtState(NS, "CurrentTool"))
+  end
 end
 
 if recall then
@@ -134,6 +139,15 @@ end
 -- A second click meanwhile ends this run (it doesn't start another), and the switch still
 -- happens on the way out, so the button and REAPER never disagree.
 set_button(turn_on and 1 or 0)
+-- The tool buttons answer at once too: the tool that comes back, or none (the switch sets
+-- them again when it's done)
+if tools and tools.light and tools.mouse_setup_is_off and switch_mouse() then
+  if turn_on and tools.mouse_setup_is_off() then
+    tools.light(reaper.GetExtState(NS, "MouseSetupOnTool"))
+  elseif not turn_on and not tools.mouse_setup_is_off() then
+    tools.light("")
+  end
+end
 if reaper.set_action_options then reaper.set_action_options(1) end
 reaper.atexit(switch)
 reaper.defer(switch)
