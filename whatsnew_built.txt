@@ -1,6 +1,2 @@
-v3.09 - December 14, 2026
- # Fixed: ReaTooled Shortcuts could still be off after a restart. The button now follows REAPER's own state, so the button and the shortcuts always agree
- # The ReaTooled Shortcuts button and the tool buttons answer the moment you click, and the shortcuts switch before the mouse settings (switching takes a moment on Windows)
- # Fixed: Tab to Transient and Hover Edit Mode could turn themselves off after a restart
- # Versions now show the release and its date, like "v3.09_2026.1214.1530", in Check for updates, updates and setup
- # Saying No to an update no longer asks whether to read what's new first
+v3.09.1 - December 15, 2026
+ # Fixed: "Hide tracks and make inactive" was missing after updating from ReaTooled 3.07 or earlier (ReaPack couldn't install it). "Make tracks inactive/active" now has a new script name; your shortcuts, menus and toolbar buttons move to it on update

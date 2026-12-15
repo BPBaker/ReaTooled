@@ -6,11 +6,11 @@
 -- @about
 --   # Hide and make tracks inactive, like Pro Tools' "Hide and Make Inactive"
 --   Works on the selected tracks, or the track under the mouse if none are selected.
---   Makes them inactive (as "Toggle selected tracks inactive": FX offline, FX chain bypassed,
+--   Makes them inactive (as "Make selected tracks inactive or active": FX offline, FX chain bypassed,
 --   muted, record disarmed, grey), then hides them in the arrange view and the mixer and
 --   deselects them. Tracks already inactive stay inactive (this never makes tracks active).
---   To bring them back: show them (Track Manager, or "Show all tracks"), then run "Toggle
---   selected tracks inactive" on them.
+--   To bring them back: show them (Track Manager, or "Show all tracks"), then run "Make
+--   selected tracks inactive or active" on them.
 -- @changelog
 --   v1.0 Initial version
 

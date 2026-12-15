@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Renamed scripts (data for Set up ReaTooled, not an action)
--- @version 1.3
+-- @version 1.4
 -- @author Brendan Baker
 -- @noindex
 -- @about
@@ -41,4 +41,8 @@ return {
 
   -- 2026-12-04 (v3.07): an early experiment, never used (it drew a "SHUFFLE" region around selected items)
   ["Toggles/ReaTooled_Region Shuffle.lua"] = false,
+
+  -- 2026-12-15 (v3.09.1): a new name, so the "ReaTooled Track Inactive" package installs over a
+  -- pre-3.08 copy of this script (whose own package ReaPack still holds as obsolete)
+  ["Tracks/ReaTooled_Toggle selected tracks inactive.lua"] = "Tracks/ReaTooled_Make selected tracks inactive or active.lua",
 }
