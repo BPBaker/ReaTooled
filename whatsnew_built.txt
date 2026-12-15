@@ -1,2 +1,2 @@
-v3.09.1 - December 15, 2026
- # Fixed: "Hide tracks and make inactive" was missing after updating from ReaTooled 3.07 or earlier (ReaPack couldn't install it). "Make tracks inactive/active" now has a new script name; your shortcuts, menus and toolbar buttons move to it on update
+v3.09.2 - December 15, 2026
+ # Fixed (macOS): an update could stay unfinished, with "ReaTooled's setup isn't finished yet" coming back at every start. On newer macOS, the helper that finishes the update after REAPER quits was closed along with REAPER. Updating to this version lets the unfinished update finish

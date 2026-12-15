@@ -74,7 +74,7 @@ Mouse Actions/ReaTooled_MIDI editor zoom horizontally (mousewheel).lua	1.0	48076
 Mouse Actions/ReaTooled_Mousewheel adjust pitch of item under cursor.lua	1.2	30aaae7d
 Mouse Actions/ReaTooled_Mousewheel to change take volume for selected items.lua	1.2	a509e7d9
 Mouse Actions/ReaTooled_Mousewheel to zoom items peaks view gain.lua	1.2	ad564662
-Startup/ReaTooled Startup	2.4.79	7491044c
+Startup/ReaTooled Startup	2.4.80	3d35a485
 Toggles/ReaTooled - Ripple Off (Slip).lua	1.2	55e703da
 Toggles/ReaTooled MULTI Icon toggle.lua	1.0	e80a68cc
 Toggles/ReaTooled Panels	1.0	ddd01041
