@@ -1,6 +1,6 @@
 --[[
 -- @description ReaTooled - Set up ReaTooled
--- @version 2.4.25
+-- @version 2.4.26
 -- @author Brendan Baker
 -- @link https://brendanpatrickbaker.com/reatooled/
 -- @about
@@ -20,6 +20,9 @@
     When you click OK at the end, REAPER quits, the helper writes those files,
     and the same copy of REAPER opens again by itself.
 -- CHANGELOG
+-- v2.4.26 macOS: the helper that finishes an update after REAPER quits now runs in its own process
+--         group ("set -m"), so it isn't ended along with REAPER (newer macOS did that: the update
+--         stayed in Pending and "setup isn't finished" came back at every start). Thanks to apovagos
 -- v2.4.25 Versions are shown as the release and its date ("v3.08_2026.1214.1004", from the
 --         configuration's release.txt), in its questions, messages, logs and setup records
 -- v2.4.24 Script settings: the Windows key choices (WinKeyAll, WinKeyStartMenu) are never taken from
@@ -874,9 +877,11 @@ local function launch_helper(relaunch)
   else
     local sh = PENDING .. "/helper.sh"
     if not write_file(sh, HELPER_SH) then return false end
-    -- $PPID is REAPER itself (the shell os.execute starts is REAPER's child)
+    -- $PPID is REAPER itself (the shell os.execute starts is REAPER's child). "set -m" puts the
+    -- helper in its own process group: newer macOS ends REAPER's whole group when it quits, and
+    -- nohup only shields it from the hangup signal (where /bin/sh is dash, set -m does nothing)
     local exedir = (reaper.GetExePath() or ""):gsub('"', '')
-    os.execute('nohup /bin/sh "' .. sh .. '" "' .. RES .. '" "$PPID" ' .. r .. ' "' .. exedir .. '" >/dev/null 2>&1 &')
+    os.execute('set -m 2>/dev/null; nohup /bin/sh "' .. sh .. '" "' .. RES .. '" "$PPID" ' .. r .. ' "' .. exedir .. '" >/dev/null 2>&1 &')
   end
   return true
 end

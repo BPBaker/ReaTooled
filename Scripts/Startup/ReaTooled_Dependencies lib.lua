@@ -1,9 +1,11 @@
 --[[
 -- @description ReaTooled - Dependencies library
--- @version 1.8.8
+-- @version 1.8.9
 -- @author Brendan Baker
 -- @noindex
 -- @changelog
+--   v1.8.9 macOS: the restart helper runs in its own process group ("set -m"), so it isn't ended
+--          along with REAPER on newer macOS
 --   v1.8.8 M.restart_reaper(): quits REAPER (it asks about unsaved work first) and opens the same
 --          copy again, with a small helper that waits for it to quit (found the way Set up's helper
 --          finds it). If REAPER doesn't quit, the helper stops and nothing reopens
@@ -1016,9 +1018,10 @@ function M.restart_reaper(on_stayed)
   else
     local sh = dir .. "/restart_helper.sh"
     if not write(sh, RESTART_SH) then return false end
-    -- ($PPID is REAPER itself: the shell os.execute starts is REAPER's child)
+    -- ($PPID is REAPER itself: the shell os.execute starts is REAPER's child. "set -m": its own
+    -- process group, so newer macOS doesn't end it along with REAPER)
     local exedir = (reaper.GetExePath() or ""):gsub('"', '')
-    os.execute('nohup /bin/sh "' .. sh .. '" "' .. RES .. '" "$PPID" "' .. exedir .. '" "' .. stop .. '" >/dev/null 2>&1 &')
+    os.execute('set -m 2>/dev/null; nohup /bin/sh "' .. sh .. '" "' .. RES .. '" "$PPID" "' .. exedir .. '" "' .. stop .. '" >/dev/null 2>&1 &')
   end
   reaper.Main_OnCommand(40004, 0)   -- File: Quit REAPER (asks about unsaved work first)
   -- (still running a moment later: the quit was cancelled, so the helper is told to stop)
